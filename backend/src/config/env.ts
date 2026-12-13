@@ -1,0 +1,82 @@
+import dotenv from 'dotenv';
+
+export interface AppConfig {
+  mongodbUri: string;
+  port: number;
+  nodeEnv: string;
+  corsOrigin: string;
+  jwtSecret: string;
+  jwtAccessTtl: number;
+}
+
+export class ConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConfigError';
+  }
+}
+
+const DEFAULT_PORT = 5000;
+const DEFAULT_NODE_ENV = 'development';
+const DEFAULT_CORS_ORIGIN = 'http://localhost:5173';
+const DEFAULT_JWT_ACCESS_TTL = 900;
+const MIN_JWT_SECRET_LENGTH = 32;
+const MAX_JWT_ACCESS_TTL = 86400;
+
+export function validateEnv(raw: NodeJS.ProcessEnv): AppConfig {
+  const missing: string[] = [];
+  const mongodbUri = raw.MONGODB_URI?.trim() ?? '';
+  if (mongodbUri === '') {
+    missing.push('MONGODB_URI');
+  }
+  const jwtSecret = raw.JWT_SECRET?.trim() ?? '';
+  if (jwtSecret === '') {
+    missing.push('JWT_SECRET');
+  }
+  if (missing.length > 0) {
+    throw new ConfigError(
+      `Missing required environment variable(s): ${missing.join(', ')}. ` +
+        'Copy backend/.env.example to backend/.env and fill in the values.'
+    );
+  }
+  if (jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
+    // Never echo the secret value itself in an error message.
+    throw new ConfigError(
+      `Invalid JWT_SECRET: must be at least ${MIN_JWT_SECRET_LENGTH} characters long.`
+    );
+  }
+
+  const portRaw = raw.PORT?.trim() ?? '';
+  let port = DEFAULT_PORT;
+  if (portRaw !== '') {
+    const parsed = Number(portRaw);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+      throw new ConfigError(
+        `Invalid PORT: "${portRaw}". Expected an integer between 1 and 65535.`
+      );
+    }
+    port = parsed;
+  }
+
+  const nodeEnv = raw.NODE_ENV?.trim() || DEFAULT_NODE_ENV;
+  const corsOrigin = raw.CORS_ORIGIN?.trim() || DEFAULT_CORS_ORIGIN;
+
+  const ttlRaw = raw.JWT_ACCESS_TTL?.trim() ?? '';
+  let jwtAccessTtl = DEFAULT_JWT_ACCESS_TTL;
+  if (ttlRaw !== '') {
+    const parsed = Number(ttlRaw);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_JWT_ACCESS_TTL) {
+      throw new ConfigError(
+        `Invalid JWT_ACCESS_TTL: "${ttlRaw}". Expected an integer between 1 and ${MAX_JWT_ACCESS_TTL} seconds.`
+      );
+    }
+    jwtAccessTtl = parsed;
+  }
+
+  return { mongodbUri, port, nodeEnv, corsOrigin, jwtSecret, jwtAccessTtl };
+}
+
+export function loadEnv(): AppConfig {
+  dotenv.config();
+  return validateEnv(process.env);
+}

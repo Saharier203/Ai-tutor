@@ -12,3 +12,11 @@
 - Protect secrets and student data; never expose credentials or sensitive information.
 - Follow workspace restrictions and inspect existing files before modifying them.
 - Do not rewrite working code without a concrete reason.
+
+## Navigation
+
+- Full agent guide: `AGENTS.md` (read first in a new session).
+- File/feature/API status map: `docs/PROJECT_MAP.md`.
+- Current progress and next task: `docs/SESSION_HANDOFF.md`.
+- Backend lives under `backend/src/`; keep frontend and backend separate.
+- Never overwrite `design-reference/design_refrence.html` (approved design source).
