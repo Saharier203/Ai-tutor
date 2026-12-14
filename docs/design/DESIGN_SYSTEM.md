@@ -50,8 +50,9 @@ A named token system (e.g. `--color-brand-500`) is **TBD** — do not invent one
 
 - Radius: buttons `7px` (`.primary-button`), cards `12–16px` (`rounded-xl`/`rounded-2xl`), phone mock `40px`.
 - Borders over shadows for most cards (`1px #DCE3E8`); shadows reserved for floating elements (phone mock, book cards).
-- Motion: 150ms ease on color/transform for buttons and nav links; `scroll-behavior: smooth` with `scroll-padding-top: 75px` (header height).
-- Focus: `3px solid rgba(8,116,157,.28)` outline with `3px` offset (`*:focus-visible` in `src/index.css`).
+- Motion: 150ms ease on color/transform for buttons and nav links; `scroll-behavior: smooth` with `scroll-padding-top: 75px` (header height). Form submitting states use lucide `Loader2` with `animate-spin`.
+- Focus: `3px solid rgba(8,116,157,.28)` outline with `3px` offset (`*:focus-visible` in `src/index.css`); visually-styled choice cards use a `focus-within` outline because their native inputs are `sr-only`.
+- Disabled buttons: `.primary-button:disabled` / `.secondary-button:disabled` reduce opacity and keep cursor `not-allowed`.
 
 ## Layout
 
@@ -70,7 +71,10 @@ A named token system (e.g. `--color-brand-500`) is **TBD** — do not invent one
 | `.eyebrow`, `.section-title` | `src/index.css` | implemented |
 | Hero/book preview zoom helpers | `src/index.css` | implemented |
 | Header, Hero, Subjects, Features, Onboarding, TutorPreview, ExamBooks, Feedback, Faq, CtaBand | `src/App.tsx` | implemented (not extracted to components yet) |
-| React component library (`src/components/`) | — | planned |
+| `AuthLayout` | `src/layouts/AuthLayout.tsx` | implemented (Batch 1) |
+| `BrandMark`, `FormField`, `FormAlert` | `src/components/` | implemented (Batch 1, reused by auth/onboarding) |
+| `OnboardingPage`, `ClassStep`, `GoalStep`, `ExamStep`, `ReviewStep`, `OnboardingStepper`, `ChoiceCard` | `src/features/dashboard/onboarding/` | implemented (Batch 1, feature-local) |
+| React component library (`src/components/`) | — | in progress (only demonstrated-reuse components) |
 
 Icons: `lucide-react` only. No other icon set.
 

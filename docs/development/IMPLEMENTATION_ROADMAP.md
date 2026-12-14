@@ -11,11 +11,11 @@
 ## Phase 1 — Frontend foundations
 
 1. Formalize design tokens in `src/index.css` (only with approval; values already listed in `docs/design/DESIGN_SYSTEM.md`).
-2. Extract landing sections from `src/App.tsx` into `src/features/public/` components (no behavior change).
-3. Introduce `react-router-dom` routing with `src/app/` shell + `src/layouts/` public layout.
-4. Create `src/components/` only when a component is genuinely reused by 2+ features.
+2. Extract landing sections from `src/App.tsx` into `src/features/public/` components (no behavior change). — **not started (landing design unchanged)**
+3. Introduce `react-router-dom` routing with `src/app/` shell + `src/layouts/` public layout. — **partially done (Batch 1: router + `AuthLayout`; public layout planned)**
+4. Create `src/components/` only when a component is genuinely reused by 2+ features. — **in progress (`BrandMark`, `FormField`, `FormAlert`)**
 
-Exit criteria: `pnpm lint` and `pnpm build` pass; landing page renders identically.
+Exit criteria: `pnpm lint` and `pnpm build` pass; landing page renders identically. — **passing after Batch 1**
 
 ## Phase 2 — Public pages & static feature content
 
@@ -25,8 +25,9 @@ Exit criteria: `pnpm lint` and `pnpm build` pass; landing page renders identical
 ## Phase 3 — Auth & onboarding (frontend only)
 
 - `src/features/auth/` (login/register UI), `src/features/auth/` validation, `src/features/dashboard/` onboarding flow.
-- Uses mock services (`src/services/` with clearly marked mock implementations) until the backend exists.
-- Backend auth contract must be approved in `docs/architecture/API_CONTRACTS.md` first.
+- Uses mock services (`src/services/mock*` — clearly marked, `localStorage` only, no network) until backend integration is approved.
+- Backend auth contract exists (`API_CONTRACTS.md`, Phase 2.1); frontend integration is still deferred.
+- **Status (2026-12-14, Batch 1): implemented** — `/login`, `/register`, 4-step `/onboarding` (class, curriculum/version, goals, daily time, target exam year/date/GPA), completion summary; client-side validation and demo session/profile persistence. No dashboard or real API calls.
 
 ## Phase 4 — Backend bootstrap
 

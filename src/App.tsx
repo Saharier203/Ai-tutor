@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   AudioLines,
@@ -104,8 +105,8 @@ function Header() {
           <a className="nav-link" href="#faq">প্রশ্নসমূহ</a>
         </nav>
         <div className="hidden items-center gap-4 lg:flex">
-          <button type="button" className="nav-link" onClick={() => window.alert('লগইন পেজটি পরবর্তী পর্যায়ে যুক্ত হবে।')}>লগ ইন</button>
-          <a href="#onboarding" className="primary-button h-[46px] px-5">ফ্রি শুরু করুন</a>
+          <Link to="/login" className="nav-link">লগ ইন</Link>
+          <Link to="/register" className="primary-button h-[46px] px-5">ফ্রি শুরু করুন</Link>
         </div>
         <button
           type="button"
@@ -125,7 +126,8 @@ function Header() {
             <a className="mobile-nav-link" href="#features" onClick={close}>কীভাবে শিখবেন</a>
             <a className="mobile-nav-link" href="#books" onClick={close}>এক্সাম শর্ট বই</a>
             <a className="mobile-nav-link" href="#faq" onClick={close}>প্রশ্নসমূহ</a>
-            <a className="primary-button mt-3 h-[46px]" href="#onboarding" onClick={close}>ফ্রি শুরু করুন</a>
+            <Link className="mobile-nav-link" to="/login" onClick={close}>লগ ইন</Link>
+            <Link className="primary-button mt-3 h-[46px]" to="/register" onClick={close}>ফ্রি শুরু করুন</Link>
           </div>
         </nav>
       )}
@@ -223,7 +225,7 @@ function Hero() {
             কী পড়বেন, কীভাবে শিখবেন, কতটা এগোলেন—সব এক জায়গায়। নিজের গতিতে পড়ুন,<br className="hidden sm:block" />বুঝুন, আত্মবিশ্বাস নিয়ে এগিয়ে যান।
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <a href="#onboarding" className="primary-button h-[52px] px-6">ফ্রি শুরু করুন</a>
+            <Link to="/register" className="primary-button h-[52px] px-6">ফ্রি শুরু করুন</Link>
             <a href="#app-preview" className="secondary-button h-[52px] px-6"><MonitorPlay className="h-[18px] w-[18px]" />ডেমো ঘুরে দেখুন</a>
           </div>
           <div className="mt-6 flex flex-wrap gap-6 text-[13px] text-[#4F5B62]">
@@ -334,7 +336,7 @@ function Onboarding() {
           <p className="eyebrow">শুরুটা সহজ হোক</p>
           <h2 className="section-title mt-3">আপনার জন্য সাজানো.<br />আপনার গতিতে শেখা।</h2>
           <p className="mt-4 text-[15px] leading-6 text-[#4F5B62]">বড় পরিকল্পনা নয়, আজকের ছোট্ট কাজটি দিয়েই শুরু।</p>
-          <button type="button" className="primary-button mt-6 h-[48px] px-6" onClick={() => window.alert('সাজানোর ফর্মটি পরবর্তী পর্যায়ে যুক্ত হবে।')}>আমার প্রস্তুতি সাজাই</button>
+          <Link to="/register" className="primary-button mt-6 h-[48px] px-6">আমার প্রস্তুতি সাজাই</Link>
         </div>
         <div className="space-y-4">
           {steps.map(({ icon: Icon, title, text }, index) => (
@@ -489,7 +491,7 @@ function CtaBand() {
           <p className="text-[13px] font-semibold">আজকের একটু চর্চা, আগামীকালের আত্মবিশ্বাস।</p>
           <h2 className="mt-1 text-[32px] font-bold leading-[42px] sm:text-[36px]">আপনার প্রস্তুতি শুরু হোক আজই।</h2>
         </div>
-        <a href="#onboarding" className="flex h-[68px] items-center justify-center rounded-lg bg-white px-6 text-[14px] font-semibold text-[#005A7C]">আমার প্রস্তুতি সাজাই</a>
+        <Link to="/register" className="flex h-[68px] items-center justify-center rounded-lg bg-white px-6 text-[14px] font-semibold text-[#005A7C]">আমার প্রস্তুতি সাজাই</Link>
       </div>
     </section>
   )
