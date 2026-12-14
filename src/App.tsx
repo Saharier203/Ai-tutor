@@ -213,6 +213,7 @@ function AppPreview() {
 
 function Hero() {
   const batches = ['ক্লাস ৬', 'SSC', 'HSC', 'অনার্স']
+  const [selectedBatch, setSelectedBatch] = useState('HSC')
   return (
     <section id="top" className="hero-gradient overflow-hidden">
       <div className="mx-auto grid max-w-[1152px] items-center gap-6 px-5 py-16 xl:min-h-[832px] xl:grid-cols-[572px_536px] xl:px-6 xl:py-10">
@@ -236,10 +237,10 @@ function Hero() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] text-[#4F5B62]">ব্যাচটি পড়ুন:</span>
               {batches.map((batch) => (
-                <button key={batch} type="button" className={`batch-chip ${batch === 'HSC' ? 'batch-chip-active' : ''}`} onClick={() => document.getElementById('subjects')?.scrollIntoView({ behavior: 'smooth' })}>{batch}</button>
+                <button key={batch} type="button" aria-pressed={batch === selectedBatch} className={`batch-chip ${batch === selectedBatch ? 'batch-chip-active' : ''}`} onClick={() => { setSelectedBatch(batch); document.getElementById('subjects')?.scrollIntoView({ behavior: 'smooth' }) }}>{batch}</button>
               ))}
             </div>
-            <p className="mt-3 text-[13px] text-[#4F5B62]">HSC বাংলা, ইংরেজি ও ICT নিয়ে কাজ শুরু করুন।</p>
+            <p className="mt-3 text-[13px] text-[#4F5B62]">{selectedBatch} বাংলা, ইংরেজি ও ICT নিয়ে কাজ শুরু করুন।</p>
           </div>
         </div>
         <div id="app-preview"><AppPreview /></div>
@@ -446,7 +447,7 @@ function Feedback() {
         <p className="text-[36px] font-bold leading-10 text-[#274E6B]">„</p>
         <h2 className="mt-2 text-[36px] font-bold leading-[46px] text-[#274E6B]">ভালো ফলের আগে,<br />ভালোভাবে বোঝা।</h2>
         <p className="mt-5 text-[15px] leading-6 text-[#4F5B62]">এই বিশ্বাস নিয়েই প্রস্তুতি তৈরি হচ্ছে। এটি আমাদের প্রথম চেষ্টা—আপনার অভিজ্ঞতাই একে আরও ভালো করে তুলবে।</p>
-        <button type="button" className="mt-6 h-[66px] rounded-[15px] border border-[#61B7F4] bg-white px-6 text-[14px] font-semibold" onClick={() => window.alert('মতামত ফর্মটি পরবর্তী পর্যায়ে যুক্ত হবে।')}>আপনার মতামত দিন</button>
+        <a href="mailto:hello@prostuti.app" className="mt-6 inline-flex h-[66px] items-center justify-center rounded-[15px] border border-[#61B7F4] bg-white px-6 text-[14px] font-semibold">আপনার মতামত দিন</a>
         <p className="mt-4 text-[13px] text-[#4F5B62]">শিক্ষার্থীদের জন্য তৈরি অভিজ্ঞতা এখনই শুরু।</p>
       </div>
     </section>

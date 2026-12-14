@@ -1,20 +1,20 @@
 # Frontend Architecture
 
-> Status: **implemented for the landing page + Batch 1 auth/onboarding (frontend-only mock); dashboard and remaining features planned.**
+> Status: **implemented — landing page, real-API auth/onboarding/dashboard/profile/account, curriculum browsing (subjects/chapters/topics); exams/results/subscriptions/notifications are honest unavailable states pending their backend modules.** (This file previously described the superseded mock era; updated 2026-12-14.)
 
 ## Current implementation
 
 | File | Role |
 |---|---|
-| `index.html` | Vite entry; `lang="en"` today, theme color `#08749D`, root div |
+| `index.html` | Vite entry; `lang="bn"`, theme color `#08749D`, root div |
 | `src/main.tsx` | React root; imports font CSS, `src/index.css`, renders `<AppRouter />` |
-| `src/app/AppRouter.tsx` | `BrowserRouter` route shell: `/`, `/login`, `/register`, `/onboarding`; unknown paths redirect to `/` |
+| `src/app/AppRouter.tsx` | `BrowserRouter` route shell + guards (`RouteGuards.tsx`): public `/`, `/login`, `/register`; `/onboarding` (incomplete only); student area under `StudentLayout` (`/dashboard`, `/subjects`, `/subjects/:subjectId`, exams/results/profile/account/notifications/support — several honest unavailable states); `/admin` (role-gated); `/forbidden`; `*` → 404 page |
 | `src/App.tsx` | Entire landing page: `Header`, `Hero`, `AppPreview`, `TrustStrip`, `Subjects`, `Features`, `Onboarding`, `TutorPreview`, `ExamBooks`, `Feedback`, `Faq`, `CtaBand`, plus data arrays (`subjectCards`, `features`, `faqs`, `books`); login/onboarding CTAs route via `Link` |
 | `src/layouts/AuthLayout.tsx` | Shared login/register shell (brand header, benefit panel, form card, footer slot) |
 | `src/components/` | `BrandMark`, `FormField` (label/error/hint/password reveal), `FormAlert` — shared across auth/onboarding |
 | `src/features/auth/` | `LoginPage`, `RegisterPage`, `authMessages` (frontend-only mock) |
 | `src/features/dashboard/onboarding/` | `OnboardingPage` + `ClassStep`, `GoalStep`, `ExamStep`, `ReviewStep`, `OnboardingStepper`, `ChoiceCard` |
-| `src/services/` | `mockAuthService`, `mockOnboardingService` — simulated latency, `localStorage` only, no network, no password storage |
+| `src/services/` | Real API clients: `apiClient` (Bearer, expiring session, status-0 `ApiError` on fetch failure), `authService`, `userService`, `curriculumService` (classes/versions/subjects/chapters/topics), `authSession`. Legacy `mockAuthService`/`mockOnboardingService` remain unused. Skip-onboarding flag helpers live in `src/app/AuthProvider.tsx` |
 | `src/mocks/` | `onboardingOptions` (classes, versions, goals, daily time, target GPA + lookups) |
 | `src/types/` | `auth.ts`, `onboarding.ts` |
 | `src/hooks/` | `usePageTitle` |

@@ -64,6 +64,24 @@ export interface SubjectRecord {
   isActive: boolean
 }
 
+export interface ChapterRecord {
+  id: string
+  subjectId: string
+  name: string
+  nameBn: string
+  order: number
+  isActive: boolean
+}
+
+export interface TopicRecord {
+  id: string
+  chapterId: string
+  name: string
+  nameBn: string
+  order: number
+  isActive: boolean
+}
+
 export interface Paginated<T> {
   items: T[]
   page: number

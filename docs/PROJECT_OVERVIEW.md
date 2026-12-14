@@ -20,16 +20,16 @@ PROSTUTI (প্রস্তুতি) — "শিখো বুঝে, এগি
 | Surface | Purpose | Status |
 |---|---|---|
 | Public landing page | Marketing, feature explanation, FAQ, CTA | Implemented (single-page) |
-| Onboarding | Student goal/class/exam-date setup | Planned (button is a placeholder today) |
-| Auth (login/register) | Student accounts | Planned (header button is a placeholder today) |
-| Student dashboard | Daily mission, schedule, progress | Planned (shown only as static mock in landing hero) |
-| Curriculum | Subject/chapter/topic learning | Planned |
+| Onboarding | Student goal/class/exam-date setup (incl. frontend-only "skip for now" flow) | Implemented (real API; server-persisted) |
+| Auth (login/register) | Student accounts | Implemented (real API) |
+| Student dashboard | Daily mission, schedule, progress | Implemented (profile/subjects real; exams/progress await backend modules) |
+| Curriculum | Subject/chapter/topic learning | Implemented browsing screens (real API; content data pending seeding) |
 | Exams | Practice tests, MCQ/creative questions | Planned |
 | Results | Scores, error analysis, suggestions | Planned |
 | Exam-short books | Revision book previews/downloads | Planned (preview cards only on landing) |
 | Subscriptions | Free/paid plans | Planned (no pricing implemented) |
 | Notifications | Reminders, revision nudges | Planned |
-| Support | Help, feedback, contact | Partial (mailto link + placeholder buttons on landing) |
+| Support | Help, feedback, contact | Implemented page (mailto; ticket system pending backend) |
 | Admin | Content/user administration | Planned |
 
 ## Scope rules

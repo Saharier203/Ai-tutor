@@ -1,8 +1,10 @@
 import type {
+  ChapterRecord,
   ClassRecord,
   CurriculumVersionRecord,
   Paginated,
   SubjectRecord,
+  TopicRecord,
 } from '../types/profile'
 import { apiRequest } from './apiClient'
 
@@ -24,5 +26,17 @@ export function listSubjects(
 ): Promise<Paginated<SubjectRecord>> {
   return apiRequest<Paginated<SubjectRecord>>(
     `/curriculum/subjects?classId=${classId}&curriculumVersionId=${curriculumVersionId}&limit=100`,
+  )
+}
+
+export function listChapters(subjectId: string): Promise<Paginated<ChapterRecord>> {
+  return apiRequest<Paginated<ChapterRecord>>(
+    `/curriculum/subjects/${subjectId}/chapters?limit=100`,
+  )
+}
+
+export function listTopics(chapterId: string): Promise<Paginated<TopicRecord>> {
+  return apiRequest<Paginated<TopicRecord>>(
+    `/curriculum/chapters/${chapterId}/topics?limit=100`,
   )
 }

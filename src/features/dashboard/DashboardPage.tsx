@@ -7,7 +7,9 @@ import {
   CalendarDays,
   ClipboardList,
   GraduationCap,
+  Info,
   Loader2,
+  RotateCw,
   UserRound,
 } from 'lucide-react'
 import EmptyStateCard from '../../components/EmptyStateCard'
@@ -42,6 +44,7 @@ export default function DashboardPage() {
   const [subjects, setSubjects] = useState<SubjectRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   const classId = user?.onboarding.classId
   const curriculumVersionId = user?.onboarding.curriculumVersionId
@@ -79,7 +82,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [classId, curriculumVersionId])
+  }, [classId, curriculumVersionId, reloadKey])
 
   if (!user) return null
 
@@ -92,9 +95,44 @@ export default function DashboardPage() {
     month: 'long',
     day: 'numeric',
   })
+  const classValue = classLabel
+    ? classLabel.nameBn || classLabel.name
+    : !classId
+      ? 'নির্ধারণ করা হয়নি'
+      : loading
+        ? 'লোড হচ্ছে...'
+        : 'পাওয়া যায়নি'
+  const versionValue = versionLabel
+    ? versionLabel.nameBn || versionLabel.name
+    : !curriculumVersionId
+      ? 'নির্ধারণ করা হয়নি'
+      : loading
+        ? 'লোড হচ্ছে...'
+        : 'পাওয়া যায়নি'
 
   return (
     <div className="space-y-6">
+      {!user.onboarding.completed && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-[#D5E6EF] bg-[#EFF7FC] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#08749D]" />
+            <div>
+              <p className="text-[14px] font-semibold text-[#181C1F]">
+                আপনার প্রস্তুতি এখনো সাজানো হয়নি
+              </p>
+              <p className="mt-0.5 text-[13px] leading-5 text-[#4F5B62]">
+                ক্লাস ও শিক্ষাক্রম বেছে নিলে আপনার বিষয়গুলো দেখা যাবে। আপাতত
+                ড্যাশবোর্ড ও অন্যান্য পাতা ঘুরে দেখতে পারেন।
+              </p>
+            </div>
+          </div>
+          <Link to="/onboarding" className="primary-button h-11 w-fit shrink-0 px-4">
+            প্রস্তুতি সাজান
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+      )}
+
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -113,14 +151,8 @@ export default function DashboardPage() {
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <StatTile
-            label="শ্রেণি"
-            value={classLabel ? classLabel.nameBn || classLabel.name : 'লোড হচ্ছে...'}
-          />
-          <StatTile
-            label="শিক্ষাক্রম"
-            value={versionLabel ? versionLabel.nameBn || versionLabel.name : 'লোড হচ্ছে...'}
-          />
+          <StatTile label="শ্রেণি" value={classValue} />
+          <StatTile label="শিক্ষাক্রম" value={versionValue} />
           <StatTile
             label="লক্ষ্য পরীক্ষা"
             value={
@@ -151,24 +183,34 @@ export default function DashboardPage() {
             বিষয় লোড হচ্ছে...
           </div>
         ) : error ? (
-          <div className="mt-4 rounded-2xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46]">
-            {error}
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="secondary-button h-10 w-fit shrink-0 px-4"
+            >
+              <RotateCw className="h-4 w-4" />
+              আবার চেষ্টা করুন
+            </button>
           </div>
         ) : subjects.length > 0 ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.map((subject) => (
-              <div
+              <Link
                 key={subject.id}
-                className="rounded-xl border border-[#DCE3E8] bg-white p-4"
+                to={`/subjects/${subject.id}`}
+                className="group rounded-xl border border-[#DCE3E8] bg-white p-4 transition-colors hover:border-[#A9CADB]"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC]">
                   <BookOpen className="h-4 w-4 text-[#08749D]" />
                 </span>
-                <p className="mt-3 text-[15px] font-semibold text-[#181C1F]">
+                <p className="mt-3 flex items-center justify-between gap-2 text-[15px] font-semibold text-[#181C1F]">
                   {subject.nameBn || subject.name}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#08749D] transition-transform group-hover:translate-x-0.5" />
                 </p>
                 <p className="mt-0.5 text-[12px] text-[#4F5B62]">{subject.name}</p>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
@@ -176,7 +218,11 @@ export default function DashboardPage() {
             <EmptyStateCard
               icon={BookOpen}
               title="এখনো কোনো বিষয় যোগ করা হয়নি"
-              description="এই শ্রেণি ও শিক্ষাক্রমের জন্য প্রশাসন এখনো কোনো বিষয় যোগ করেনি। বিষয় যোগ হলে এখানে দেখা যাবে।"
+              description={
+                classId && curriculumVersionId
+                  ? 'এই শ্রেণি ও শিক্ষাক্রমের জন্য প্রশাসন এখনো কোনো বিষয় যোগ করেনি। বিষয় যোগ হলে এখানে দেখা যাবে।'
+                  : 'ক্লাস ও শিক্ষাক্রম নির্বাচন করলে আপনার বিষয়গুলো এখানে দেখা যাবে।'
+              }
             />
           </div>
         )}

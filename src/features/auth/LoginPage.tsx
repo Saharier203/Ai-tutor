@@ -4,7 +4,7 @@ import { ArrowRight, Info, Loader2 } from 'lucide-react'
 import AuthLayout from '../../layouts/AuthLayout'
 import FormAlert from '../../components/FormAlert'
 import FormField from '../../components/FormField'
-import { useAuth } from '../../app/AuthProvider'
+import { readOnboardingSkipped, useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { getAuthErrorMessage } from './authMessages'
 import { isValidEmail } from '../../utils/validation'
@@ -50,7 +50,11 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const profile = await login({ email: email.trim(), password })
-      navigate(profile.onboarding.completed ? '/dashboard' : '/onboarding', { replace: true })
+      const dest =
+        profile.onboarding.completed || readOnboardingSkipped(profile.id)
+          ? '/dashboard'
+          : '/onboarding'
+      navigate(dest, { replace: true })
     } catch (error) {
       setFormError(getAuthErrorMessage(error))
     } finally {

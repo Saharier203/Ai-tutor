@@ -28,6 +28,7 @@ export default function ProfilePage() {
   const [success, setSuccess] = useState('')
   const [classLabel, setClassLabel] = useState('')
   const [versionLabel, setVersionLabel] = useState('')
+  const [labelsLoading, setLabelsLoading] = useState(false)
 
   useEffect(() => {
     setName(user?.name ?? '')
@@ -39,10 +40,12 @@ export default function ProfilePage() {
     if (!classId || !versionId) {
       setClassLabel('')
       setVersionLabel('')
+      setLabelsLoading(false)
       return
     }
 
     let cancelled = false
+    setLabelsLoading(true)
     Promise.all([listClasses(), listCurriculumVersions(classId)])
       .then(([classPage, versionPage]) => {
         if (cancelled) return
@@ -55,6 +58,9 @@ export default function ProfilePage() {
         if (cancelled) return
         setClassLabel('')
         setVersionLabel('')
+      })
+      .finally(() => {
+        if (!cancelled) setLabelsLoading(false)
       })
 
     return () => {
@@ -95,7 +101,7 @@ export default function ProfilePage() {
           আপনার তথ্য
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          নাম হালনাগাদ করুন। শ্রেণি ও শিক্ষাক্রম পরিবর্তন করতে অনবোর্ডিং আবার সম্পূর্ণ করুন।
+          নাম হালনাগাদ করুন। শ্রেণি ও শিক্ষাক্রম পরিবর্তন করতে সহায়তা থেকে যোগাযোগ করুন।
         </p>
       </div>
 
@@ -135,8 +141,28 @@ export default function ProfilePage() {
           <dl className="mt-3">
             <DetailRow label="ইমেইল" value={user.email} />
             <DetailRow label="ভূমিকা" value={user.role === 'student' ? 'শিক্ষার্থী' : user.role} />
-            <DetailRow label="শ্রেণি" value={classLabel || 'লোড হচ্ছে...'} />
-            <DetailRow label="শিক্ষাক্রম" value={versionLabel || 'লোড হচ্ছে...'} />
+            <DetailRow
+              label="শ্রেণি"
+              value={
+                classLabel ||
+                (labelsLoading
+                  ? 'লোড হচ্ছে...'
+                  : user.onboarding.classId
+                    ? 'পাওয়া যায়নি'
+                    : 'নির্ধারণ করা হয়নি')
+              }
+            />
+            <DetailRow
+              label="শিক্ষাক্রম"
+              value={
+                versionLabel ||
+                (labelsLoading
+                  ? 'লোড হচ্ছে...'
+                  : user.onboarding.curriculumVersionId
+                    ? 'পাওয়া যায়নি'
+                    : 'নির্ধারণ করা হয়নি')
+              }
+            />
             <DetailRow
               label="দৈনিক পড়ার সময়"
               value={

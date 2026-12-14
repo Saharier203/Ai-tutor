@@ -36,19 +36,22 @@ export function OnboardingOnly() {
 }
 
 export function RequireCompletedOnboarding() {
-  const { status, user } = useAuth()
+  const { status, user, onboardingSkipped } = useAuth()
 
   if (status === 'loading' || !user) return <AuthLoading />
-  if (!user.onboarding.completed) return <Navigate to="/onboarding" replace />
+  if (!user.onboarding.completed && !onboardingSkipped)
+    return <Navigate to="/onboarding" replace />
   return <Outlet />
 }
 
 export function PublicOnly() {
-  const { status, user } = useAuth()
+  const { status, user, onboardingSkipped } = useAuth()
 
   if (status === 'loading') return <AuthLoading />
   if (status === 'authenticated' && user) {
-    return <Navigate to={user.onboarding.completed ? '/dashboard' : '/onboarding'} replace />
+    const dest =
+      user.onboarding.completed || onboardingSkipped ? '/dashboard' : '/onboarding'
+    return <Navigate to={dest} replace />
   }
   return <Outlet />
 }

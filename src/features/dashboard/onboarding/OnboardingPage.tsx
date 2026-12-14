@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarDays,
@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Info,
   Loader2,
+  SkipForward,
   Target,
 } from 'lucide-react'
 import BrandMark from '../../../components/BrandMark'
@@ -88,7 +89,8 @@ function SummaryTile({ label, value }: { label: string; value: string }) {
 export default function OnboardingPage() {
   usePageTitle('প্রস্তুতি সাজান | প্রস্তুতি')
 
-  const { user, updateProfile } = useAuth()
+  const { user, updateProfile, skipOnboarding } = useAuth()
+  const navigate = useNavigate()
   const [draft, setDraft] = useState<OnboardingDraft>(() => createInitialDraft(user))
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState<OnboardingErrors>({})
@@ -99,7 +101,9 @@ export default function OnboardingPage() {
   const [versions, setVersions] = useState<CurriculumVersionRecord[]>([])
   const [classesLoading, setClassesLoading] = useState(true)
   const [versionsLoading, setVersionsLoading] = useState(false)
-  const [catalogError, setCatalogError] = useState('')
+  const [classesFailed, setClassesFailed] = useState(false)
+  const [versionsFailed, setVersionsFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   const studentName = user?.name ?? 'শিক্ষার্থী'
   const email = user?.email ?? ''
@@ -109,6 +113,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     let cancelled = false
     setClassesLoading(true)
+    setClassesFailed(false)
 
     listClasses()
       .then((page) => {
@@ -117,7 +122,7 @@ export default function OnboardingPage() {
       })
       .catch(() => {
         if (cancelled) return
-        setCatalogError('শ্রেণির তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।')
+        setClassesFailed(true)
       })
       .finally(() => {
         if (cancelled) return
@@ -127,18 +132,19 @@ export default function OnboardingPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   useEffect(() => {
     if (!draft.classId) {
       setVersions([])
       setVersionsLoading(false)
+      setVersionsFailed(false)
       return
     }
 
     let cancelled = false
     setVersionsLoading(true)
-    setCatalogError('')
+    setVersionsFailed(false)
 
     listCurriculumVersions(draft.classId)
       .then((page) => {
@@ -148,7 +154,7 @@ export default function OnboardingPage() {
       .catch(() => {
         if (cancelled) return
         setVersions([])
-        setCatalogError('শিক্ষাক্রমের তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।')
+        setVersionsFailed(true)
       })
       .finally(() => {
         if (cancelled) return
@@ -158,7 +164,7 @@ export default function OnboardingPage() {
     return () => {
       cancelled = true
     }
-  }, [draft.classId])
+  }, [draft.classId, reloadKey])
 
   useEffect(() => {
     if (!draft.classId || (draft.examName && draft.examName !== 'লক্ষ্য পরীক্ষা')) return
@@ -270,6 +276,11 @@ export default function OnboardingPage() {
   function handleBack() {
     setStep((current) => Math.max(0, current - 1))
     setSubmitError('')
+  }
+
+  function handleSkip() {
+    skipOnboarding()
+    navigate('/dashboard', { replace: true })
   }
 
   function handleEdit(stepIndex: number) {
@@ -415,12 +426,6 @@ export default function OnboardingPage() {
                   <FormAlert message={submitError} />
                 </div>
               )}
-              {catalogError && step === 0 && (
-                <div className="mb-4">
-                  <FormAlert message={catalogError} />
-                </div>
-              )}
-
               {step === 0 && (
                 <ClassStep
                   classId={draft.classId}
@@ -429,6 +434,9 @@ export default function OnboardingPage() {
                   versions={versions}
                   classesLoading={classesLoading}
                   versionsLoading={versionsLoading}
+                  classesFailed={classesFailed}
+                  versionsFailed={versionsFailed}
+                  onRetry={() => setReloadKey((key) => key + 1)}
                   errors={errors}
                   onClassChange={handleClassChange}
                   onVersionChange={handleVersionChange}
@@ -485,20 +493,31 @@ export default function OnboardingPage() {
               )}
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#DCE3E8] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                {step === 0 ? (
-                  <Link to="/" className="secondary-button h-12 px-5">
-                    হোমে ফিরুন
-                  </Link>
-                ) : (
+                <div className="flex flex-wrap gap-3">
+                  {step === 0 ? (
+                    <Link to="/" className="secondary-button h-12 px-5">
+                      হোমে ফিরুন
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleBack}
+                      disabled={saving}
+                      className="secondary-button h-12 px-5"
+                    >
+                      পেছনে
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={handleBack}
+                    onClick={handleSkip}
                     disabled={saving}
                     className="secondary-button h-12 px-5"
                   >
-                    পেছনে
+                    <SkipForward className="h-4 w-4" />
+                    এখনই এড়িয়ে যান
                   </button>
-                )}
+                </div>
 
                 <button type="submit" disabled={saving} className="primary-button h-12 px-6">
                   {step === stepMeta.length - 1 ? (

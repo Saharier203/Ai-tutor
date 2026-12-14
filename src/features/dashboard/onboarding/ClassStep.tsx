@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, RotateCw } from 'lucide-react'
 import type { ClassRecord, CurriculumVersionRecord } from '../../../types/profile'
 import type { OnboardingErrors } from '../../../types/onboarding'
 import ChoiceCard from './ChoiceCard'
@@ -10,6 +10,9 @@ type ClassStepProps = {
   versions: CurriculumVersionRecord[]
   classesLoading: boolean
   versionsLoading: boolean
+  classesFailed: boolean
+  versionsFailed: boolean
+  onRetry: () => void
   errors: OnboardingErrors
   onClassChange: (classId: string) => void
   onVersionChange: (versionId: string) => void
@@ -22,6 +25,9 @@ export default function ClassStep({
   versions,
   classesLoading,
   versionsLoading,
+  classesFailed,
+  versionsFailed,
+  onRetry,
   errors,
   onClassChange,
   onVersionChange,
@@ -41,6 +47,14 @@ export default function ClassStep({
             <Loader2 className="h-4 w-4 animate-spin" />
             শ্রেণির তালিকা লোড হচ্ছে...
           </p>
+        ) : classesFailed ? (
+          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-[#F0C7D0] bg-[#FFF7F8] px-4 py-3 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
+            <p>শ্রেণির তালিকা লোড করা যায়নি।</p>
+            <button type="button" onClick={onRetry} className="secondary-button h-9 w-fit shrink-0 px-3">
+              <RotateCw className="h-4 w-4" />
+              আবার চেষ্টা করুন
+            </button>
+          </div>
         ) : classes.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
             এখন কোনো সক্রিয় শ্রেণি পাওয়া যায়নি। প্রশাসন শ্রেণি যোগ করলে আবার চেষ্টা করুন।
@@ -83,6 +97,14 @@ export default function ClassStep({
               <Loader2 className="h-4 w-4 animate-spin" />
               শিক্ষাক্রম লোড হচ্ছে...
             </p>
+          ) : versionsFailed ? (
+            <div className="mt-4 flex flex-col gap-3 rounded-lg border border-[#F0C7D0] bg-[#FFF7F8] px-4 py-3 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
+              <p>শিক্ষাক্রমের তালিকা লোড করা যায়নি।</p>
+              <button type="button" onClick={onRetry} className="secondary-button h-9 w-fit shrink-0 px-3">
+                <RotateCw className="h-4 w-4" />
+                আবার চেষ্টা করুন
+              </button>
+            </div>
           ) : versions.length === 0 ? (
             <p className="mt-4 rounded-lg border border-dashed border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
               এই শ্রেণির জন্য এখন কোনো সক্রিয় শিক্ষাক্রম পাওয়া যায়নি।

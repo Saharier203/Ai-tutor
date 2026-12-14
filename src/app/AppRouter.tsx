@@ -6,6 +6,8 @@ import ForbiddenPage from '../features/auth/ForbiddenPage'
 import NotFoundPage from '../features/auth/NotFoundPage'
 import OnboardingPage from '../features/dashboard/onboarding/OnboardingPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import SubjectsPage from '../features/curriculum/SubjectsPage'
+import SubjectDetailPage from '../features/curriculum/SubjectDetailPage'
 import NewExamPage from '../features/exams/NewExamPage'
 import ExamHistoryPage from '../features/exams/ExamHistoryPage'
 import ResultsPage from '../features/results/ResultsPage'
@@ -51,6 +53,8 @@ export default function AppRouter() {
             <Route element={<RequireCompletedOnboarding />}>
               <Route element={<StudentLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/subjects" element={<SubjectsPage />} />
+                <Route path="/subjects/:subjectId" element={<SubjectDetailPage />} />
                 <Route path="/exams/new" element={<NewExamPage />} />
                 <Route path="/exams/history" element={<ExamHistoryPage />} />
                 <Route path="/results" element={<ResultsPage />} />

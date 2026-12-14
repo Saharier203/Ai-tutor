@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  BookOpen,
   BookOpenCheck,
   CreditCard,
   FileText,
@@ -27,6 +28,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { to: '/dashboard', label: 'ড্যাশবোর্ড', icon: LayoutDashboard, end: true },
+  { to: '/subjects', label: 'বিষয়সমূহ', icon: BookOpen },
   { to: '/exams/new', label: 'নতুন পরীক্ষা', icon: PlusCircle },
   { to: '/exams/history', label: 'পরীক্ষার ইতিহাস', icon: History },
   { to: '/results', label: 'ফলাফল', icon: BarChart3 },
@@ -80,7 +82,7 @@ export default function StudentLayout() {
 
         <nav
           aria-label="শিক্ষার্থী নেভিগেশন"
-          className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-3 pb-2 sm:px-5"
+          className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden"
         >
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
