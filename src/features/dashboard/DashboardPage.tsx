@@ -256,10 +256,10 @@ export default function DashboardPage() {
             <EmptyStateCard
               icon={BarChart3}
               title="পারফরম্যান্স ডেটা এখনো নেই"
-              description="পরীক্ষার ফলাফল ও স্কোর সংরক্ষণ শুরু হলে এখানে প্রকৃত অগ্রগতি দেখানো হবে। এখন কোনো অনুমানভিত্তিক স্কোর দেখানো হচ্ছে না।"
+              description="পরীক্ষার ফলাফল ও স্কোর সংরক্ষণ শুরু হলে এখানে প্রকৃত অগ্রগতি দেখানো হবে। আপাতত নকশা যাচাইয়ের জন্য ডেমো প্রিভিউ দেখা যাবে।"
               action={
                 <Link to="/performance" className="secondary-button h-11 px-4">
-                  পারফরম্যান্স
+                  ডেমো প্রিভিউ দেখুন
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               }

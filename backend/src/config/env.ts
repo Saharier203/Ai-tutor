@@ -82,7 +82,37 @@ export function validateEnv(raw: NodeJS.ProcessEnv): AppConfig {
   return { mongodbUri, port, nodeEnv, corsOrigin, jwtSecret, jwtAccessTtl };
 }
 
+/** Database name from a MongoDB URI path, or '' when absent/unparseable. Never returns credentials. */
+export function parseDbName(uri: string): string {
+  try {
+    return decodeURIComponent(new URL(uri).pathname.replace(/^\/+/, '')).trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Fail fast when PROSTUTI_EXPECTED_DB_NAME is set but the configured
+ * MONGODB_URI names a different database. This guards dedicated test/demo
+ * env files (loaded via DOTENV_CONFIG_PATH) against accidentally pointing
+ * at a production database. Error text contains database names only.
+ */
+export function assertExpectedDbName(uri: string, expected: string): void {
+  const actual = parseDbName(uri);
+  if (actual !== expected) {
+    throw new ConfigError(
+      `Refusing to start: configured database is "${actual === '' ? '<none>' : actual}" ` +
+        `but PROSTUTI_EXPECTED_DB_NAME is "${expected}".`
+    );
+  }
+}
+
 export function loadEnv(): AppConfig {
   dotenv.config();
-  return validateEnv(process.env);
+  const config = validateEnv(process.env);
+  const expectedDb = process.env.PROSTUTI_EXPECTED_DB_NAME?.trim() ?? '';
+  if (expectedDb !== '') {
+    assertExpectedDbName(config.mongodbUri, expectedDb);
+  }
+  return config;
 }

@@ -1,18 +1,93 @@
-import { History } from 'lucide-react'
-import ModuleUnavailablePage from '../../components/ModuleUnavailablePage'
+import { Link } from 'react-router-dom'
+import { ArrowRight, CalendarDays, Clock } from 'lucide-react'
+import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import { usePageTitle } from '../../hooks/usePageTitle'
+import { DEMO_EXAMS, demoExamPercent } from '../../mocks/demoHistoryData'
+import { formatBanglaDate } from '../../utils/date'
 
 export default function ExamHistoryPage() {
-  usePageTitle('পরীক্ষার ইতিহাস | প্রস্তুতি')
+  usePageTitle('পরীক্ষার ইতিহাস (ডেমো প্রিভিউ) | প্রস্তুতি')
 
   return (
-    <ModuleUnavailablePage
-      eyebrow="পরীক্ষার ইতিহাস"
-      title="আপনার পরীক্ষাগুলো এক জায়গায়"
-      description="পরীক্ষার রেকর্ড সংরক্ষণ শুরু হলে এখানে আগের সব পরীক্ষার তালিকা ও অবস্থা দেখা যাবে।"
-      icon={History}
-      emptyTitle="এখনো কোনো পরীক্ষার ইতিহাস নেই"
-      emptyDescription="পরীক্ষা ও সাবমিশন মডিউল এখনো চালু হয়নি। প্রকৃত রেকর্ড তৈরি হলে এখানে দেখা যাবে।"
-    />
+    <div className="space-y-5">
+      <div>
+        <p className="eyebrow">পরীক্ষার ইতিহাস</p>
+        <h1 className="mt-2 text-[26px] font-bold leading-9 text-[#181C1F] sm:text-[30px]">
+          আপনার পরীক্ষাগুলো এক জায়গায়
+        </h1>
+        <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
+          আগের সব ডেমো পরীক্ষার তালিকা, তারিখ ও অবস্থা এখানে দেখা যাচ্ছে।
+        </p>
+      </div>
+
+      <DemoPreviewBanner />
+
+      <div className="space-y-3">
+        {DEMO_EXAMS.map((exam) => {
+          const percent = demoExamPercent(exam)
+          return (
+            <article
+              key={exam.id}
+              className="rounded-2xl border border-[#DCE3E8] bg-white p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[15px] font-semibold text-[#181C1F] sm:text-[16px]">
+                  {exam.title}
+                </h2>
+                <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+                  ডেমো
+                </span>
+                {exam.status === 'completed' ? (
+                  <span className="rounded-md bg-[#EFFAF6] px-2 py-0.5 text-[11px] font-bold text-[#157363]">
+                    সম্পন্ন
+                  </span>
+                ) : (
+                  <span className="rounded-md bg-[#FDF2F4] px-2 py-0.5 text-[11px] font-bold text-[#B83B58]">
+                    অসম্পন্ন
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#4F5B62]">
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {formatBanglaDate(exam.date)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {exam.durationMinutes} মিনিট
+                </span>
+                <span>
+                  {exam.subjectNameBn} · {exam.subjectName}
+                </span>
+              </p>
+
+              {exam.status === 'completed' && percent !== null ? (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF1F4] pt-3">
+                  <p className="text-[13px] text-[#4F5B62]">
+                    স্কোর{' '}
+                    <span className="font-bold text-[#181C1F]">
+                      {exam.obtainedMarks}/{exam.totalMarks}
+                    </span>{' '}
+                    ({percent}%) · সঠিক {exam.correctCount}/{exam.totalQuestions}
+                  </p>
+                  <Link
+                    to="/answer-sheets"
+                    className="secondary-button h-9 px-3 text-[12px]"
+                  >
+                    উত্তরপত্র দেখুন
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <p className="mt-3 border-t border-[#EEF1F4] pt-3 text-[13px] text-[#4F5B62]">
+                  এই ডেমো পরীক্ষাটি জমা দেওয়া হয়নি, তাই এতে কোনো স্কোর নেই।
+                </p>
+              )}
+            </article>
+          )
+        })}
+      </div>
+    </div>
   )
 }

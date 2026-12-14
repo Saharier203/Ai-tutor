@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, validateEnv } from '../src/config/env';
+import { ConfigError, assertExpectedDbName, parseDbName, validateEnv } from '../src/config/env';
 
 const MONGODB_URI = 'mongodb://127.0.0.1:27017/prostuti';
 const JWT_SECRET = 'test-secret-at-least-32-characters-long!';
@@ -82,5 +82,36 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ MONGODB_URI, JWT_SECRET, JWT_ACCESS_TTL: '86401' })).toThrow(
       /Invalid JWT_ACCESS_TTL/
     );
+  });
+});
+
+describe('parseDbName / assertExpectedDbName', () => {
+  it('extracts the database name from mongodb and mongodb+srv URIs', () => {
+    expect(parseDbName('mongodb://127.0.0.1:27017/prostuti_demo_test')).toBe('prostuti_demo_test');
+    expect(parseDbName('mongodb+srv://user:pass@cluster.example.net/prostuti_demo_test')).toBe(
+      'prostuti_demo_test'
+    );
+  });
+
+  it('returns empty string for missing database or unparseable URIs', () => {
+    expect(parseDbName('mongodb://127.0.0.1:27017')).toBe('');
+    expect(parseDbName('mongodb://127.0.0.1:27017/')).toBe('');
+    expect(parseDbName('not a uri')).toBe('');
+  });
+
+  it('accepts a matching expected database name', () => {
+    expect(() =>
+      assertExpectedDbName('mongodb://127.0.0.1:27017/prostuti_demo_test', 'prostuti_demo_test')
+    ).not.toThrow();
+  });
+
+  it('rejects a mismatched database without echoing credentials', () => {
+    const uri = 'mongodb+srv://produser:prodpass@cluster.example.net/prostuti';
+    expect(() => assertExpectedDbName(uri, 'prostuti_demo_test')).toThrow(ConfigError);
+    expect(() => assertExpectedDbName(uri, 'prostuti_demo_test')).toThrow(
+      /PROSTUTI_EXPECTED_DB_NAME/
+    );
+    expect(() => assertExpectedDbName(uri, 'prostuti_demo_test')).not.toThrow(/prodpass/);
+    expect(() => assertExpectedDbName(uri, 'prostuti_demo_test')).not.toThrow(/cluster\.example/);
   });
 });
