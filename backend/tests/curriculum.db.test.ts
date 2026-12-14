@@ -24,7 +24,7 @@ const config: AppConfig = {
   mongodbUri: TEST_DB.uri,
   port: 5000,
   nodeEnv: 'test',
-  corsOrigin: 'http://localhost:5173',
+  corsOrigin: ['http://localhost:5173'],
   jwtSecret: TEST_JWT_SECRET,
   jwtAccessTtl: 900,
 };

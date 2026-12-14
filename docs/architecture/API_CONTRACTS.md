@@ -85,7 +85,7 @@
 | `JWT_SECRET` | yes, from the moment auth is implemented | — | proposed minimum length 32 characters; validated in `validateEnv()` (fail fast at startup); never logged, never returned, never shipped to the browser |
 | `JWT_ACCESS_TTL` | no | `900` | access-token lifetime in seconds (positive integer) |
 
-Existing variables (`MONGODB_URI`, `PORT`, `NODE_ENV`, `CORS_ORIGIN`) unchanged. `.env.example` gained the two rows in Phase 2.1 (placeholder secret only — never a real value).
+Existing variables (`MONGODB_URI`, `PORT`, `NODE_ENV`, `CORS_ORIGIN`) unchanged. `.env.example` gained the two rows in Phase 2.1 (placeholder secret only — never a real value). **2026-12-14:** `CORS_ORIGIN` is now parsed as a comma-separated exact-match allowlist (`string[]`; entries trimmed, blanks dropped; default `[http://localhost:5173]`) — see "Exact allowed CORS origins" below. This changes only how many origins may be granted, not the never-`*` rule.
 
 ## 3. Browser token delivery — evaluation (decided 2026-12-13: Option A Bearer header for Phase 2.1; Option C cookie specified for a future amendment)
 
@@ -113,13 +113,13 @@ Existing variables (`MONGODB_URI`, `PORT`, `NODE_ENV`, `CORS_ORIGIN`) unchanged.
 
 ### Exact allowed CORS origins
 
-- Exactly **one** origin, taken from the existing `CORS_ORIGIN` environment variable: development default `http://localhost:5173`; production value = the exact deployed frontend origin (set at deployment time — the deployment design does not exist yet, so the production value is `TBD` and must be configured before launch).
-- The response must send `Access-Control-Allow-Origin: <that exact origin>` (never `*`) and `Vary: Origin`.
-- Requests whose `Origin` is not the configured origin are rejected for state-changing methods (see Origin validation).
+- **Implemented 2026-12-14 (Bearer delivery):** an explicit **allowlist** taken from `CORS_ORIGIN` — a comma-separated list of exact origins (e.g. `http://localhost:5173,https://<deployed-frontend-origin>`), parsed in `validateEnv()` to `string[]` (default `[http://localhost:5173]`). The CORS middleware reflects the request `Origin` only when it exactly matches a list entry; `Access-Control-Allow-Origin` is therefore always a single exact origin (never `*`, never the comma-joined list — browsers reject multi-value `Access-Control-Allow-Origin`) and `Vary: Origin` is sent. Unapproved origins and requests with no `Origin` header receive no CORS grant (non-browser clients are unaffected). Verified by `backend/tests/cors.test.ts` (actual/preflight headers) + env parsing test.
+- If cookie delivery (Option C) is later approved, this same allowlist applies: `credentials: true` only together with the exact reflected origin (never `*`).
+- Requests whose `Origin` is not in the allowlist are rejected for state-changing methods (see Origin validation, future cookie spec).
 
 ### Credentials policy
 
-- CORS configured with `credentials: true` **only** together with the exact single origin above (complies with the standing rule "never `*` with credentials").
+- CORS configured with `credentials: true` **only** together with the exact reflected origin from the allowlist above (complies with the standing rule "never `*` with credentials").
 - Cookies are attached to requests only from that origin; the frontend client must use `credentials: 'include'` on auth requests.
 - No other ambient credentials (no HTTP basic, no URL-embedded tokens).
 

@@ -36,7 +36,7 @@ PROSTUTI handles minors' personal data (name, class, study goals, later: exam pe
 
 - Validate all input at the boundary (Zod, strict — unknown fields rejected; implemented Phase 2.1).
 - Parameterized queries via Mongoose — no string-built queries.
-- Restrict CORS to the deployed frontend origin; never `*` with credentials.
+- Restrict CORS to an explicit allowlist of exact origins (`CORS_ORIGIN`, comma-separated; the matching origin is reflected singly); never `*`, and never `*` with credentials.
 - Central error handler: return generic messages to clients, detailed logs server-side (no stack traces to clients).
 - Security headers (helmet or equivalent) and HTTPS-only cookies if cookie auth is chosen.
 

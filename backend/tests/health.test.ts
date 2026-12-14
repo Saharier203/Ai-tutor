@@ -8,7 +8,7 @@ const testConfig: AppConfig = {
   mongodbUri: 'mongodb://127.0.0.1:27017/prostuti-test',
   port: 5000,
   nodeEnv: 'test',
-  corsOrigin: 'http://localhost:5173',
+  corsOrigin: ['http://localhost:5173'],
   jwtSecret: 'test-secret-at-least-32-characters-long!',
   jwtAccessTtl: 900,
 };

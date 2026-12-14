@@ -30,7 +30,7 @@ describe('validateEnv', () => {
     expect(config.mongodbUri).toBe(MONGODB_URI);
     expect(config.port).toBe(5000);
     expect(config.nodeEnv).toBe('development');
-    expect(config.corsOrigin).toBe('http://localhost:5173');
+    expect(config.corsOrigin).toEqual(['http://localhost:5173']);
     expect(config.jwtSecret).toBe(JWT_SECRET);
     expect(config.jwtAccessTtl).toBe(900);
   });
@@ -47,8 +47,21 @@ describe('validateEnv', () => {
 
     expect(config.port).toBe(8080);
     expect(config.nodeEnv).toBe('production');
-    expect(config.corsOrigin).toBe('https://prostuti.app');
+    expect(config.corsOrigin).toEqual(['https://prostuti.app']);
     expect(config.jwtAccessTtl).toBe(600);
+  });
+
+  it('parses a comma-separated CORS_ORIGIN into a trimmed array, dropping blanks', () => {
+    const config = validateEnv({
+      MONGODB_URI,
+      JWT_SECRET,
+      CORS_ORIGIN: ' http://localhost:5173 , https://aitutor-topaz-five.vercel.app ,, ',
+    });
+
+    expect(config.corsOrigin).toEqual([
+      'http://localhost:5173',
+      'https://aitutor-topaz-five.vercel.app',
+    ]);
   });
 
   it('rejects an invalid PORT with a clear message', () => {

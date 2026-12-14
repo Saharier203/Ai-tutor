@@ -1,4 +1,4 @@
-import cors from 'cors';
+import cors, { CorsOptions } from 'cors';
 import express, { Express } from 'express';
 import helmet from 'helmet';
 import { AppConfig } from './config/env';
@@ -11,12 +11,33 @@ import { createUsersRouter } from './modules/users/users.routes';
 const JSON_BODY_LIMIT = '100kb';
 const API_PREFIX = '/api/v1';
 
+/**
+ * Build CORS options that validate the request Origin against an explicit
+ * allowlist. Never uses a wildcard. The `cors` middleware reflects the origin
+ * value returned by this callback, so the emitted `Access-Control-Allow-Origin`
+ * header is always a single, exact origin (a comma-separated list is invalid
+ * and rejected by browsers). Unapproved origins receive no CORS grant.
+ */
+function createCorsOptions(allowedOrigins: readonly string[]): CorsOptions {
+  return {
+    origin(origin, callback) {
+      // Non-browser clients (server-to-server, health checks) send no Origin
+      // header and need no CORS grant; skip reflection for them.
+      if (origin === undefined) {
+        callback(null, false);
+        return;
+      }
+      callback(null, allowedOrigins.includes(origin) ? origin : false);
+    },
+  };
+}
+
 export function createApp(config: AppConfig): Express {
   const app = express();
 
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(cors({ origin: config.corsOrigin }));
+  app.use(cors(createCorsOptions(config.corsOrigin)));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
   // trust proxy stays disabled: req.ip is the TCP peer and X-Forwarded-For is

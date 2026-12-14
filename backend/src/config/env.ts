@@ -4,7 +4,7 @@ export interface AppConfig {
   mongodbUri: string;
   port: number;
   nodeEnv: string;
-  corsOrigin: string;
+  corsOrigin: string[];
   jwtSecret: string;
   jwtAccessTtl: number;
 }
@@ -22,6 +22,10 @@ const DEFAULT_CORS_ORIGIN = 'http://localhost:5173';
 const DEFAULT_JWT_ACCESS_TTL = 900;
 const MIN_JWT_SECRET_LENGTH = 32;
 const MAX_JWT_ACCESS_TTL = 86400;
+
+function parseCorsOrigin(raw: string): string[] {
+  return raw.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+}
 
 export function validateEnv(raw: NodeJS.ProcessEnv): AppConfig {
   const missing: string[] = [];
@@ -59,7 +63,9 @@ export function validateEnv(raw: NodeJS.ProcessEnv): AppConfig {
   }
 
   const nodeEnv = raw.NODE_ENV?.trim() || DEFAULT_NODE_ENV;
-  const corsOrigin = raw.CORS_ORIGIN?.trim() || DEFAULT_CORS_ORIGIN;
+  const corsOrigin = raw.CORS_ORIGIN?.trim()
+    ? parseCorsOrigin(raw.CORS_ORIGIN)
+    : [DEFAULT_CORS_ORIGIN];
 
   const ttlRaw = raw.JWT_ACCESS_TTL?.trim() ?? '';
   let jwtAccessTtl = DEFAULT_JWT_ACCESS_TTL;
