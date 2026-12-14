@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, Info, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Image as ImageIcon, Info, XCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
@@ -67,6 +68,35 @@ export default function AnswerSheetsPage() {
 
               {isOpen && (
                 <div className="space-y-4 border-t border-[#EEF1F4] px-4 py-4 sm:px-5">
+                  {exam.type === 'written' ? (
+                    <div>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        {[1, 2, 3].map((index) => (
+                          <div
+                            key={index}
+                            className="flex h-28 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#A9CADB] bg-[#F7F9FD] text-[#4F5B62]"
+                          >
+                            <ImageIcon className="h-6 w-6 text-[#08749D]" />
+                            <span className="text-[12px] font-medium">
+                              নমুনা উত্তরপত্র ছবি {index}
+                            </span>
+                            <span className="rounded bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#7A5B00]">
+                              ডেমো
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="mt-3 text-[13px] leading-6 text-[#4F5B62]">
+                        লিখিত উত্তরপত্রের নমুনা ছবি (ডেমো)। মূল্যায়নের নম্বর ও
+                        মতামত{' '}
+                        <Link to="/performance" className="font-semibold text-[#08749D] hover:text-[#026AA1]">
+                          পারফরম্যান্স পাতায়
+                        </Link>{' '}
+                        দেখানো হয়েছে।
+                      </p>
+                    </div>
+                  ) : (
+                    <>
                   {questions.map((item, questionIndex) => (
                     <div key={item.question}>
                       <p className="text-[14px] font-semibold text-[#181C1F]">
@@ -117,6 +147,8 @@ export default function AnswerSheetsPage() {
                   <p className="text-[12px] text-[#4F5B62]">
                     এখানে নমুনা হিসেবে {questions.length}টি প্রশ্ন দেখানো হয়েছে।
                   </p>
+                    </>
+                  )}
                 </div>
               )}
             </section>

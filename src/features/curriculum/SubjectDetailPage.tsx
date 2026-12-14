@@ -6,12 +6,14 @@ import {
   ChevronDown,
   ListOrdered,
   Loader2,
+  PlayCircle,
   RotateCw,
 } from 'lucide-react'
 import EmptyStateCard from '../../components/EmptyStateCard'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { listChapters, listSubjects, listTopics } from '../../services/curriculumService'
+import { DEMO_CHAPTER_STATS } from '../../mocks/demoHistoryData'
 import type { ChapterRecord, SubjectRecord, TopicRecord } from '../../types/profile'
 
 export default function SubjectDetailPage() {
@@ -146,6 +148,9 @@ export default function SubjectDetailPage() {
           {chapters.map((chapter, index) => {
             const isOpen = openChapters.has(chapter.id)
             const topics = topicsByChapter[chapter.id]
+            const demoChapterStat = DEMO_CHAPTER_STATS.find(
+              (stat) => stat.chapterName === chapter.name,
+            )
             return (
               <section
                 key={chapter.id}
@@ -165,6 +170,11 @@ export default function SubjectDetailPage() {
                       <span className="block text-[15px] font-semibold text-[#181C1F]">
                         {chapter.nameBn || chapter.name}
                       </span>
+                      {demoChapterStat && (
+                        <span className="mt-0.5 block text-[11px] font-semibold text-[#08749D]">
+                          ডেমো অগ্রগতি {demoChapterStat.percent}%
+                        </span>
+                      )}
                       <span className="block text-[12px] text-[#4F5B62]">
                         {chapter.name}
                       </span>
@@ -177,6 +187,15 @@ export default function SubjectDetailPage() {
 
                 {isOpen && (
                   <div className="border-t border-[#EEF1F4] px-4 py-4 sm:px-5">
+                    <div className="mb-3">
+                      <Link
+                        to={`/exams/new?subjectId=${subjectId}&chapterId=${chapter.id}`}
+                        className="secondary-button h-9 px-3 text-[12px]"
+                      >
+                        <PlayCircle className="h-4 w-4" />
+                        এই অধ্যায় থেকে অনুশীলন করুন
+                      </Link>
+                    </div>
                     {topicsLoading[chapter.id] ? (
                       <p className="flex items-center gap-2 text-[13px] text-[#4F5B62]">
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -197,19 +216,21 @@ export default function SubjectDetailPage() {
                     ) : topics && topics.length > 0 ? (
                       <ol className="space-y-2">
                         {topics.map((topic, topicIndex) => (
-                          <li
-                            key={topic.id}
-                            className="flex items-start gap-2.5 rounded-lg border border-[#EEF1F4] bg-[#F7F9FD] px-3 py-2.5"
-                          >
-                            <ListOrdered className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />
-                            <span>
-                              <span className="block text-[13px] font-medium text-[#181C1F]">
-                                {topicIndex + 1}. {topic.nameBn || topic.name}
+                          <li key={topic.id}>
+                            <Link
+                              to={`/subjects/${subjectId}/chapters/${chapter.id}/topics/${topic.id}`}
+                              className="flex items-start gap-2.5 rounded-lg border border-[#EEF1F4] bg-[#F7F9FD] px-3 py-2.5 transition-colors hover:border-[#A9CADB]"
+                            >
+                              <ListOrdered className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />
+                              <span>
+                                <span className="block text-[13px] font-medium text-[#181C1F]">
+                                  {topicIndex + 1}. {topic.nameBn || topic.name}
+                                </span>
+                                <span className="block text-[12px] text-[#4F5B62]">
+                                  {topic.name}
+                                </span>
                               </span>
-                              <span className="block text-[12px] text-[#4F5B62]">
-                                {topic.name}
-                              </span>
-                            </span>
+                            </Link>
                           </li>
                         ))}
                       </ol>

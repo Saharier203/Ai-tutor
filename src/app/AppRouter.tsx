@@ -8,7 +8,12 @@ import OnboardingPage from '../features/dashboard/onboarding/OnboardingPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import SubjectsPage from '../features/curriculum/SubjectsPage'
 import SubjectDetailPage from '../features/curriculum/SubjectDetailPage'
+import TopicDetailPage from '../features/curriculum/TopicDetailPage'
+import LearningPage from '../features/curriculum/LearningPage'
 import NewExamPage from '../features/exams/NewExamPage'
+import ExamSessionPage from '../features/exams/ExamSessionPage'
+import DemoExamResultPage from '../features/exams/DemoExamResultPage'
+import WrittenExamDemoPage from '../features/exams/WrittenExamDemoPage'
 import ExamHistoryPage from '../features/exams/ExamHistoryPage'
 import ResultsPage from '../features/results/ResultsPage'
 import AnswerSheetsPage from '../features/results/AnswerSheetsPage'
@@ -51,15 +56,25 @@ export default function AppRouter() {
             </Route>
 
             <Route element={<RequireCompletedOnboarding />}>
+              {/* Focused exam experience: no student navigation while active */}
+              <Route path="/exams/session" element={<ExamSessionPage />} />
+              <Route path="/exams/session/result" element={<DemoExamResultPage />} />
+
               <Route element={<StudentLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/subjects" element={<SubjectsPage />} />
                 <Route path="/subjects/:subjectId" element={<SubjectDetailPage />} />
+                <Route
+                  path="/subjects/:subjectId/chapters/:chapterId/topics/:topicId"
+                  element={<TopicDetailPage />}
+                />
                 <Route path="/exams/new" element={<NewExamPage />} />
                 <Route path="/exams/history" element={<ExamHistoryPage />} />
+                <Route path="/exams/written" element={<WrittenExamDemoPage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/answer-sheets" element={<AnswerSheetsPage />} />
                 <Route path="/performance" element={<PerformancePage />} />
+                <Route path="/learning" element={<LearningPage />} />
                 <Route path="/subscription" element={<SubscriptionPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/account" element={<AccountSettingsPage />} />

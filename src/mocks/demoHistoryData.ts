@@ -5,6 +5,8 @@
  * banner usages) when the real exams/results backend modules land.
  */
 
+export type DemoExamType = 'mcq' | 'written'
+
 export interface DemoExamRecord {
   id: string
   title: string
@@ -18,6 +20,7 @@ export interface DemoExamRecord {
   correctCount: number | null
   totalQuestions: number
   status: 'completed' | 'incomplete'
+  type: DemoExamType
 }
 
 export const DEMO_EXAMS: DemoExamRecord[] = [
@@ -33,6 +36,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
     correctCount: 8,
     totalQuestions: 10,
     status: 'completed',
+    type: 'mcq',
   },
   {
     id: 'demo-exam-2',
@@ -46,6 +50,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
     correctCount: 6,
     totalQuestions: 10,
     status: 'completed',
+    type: 'mcq',
   },
   {
     id: 'demo-exam-3',
@@ -59,6 +64,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
     correctCount: 9,
     totalQuestions: 10,
     status: 'completed',
+    type: 'mcq',
   },
   {
     id: 'demo-exam-4',
@@ -72,6 +78,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
     correctCount: 5,
     totalQuestions: 10,
     status: 'completed',
+    type: 'mcq',
   },
   {
     id: 'demo-exam-5',
@@ -85,6 +92,21 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
     correctCount: null,
     totalQuestions: 10,
     status: 'incomplete',
+    type: 'mcq',
+  },
+  {
+    id: 'demo-exam-6',
+    title: 'ডেমো লিখিত পরীক্ষা: রসায়ন — পদার্থ ও তার অবস্থা',
+    subjectName: 'Chemistry',
+    subjectNameBn: 'রসায়ন',
+    date: '2026-12-12',
+    durationMinutes: 45,
+    totalMarks: 20,
+    obtainedMarks: 14,
+    correctCount: null,
+    totalQuestions: 3,
+    status: 'completed',
+    type: 'written',
   },
 ]
 
@@ -200,6 +222,24 @@ export const DEMO_WEEK_STUDY: DemoWeekDay[] = [
   { label: 'বুধ', minutes: 50 },
   { label: 'বৃহ', minutes: 90 },
   { label: 'শুক্র', minutes: 40 },
+]
+
+export interface DemoChapterStat {
+  chapterName: string
+  chapterNameBn: string
+  subjectNameBn: string
+  /** Demo average percent for this chapter. */
+  percent: number
+}
+
+/** Fictional per-chapter demo performance, keyed to the demo chapter names. */
+export const DEMO_CHAPTER_STATS: DemoChapterStat[] = [
+  { chapterName: 'Demo: Number System', chapterNameBn: 'ডেমো: সংখ্যা পদ্ধতি', subjectNameBn: 'গণিত', percent: 80 },
+  { chapterName: 'Demo: Algebra Basics', chapterNameBn: 'ডেমো: বীজগণিতের ধারণা', subjectNameBn: 'গণিত', percent: 50 },
+  { chapterName: 'Demo: Physical Quantities and Measurement', chapterNameBn: 'ডেমো: ভৌত রাশি ও পরিমাপ', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 55 },
+  { chapterName: 'Demo: Motion', chapterNameBn: 'ডেমো: গতি', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 65 },
+  { chapterName: 'Demo: Matter and Its States', chapterNameBn: 'ডেমো: পদার্থ ও তার অবস্থা', subjectNameBn: 'রসায়ন', percent: 90 },
+  { chapterName: 'Demo: Atomic Structure', chapterNameBn: 'ডেমো: পরমাণুর গঠন', subjectNameBn: 'রসায়ন', percent: 85 },
 ]
 
 export const DEMO_INSIGHTS: string[] = [

@@ -1,11 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, Loader2, Pencil, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, Clock, Loader2, Pencil, UserRound } from 'lucide-react'
 import FormAlert from '../../components/FormAlert'
 import FormField from '../../components/FormField'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { getAuthErrorMessage } from '../auth/authMessages'
-import { getDailyStudyLabel, getGoalOptions, getTargetGpaLabel } from '../../mocks/onboardingOptions'
+import {
+  dailyStudyOptions,
+  getDailyStudyLabel,
+  getGoalOptions,
+  getTargetGpaLabel,
+} from '../../mocks/onboardingOptions'
 import { listClasses, listCurriculumVersions } from '../../services/curriculumService'
 import { formatBanglaDate } from '../../utils/date'
 
@@ -29,10 +35,18 @@ export default function ProfilePage() {
   const [classLabel, setClassLabel] = useState('')
   const [versionLabel, setVersionLabel] = useState('')
   const [labelsLoading, setLabelsLoading] = useState(false)
+  const [dailyMinutes, setDailyMinutes] = useState(user?.onboarding.dailyMinutes ?? 60)
+  const [dailySaving, setDailySaving] = useState(false)
+  const [dailyError, setDailyError] = useState('')
+  const [dailySuccess, setDailySuccess] = useState('')
 
   useEffect(() => {
     setName(user?.name ?? '')
   }, [user?.name])
+
+  useEffect(() => {
+    if (user?.onboarding.dailyMinutes) setDailyMinutes(user.onboarding.dailyMinutes)
+  }, [user?.onboarding.dailyMinutes])
 
   useEffect(() => {
     const classId = user?.onboarding.classId
@@ -88,6 +102,21 @@ export default function ProfilePage() {
       setFormError(getAuthErrorMessage(error))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleDailySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setDailySaving(true)
+    setDailyError('')
+    setDailySuccess('')
+    try {
+      await updateProfile({ onboarding: { dailyMinutes } })
+      setDailySuccess('দৈনিক পড়ার লক্ষ্য সংরক্ষণ করা হয়েছে।')
+    } catch (error) {
+      setDailyError(getAuthErrorMessage(error))
+    } finally {
+      setDailySaving(false)
     }
   }
 
@@ -214,12 +243,62 @@ export default function ProfilePage() {
             </div>
           )}
 
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/subjects" className="secondary-button h-9 px-3 text-[12px]">
+              আমার বিষয়সমূহ
+            </Link>
+            <Link to="/learning" className="secondary-button h-9 px-3 text-[12px]">
+              শিক্ষা উপকরণ
+            </Link>
+            {!user.onboarding.completed && (
+              <Link to="/onboarding" className="secondary-button h-9 px-3 text-[12px]">
+                প্রস্তুতি সাজান
+              </Link>
+            )}
+          </div>
+
           <p className="mt-5 rounded-lg border border-[#DCE3E8] bg-[#F7F9FD] px-3 py-2.5 text-[12px] leading-5 text-[#4F5B62]">
             শ্রেণি বা শিক্ষাক্রম পরিবর্তন প্রয়োজন হলে সহায়তা থেকে যোগাযোগ করুন। পরিবর্তনের
             সময় আপনার অনবোর্ডিং তথ্য আবার যাচাই করতে হবে।
           </p>
         </section>
       </div>
+
+      <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <Clock className="h-5 w-5 text-[#08749D]" />
+          <h2 className="text-[18px] font-bold text-[#181C1F]">দৈনিক পড়ার লক্ষ্য</h2>
+        </div>
+        <form onSubmit={handleDailySubmit} className="mt-4 space-y-4">
+          {dailyError && <FormAlert message={dailyError} />}
+          {dailySuccess && (
+            <p className="flex items-center gap-2 rounded-lg border border-[#CDE8E1] bg-[#EFFAF6] px-3 py-2 text-[12px] font-medium text-[#157363]">
+              <CheckCircle2 className="h-4 w-4" />
+              {dailySuccess}
+            </p>
+          )}
+          <label className="block max-w-sm">
+            <span className="mb-1.5 block text-[13px] font-semibold text-[#181C1F]">
+              প্রতিদিন কত সময় পড়বেন?
+            </span>
+            <select
+              value={dailyMinutes}
+              onChange={(event) => setDailyMinutes(Number(event.target.value))}
+              className="w-full rounded-lg border border-[#DCE3E8] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#08749D]"
+            >
+              {dailyStudyOptions.map((option) => (
+                <option key={option.minutes} value={option.minutes}>
+                  {option.label} ({option.minutes} মিনিট)
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={dailySaving} className="primary-button h-11 px-4">
+            {dailySaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
+            {dailySaving ? 'সংরক্ষণ হচ্ছে...' : 'লক্ষ্য সংরক্ষণ করুন'}
+          </button>
+        </form>
+      </section>
     </div>
   )
 }

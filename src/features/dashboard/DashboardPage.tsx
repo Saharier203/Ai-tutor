@@ -9,10 +9,18 @@ import {
   GraduationCap,
   Info,
   Loader2,
+  PlayCircle,
   RotateCw,
   UserRound,
 } from 'lucide-react'
+import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import {
+  DEMO_EXAMS,
+  DEMO_SUBJECT_STATS,
+  demoExamPercent,
+} from '../../mocks/demoHistoryData'
+import { getDailyStudyLabel } from '../../mocks/onboardingOptions'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
@@ -144,13 +152,19 @@ export default function DashboardPage() {
               {user.email} · যোগদান {joined}
             </p>
           </div>
-          <Link to="/profile" className="secondary-button h-11 w-fit px-4">
-            <UserRound className="h-4 w-4" />
-            প্রোফাইল দেখুন
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/exams/new" className="primary-button h-11 w-fit px-5">
+              <PlayCircle className="h-5 w-5" />
+              নতুন পরীক্ষা শুরু করুন
+            </Link>
+            <Link to="/profile" className="secondary-button h-11 w-fit px-4">
+              <UserRound className="h-4 w-4" />
+              প্রোফাইল দেখুন
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile label="শ্রেণি" value={classValue} />
           <StatTile label="শিক্ষাক্রম" value={versionValue} />
           <StatTile
@@ -158,6 +172,14 @@ export default function DashboardPage() {
             value={
               user.onboarding.examName
                 ? `${user.onboarding.examName} ${user.onboarding.examYear ?? ''}`
+                : 'নির্ধারিত হয়নি'
+            }
+          />
+          <StatTile
+            label="দৈনিক লক্ষ্য"
+            value={
+              user.onboarding.dailyMinutes
+                ? getDailyStudyLabel(user.onboarding.dailyMinutes)
                 : 'নির্ধারিত হয়নি'
             }
           />
@@ -174,7 +196,16 @@ export default function DashboardPage() {
               নির্বাচিত শ্রেণি ও শিক্ষাক্রম অনুযায়ী পাওয়া বিষয়।
             </p>
           </div>
-          <GraduationCap className="h-5 w-5 shrink-0 text-[#08749D]" />
+          <span className="flex shrink-0 items-center gap-3">
+            <Link
+              to="/subjects"
+              className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#08749D] hover:text-[#026AA1]"
+            >
+              সব বিষয় দেখুন
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <GraduationCap className="h-5 w-5 shrink-0 text-[#08749D]" />
+          </span>
         </div>
 
         {loading ? (
@@ -228,42 +259,75 @@ export default function DashboardPage() {
         )}
       </section>
 
+      <DemoPreviewBanner />
+
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="recent-heading">
-          <h2 id="recent-heading" className="text-[20px] font-bold text-[#181C1F]">
+          <h2 id="recent-heading" className="flex items-center gap-2 text-[20px] font-bold text-[#181C1F]">
             সাম্প্রতিক পরীক্ষা
+            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+              ডেমো
+            </span>
           </h2>
-          <div className="mt-3">
-            <EmptyStateCard
-              icon={ClipboardList}
-              title="এখনো কোনো পরীক্ষা নেওয়া হয়নি"
-              description="পরীক্ষা মডিউল এখনো চালু হয়নি। পরীক্ষা নেওয়ার ব্যবস্থা যুক্ত হলে এখানে আপনার সাম্প্রতিক কার্যক্রম দেখা যাবে।"
-              action={
-                <Link to="/exams/new" className="secondary-button h-11 px-4">
-                  নতুন পরীক্ষা
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              }
-            />
+          <div className="mt-3 space-y-3">
+            {[...DEMO_EXAMS]
+              .filter((exam) => exam.status === 'completed')
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .slice(0, 2)
+              .map((exam) => (
+                <div
+                  key={exam.id}
+                  className="rounded-xl border border-[#DCE3E8] bg-white p-4"
+                >
+                  <p className="text-[14px] font-semibold text-[#181C1F]">{exam.title}</p>
+                  <p className="mt-1 text-[12px] text-[#4F5B62]">
+                    {exam.subjectNameBn} · স্কোর {exam.obtainedMarks}/{exam.totalMarks} (
+                    {demoExamPercent(exam)}%)
+                  </p>
+                </div>
+              ))}
+            <Link to="/exams/history" className="secondary-button h-11 w-fit px-4">
+              <ClipboardList className="h-4 w-4" />
+              পরীক্ষার ইতিহাস দেখুন
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
 
         <section aria-labelledby="progress-heading">
-          <h2 id="progress-heading" className="text-[20px] font-bold text-[#181C1F]">
+          <h2 id="progress-heading" className="flex items-center gap-2 text-[20px] font-bold text-[#181C1F]">
             অগ্রগতি ও পারফরম্যান্স
+            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+              ডেমো
+            </span>
           </h2>
-          <div className="mt-3">
-            <EmptyStateCard
-              icon={BarChart3}
-              title="পারফরম্যান্স ডেটা এখনো নেই"
-              description="পরীক্ষার ফলাফল ও স্কোর সংরক্ষণ শুরু হলে এখানে প্রকৃত অগ্রগতি দেখানো হবে। আপাতত নকশা যাচাইয়ের জন্য ডেমো প্রিভিউ দেখা যাবে।"
-              action={
-                <Link to="/performance" className="secondary-button h-11 px-4">
-                  ডেমো প্রিভিউ দেখুন
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              }
-            />
+          <div className="mt-3 rounded-xl border border-[#DCE3E8] bg-white p-4">
+            <p className="text-[13px] text-[#4F5B62]">
+              গড় স্কোর{' '}
+              <span className="text-[18px] font-bold text-[#181C1F]">
+                {Math.round(
+                  DEMO_SUBJECT_STATS.reduce((sum, stat) => sum + stat.averagePercent, 0) /
+                    DEMO_SUBJECT_STATS.length,
+                )}
+                %
+              </span>
+            </p>
+            <p className="mt-1 text-[13px] text-[#4F5B62]">
+              সবচেয়ে দুর্বল:{' '}
+              <span className="font-semibold text-[#181C1F]">
+                {
+                  DEMO_SUBJECT_STATS.reduce((weakest, current) =>
+                    current.averagePercent < weakest.averagePercent ? current : weakest,
+                  DEMO_SUBJECT_STATS[0]).subjectNameBn
+                }
+              </span>{' '}
+              — এই বিষয়ে আরও অনুশীলন করুন।
+            </p>
+            <Link to="/performance" className="secondary-button mt-3 h-11 w-fit px-4">
+              <BarChart3 className="h-4 w-4" />
+              পারফরম্যান্স দেখুন
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       </div>

@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { KeyRound, LogOut, ShieldCheck } from 'lucide-react'
+import { KeyRound, LogOut, ShieldCheck, Timer } from 'lucide-react'
 import { useAuth } from '../../app/AuthProvider'
+import { readSession } from '../../services/authSession'
 import { usePageTitle } from '../../hooks/usePageTitle'
+import { formatBanglaDate } from '../../utils/date'
 
 export default function AccountSettingsPage() {
   usePageTitle('অ্যাকাউন্ট সেটিংস | প্রস্তুতি')
@@ -15,6 +17,8 @@ export default function AccountSettingsPage() {
     logout()
     navigate('/login', { replace: true })
   }
+
+  const session = readSession()
 
   return (
     <div className="space-y-5">
@@ -44,6 +48,20 @@ export default function AccountSettingsPage() {
           <LogOut className="h-4 w-4" />
           লগ আউট করুন
         </button>
+      </section>
+
+      <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <Timer className="mt-0.5 h-5 w-5 shrink-0 text-[#08749D]" />
+          <div>
+            <h2 className="text-[16px] font-bold text-[#181C1F]">সেশনের মেয়াদ</h2>
+            <p className="mt-1 text-[13px] leading-6 text-[#4F5B62]">
+              {session
+                ? `বর্তমান সেশন শেষ হবে: ${formatBanglaDate(new Date(session.expiresAt).toISOString().slice(0, 10))}। মেয়াদ শেষ হলে স্বয়ংক্রিয়ভাবে লগ আউট হয়ে যাবেন — তখন আবার লগ ইন করুন।`
+                : 'সক্রিয় সেশন পাওয়া যায়নি। মেয়াদ শেষ হয়ে থাকলে আবার লগ ইন করুন।'}
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">

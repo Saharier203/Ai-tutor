@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, RotateCw } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { DEMO_EXAMS, demoExamPercent } from '../../mocks/demoHistoryData'
@@ -67,6 +67,9 @@ export default function ResultsPage() {
                     <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
                       ডেমো
                     </span>
+                    <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
+                      {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
+                    </span>
                   </h2>
                   <p className="mt-0.5 text-[12px] text-[#4F5B62]">
                     {formatBanglaDate(exam.date)} · {exam.subjectNameBn}
@@ -96,13 +99,26 @@ export default function ResultsPage() {
                 <p className="text-[12px] text-[#4F5B62]">
                   সঠিক {exam.correctCount}/{exam.totalQuestions}টি প্রশ্ন
                 </p>
-                <Link
-                  to="/answer-sheets"
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#08749D] hover:text-[#026AA1]"
-                >
-                  উত্তরপত্র দেখুন
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <span className="flex flex-wrap items-center gap-3">
+                  <Link
+                    to={
+                      exam.type === 'written'
+                        ? `/exams/written?subject=${encodeURIComponent(exam.subjectName)}`
+                        : `/exams/new?demoSubject=${encodeURIComponent(exam.subjectName)}`
+                    }
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#08749D] hover:text-[#026AA1]"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                    আবার অনুশীলন
+                  </Link>
+                  <Link
+                    to="/answer-sheets"
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#08749D] hover:text-[#026AA1]"
+                  >
+                    উত্তরপত্র দেখুন
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </span>
               </div>
             </article>
           )
