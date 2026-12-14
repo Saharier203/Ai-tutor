@@ -19,7 +19,7 @@
 - **Model name:** `User`
 - **Collection:** `users`
 - **File:** `backend/src/modules/users/user.model.ts` — owned by the `users` module; the `auth` module imports it (module structure documented in `docs/architecture/API_CONTRACTS.md`)
-- **Purpose:** authentication credentials and role only. Profile / onboarding data (name, class, study goals) is **not** part of this model — those requirements are not yet documented (onboarding is roadmap Phase 3; profile design `TBD`) and will be added only when approved.
+- **Purpose:** authentication credentials, role, and the student's own profile/onboarding state. Onboarding data is stored on the user document (2026-12-14) so the student journey is database-backed without inventing a separate profile collection.
 
 ### Fields
 
@@ -28,6 +28,17 @@
 | `email` | string | required; normalized (trim + lowercase) before save and before lookup; unique | login identifier — Phase 2 proposal (email + password); existing documentation did not specify an identifier |
 | `passwordHash` | string | required; Mongoose `select: false`; format `scrypt$<N>$<r>$<p>$<salt-b64>$<hash-b64>` (cost parameters embedded in the string so they can be raised later without breaking existing hashes); never returned by any API and never logged | `docs/security/SECURITY_GUIDELINES.md`: password hashing before any credential storage (algorithm was `TBD`; Node.js `crypto.scrypt` proposed — no new dependency) |
 | `role` | string enum | required; allowed values `student`, `staff`, `admin`; default `student`; **public registration always creates `student`** (server-forced; the register request schema contains no role field) | `DATABASE_DESIGN` accounts area ("Student/staff accounts") and `docs/PROJECT_MAP.md` (admin role, model `TBD`); no other roles are documented and none may be invented |
+| `name` | string | optional for legacy accounts; trimmed; max 100; registration requires 2–100 chars; profile update allows 2–100 | student identity for dashboard/profile (added 2026-12-14) |
+| `class` | ObjectId ref `Class` | optional; must be active when set; validated by `PATCH /users/me` | onboarding class selection; uses the implemented curriculum hierarchy |
+| `curriculumVersion` | ObjectId ref `CurriculumVersion` | optional; must be active and belong to `class` | onboarding curriculum/version selection |
+| `goalIds` | string[] | default `[]`; max 10 | onboarding study goals (UI-defined constants) |
+| `dailyMinutes` | number | optional; integer 15–1440 | onboarding daily study time |
+| `examName` | string | optional; trimmed; max 100 | onboarding target exam |
+| `examYear` | number | optional; integer 2000–2100 | onboarding target exam year |
+| `examDate` | Date | optional; stores a date-only value | onboarding target exam date |
+| `targetGpa` | string | optional; one of `5.00`, `4.50`, `4.00`, `3.50`, `best` | onboarding target GPA |
+| `onboardingCompleted` | boolean | required; default `false`; server-derived, never client-writable directly | gates student routes and dashboard access |
+| `onboardingCompletedAt` | Date | optional; set when completion transitions to `true` | audit of onboarding completion |
 | `createdAt` | Date | maintained by Mongoose `timestamps: true` | standard audit field |
 | `updatedAt` | Date | maintained by Mongoose `timestamps: true` | standard audit field |
 
@@ -36,7 +47,7 @@
 **Deliberately excluded — no requirement found in the documentation:**
 
 - **Account status / active flag** — no moderation, ban, suspension, or deactivation requirement exists anywhere in the docs. Add only when a requirement is documented (e.g. admin console, roadmap Phase 6).
-- **Profile fields** (name, class, exam date, goals) — belong to the future profile/onboarding design; inventing them now would invent requirements.
+- ~~**Profile fields**~~ — **added 2026-12-14** for the student journey (`name`, class/curriculum refs, goals, daily time, target exam/GPA, completion state). Email and role remain immutable through the profile endpoint.
 - **Email-verification / password-reset tokens** — password reset is deferred until email-delivery infrastructure exists (notification channel `TBD`).
 - **Refresh-token storage** — the refresh-token strategy is an open decision; no refresh tokens exist in Phase 2.
 - **Parent/guardian linkage** — parent visibility is consent-based (`SECURITY_GUIDELINES`, landing FAQ requirement) and roadmap-deferred; there are no parent accounts.
@@ -58,7 +69,7 @@ No other indexes — no Phase 2 query pattern justifies one.
 
 ### Relationships
 
-- None in Phase 2. Future candidates (all designs `TBD`): profile/goal entities (accounts area) and consent records for parent visibility (`SECURITY_GUIDELINES`; roadmap-deferred).
+- `class` → `Class` and `curriculumVersion` → `CurriculumVersion` (optional until onboarding; validated for active status and ownership). No separate profile collection exists. Parent-visibility consent records remain roadmap-deferred.
 
 ### Staff and admin account creation
 

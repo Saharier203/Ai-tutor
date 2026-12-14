@@ -1,5 +1,5 @@
-import { useState, useEffect, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarDays,
@@ -12,23 +12,21 @@ import {
 } from 'lucide-react'
 import BrandMark from '../../../components/BrandMark'
 import FormAlert from '../../../components/FormAlert'
+import { useAuth } from '../../../app/AuthProvider'
 import { usePageTitle } from '../../../hooks/usePageTitle'
 import {
-  getClassOption,
-  getCurriculumVersion,
   getDailyStudyLabel,
   getExamYearOptions,
   getGoalOptions,
-  getRecommendedExamName,
   getTargetGpaLabel,
 } from '../../../mocks/onboardingOptions'
-import { saveOnboarding, getOnboarding } from '../../../services/mockOnboardingService'
-import { getStoredSession } from '../../../services/mockAuthService'
+import { listClasses, listCurriculumVersions } from '../../../services/curriculumService'
+import type { OnboardingDraft, OnboardingErrors } from '../../../types/onboarding'
 import type {
-  OnboardingDraft,
-  OnboardingErrors,
-  StudentOnboardingProfile,
-} from '../../../types/onboarding'
+  ClassRecord,
+  CurriculumVersionRecord,
+  StudentProfile,
+} from '../../../types/profile'
 import { toBanglaNumber } from '../../../utils/number'
 import ClassStep from './ClassStep'
 import ExamStep from './ExamStep'
@@ -55,20 +53,27 @@ const stepMeta = [
   },
 ] as const
 
-function createInitialDraft(profile: StudentOnboardingProfile | null): OnboardingDraft {
-  const classId = profile?.classId ?? ''
+function createInitialDraft(profile: StudentProfile | null): OnboardingDraft {
+  const onboarding = profile?.onboarding
   const fallbackYear = getExamYearOptions()[0] ?? new Date().getFullYear() + 1
 
   return {
-    classId,
-    curriculumVersionId: profile?.curriculumVersionId ?? '',
-    goalIds: profile?.goalIds ?? [],
-    dailyMinutes: profile?.dailyMinutes ?? 60,
-    examName: profile?.examName ?? (classId ? getRecommendedExamName(classId) : ''),
-    examYear: profile?.examYear ?? fallbackYear,
-    examDate: profile?.examDate ?? '',
-    targetGpa: profile?.targetGpa ?? '5.00',
+    classId: onboarding?.classId ?? '',
+    curriculumVersionId: onboarding?.curriculumVersionId ?? '',
+    goalIds: onboarding?.goalIds ?? [],
+    dailyMinutes: onboarding?.dailyMinutes ?? 60,
+    examName: onboarding?.examName ?? 'লক্ষ্য পরীক্ষা',
+    examYear: onboarding?.examYear ?? fallbackYear,
+    examDate: onboarding?.examDate ?? '',
+    targetGpa: onboarding?.targetGpa ?? '5.00',
   }
+}
+
+function recommendedExamName(classRecord: ClassRecord | undefined): string {
+  if (!classRecord) return 'লক্ষ্য পরীক্ষা'
+  if (classRecord.order >= 11) return 'HSC পরীক্ষা'
+  if (classRecord.order >= 9) return 'SSC পরীক্ষা'
+  return 'বার্ষিক পরীক্ষা'
 }
 
 function SummaryTile({ label, value }: { label: string; value: string }) {
@@ -83,34 +88,92 @@ function SummaryTile({ label, value }: { label: string; value: string }) {
 export default function OnboardingPage() {
   usePageTitle('প্রস্তুতি সাজান | প্রস্তুতি')
 
-  const [session] = useState(() => getStoredSession())
-  const [draft, setDraft] = useState<OnboardingDraft>(() => createInitialDraft(null))
+  const { user, updateProfile } = useAuth()
+  const [draft, setDraft] = useState<OnboardingDraft>(() => createInitialDraft(user))
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState<OnboardingErrors>({})
   const [submitError, setSubmitError] = useState('')
   const [saving, setSaving] = useState(false)
-  const [completed, setCompleted] = useState<StudentOnboardingProfile | null>(null)
+  const [completed, setCompleted] = useState<StudentProfile | null>(null)
+  const [classes, setClasses] = useState<ClassRecord[]>([])
+  const [versions, setVersions] = useState<CurriculumVersionRecord[]>([])
+  const [classesLoading, setClassesLoading] = useState(true)
+  const [versionsLoading, setVersionsLoading] = useState(false)
+  const [catalogError, setCatalogError] = useState('')
 
-  const navigate = useNavigate()
-
-  const email = session?.user?.email?.trim().toLowerCase() ?? ''
-  const studentName = session?.user.name ?? 'শিক্ষার্থী'
-  const classOption = getClassOption(draft.classId)
-
-  const onboardingCompleted = !!getOnboarding(email)
+  const studentName = user?.name ?? 'শিক্ষার্থী'
+  const email = user?.email ?? ''
+  const classOption = classes.find((item) => item.id === draft.classId)
+  const versionOption = versions.find((item) => item.id === draft.curriculumVersionId)
 
   useEffect(() => {
-    if (onboardingCompleted && step === 0) {
-      navigate('/', { replace: true })
+    let cancelled = false
+    setClassesLoading(true)
+
+    listClasses()
+      .then((page) => {
+        if (cancelled) return
+        setClasses(page.items)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setCatalogError('শ্রেণির তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।')
+      })
+      .finally(() => {
+        if (cancelled) return
+        setClassesLoading(false)
+      })
+
+    return () => {
+      cancelled = true
     }
-  }, [onboardingCompleted, step, navigate])
+  }, [])
+
+  useEffect(() => {
+    if (!draft.classId) {
+      setVersions([])
+      setVersionsLoading(false)
+      return
+    }
+
+    let cancelled = false
+    setVersionsLoading(true)
+    setCatalogError('')
+
+    listCurriculumVersions(draft.classId)
+      .then((page) => {
+        if (cancelled) return
+        setVersions(page.items)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setVersions([])
+        setCatalogError('শিক্ষাক্রমের তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।')
+      })
+      .finally(() => {
+        if (cancelled) return
+        setVersionsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [draft.classId])
+
+  useEffect(() => {
+    if (!draft.classId || (draft.examName && draft.examName !== 'লক্ষ্য পরীক্ষা')) return
+    const record = classes.find((item) => item.id === draft.classId)
+    if (!record) return
+    setDraft((current) => ({ ...current, examName: recommendedExamName(record) }))
+  }, [classes, draft.classId, draft.examName])
 
   function handleClassChange(classId: string) {
+    const record = classes.find((item) => item.id === classId)
     setDraft((current) => ({
       ...current,
       classId,
       curriculumVersionId: '',
-      examName: getRecommendedExamName(classId),
+      examName: recommendedExamName(record),
     }))
     setErrors((current) => ({ ...current, classId: undefined, curriculumVersionId: undefined }))
   }
@@ -162,16 +225,26 @@ export default function OnboardingPage() {
     setSubmitError('')
 
     try {
-      const profile = await saveOnboarding({
-        ...draft,
-        fullName: studentName,
-        email: email,
-        completedAt: new Date().toISOString(),
-      }, email)
+      const profile = await updateProfile({
+        onboarding: {
+          classId: draft.classId,
+          curriculumVersionId: draft.curriculumVersionId,
+          goalIds: draft.goalIds,
+          dailyMinutes: draft.dailyMinutes,
+          examName: draft.examName,
+          examYear: draft.examYear,
+          examDate: draft.examDate || null,
+          targetGpa: draft.targetGpa,
+        },
+      })
+      if (!profile.onboarding.completed) {
+        setSubmitError('কিছু তথ্য এখনো বাকি আছে। সব ধাপ পূরণ করে আবার সংরক্ষণ করুন।')
+        return
+      }
       setCompleted(profile)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
-      setSubmitError('প্রস্তুতি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
+      setSubmitError('প্রস্তুতি সংরক্ষণ করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।')
     } finally {
       setSaving(false)
     }
@@ -206,7 +279,13 @@ export default function OnboardingPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  if (!user) return null
+
   const initial = (studentName.trim().charAt(0) || 'শ').toUpperCase()
+  const completedClass = classes.find((item) => item.id === completed?.onboarding.classId)
+  const completedVersion = versions.find(
+    (item) => item.id === completed?.onboarding.curriculumVersionId,
+  )
 
   return (
     <div className="hero-gradient min-h-screen">
@@ -238,35 +317,44 @@ export default function OnboardingPage() {
                 আপনার প্রস্তুতি সাজানো হয়েছে!
               </h1>
               <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-6 text-[#4F5B62]">
-                ধন্যবাদ, {completed.fullName}. আপনার ক্লাস, লক্ষ্য আর পরীক্ষার তথ্য
-                ডেমো হিসেবে সংরক্ষণ করা হয়েছে।
+                ধন্যবাদ, {completed.name}. আপনার ক্লাস, লক্ষ্য আর পরীক্ষার তথ্য
+                অ্যাকাউন্টে সংরক্ষণ করা হয়েছে।
               </p>
             </div>
 
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
               <SummaryTile
                 label="শ্রেণি ও শিক্ষাক্রম"
-                value={`${getClassOption(completed.classId)?.label ?? '—'} · ${
-                  getCurriculumVersion(completed.classId, completed.curriculumVersionId)?.label ??
-                  '—'
+                value={`${completedClass ? completedClass.nameBn || completedClass.name : '—'} · ${
+                  completedVersion ? completedVersion.nameBn || completedVersion.name : '—'
                 }`}
               />
               <SummaryTile
                 label="লক্ষ্য পরীক্ষা"
-                value={`${completed.examName} ${toBanglaNumber(completed.examYear)}`}
+                value={`${completed.onboarding.examName ?? '—'} ${
+                  completed.onboarding.examYear ? toBanglaNumber(completed.onboarding.examYear) : ''
+                }`}
               />
               <SummaryTile
                 label="দৈনিক পড়ার সময়"
-                value={getDailyStudyLabel(completed.dailyMinutes)}
+                value={
+                  completed.onboarding.dailyMinutes
+                    ? getDailyStudyLabel(completed.onboarding.dailyMinutes)
+                    : 'নির্ধারিত হয়নি'
+                }
               />
               <SummaryTile
                 label="লক্ষ্য জিপিএ"
-                value={getTargetGpaLabel(completed.targetGpa)}
+                value={
+                  completed.onboarding.targetGpa
+                    ? getTargetGpaLabel(completed.onboarding.targetGpa)
+                    : 'নির্ধারিত হয়নি'
+                }
               />
               <div className="sm:col-span-2">
                 <p className="text-[12px] font-medium text-[#4F5B62]">শেখার লক্ষ্য</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {getGoalOptions(completed.goalIds).map((goal) => (
+                  {getGoalOptions(completed.onboarding.goalIds).map((goal) => (
                     <span
                       key={goal.id}
                       className="rounded-lg border border-[#DCE3E8] bg-white px-2.5 py-1 text-[12px] font-medium text-[#4F5B62]"
@@ -281,14 +369,14 @@ export default function OnboardingPage() {
             <div className="mt-5 flex items-start gap-2 rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4 text-[13px] leading-5 text-[#4F5B62]">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />
               <span>
-                ড্যাশবোর্ড, দৈনিক শিডিউল আর অনুশীলন পরবর্তী ব্যাচে যুক্ত হবে। এই ডেমো
-                তথ্য শুধু এই ব্রাউজারে সংরক্ষিত আছে।
+                এই তথ্য আপনার প্রস্তুতি অ্যাকাউন্টে সংরক্ষিত হয়েছে। এখন ড্যাশবোর্ডে গিয়ে
+                আপনার বিষয় ও প্রস্তুতি দেখতে পারেন।
               </span>
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link to="/" className="primary-button h-12 px-6">
-                হোমে ফিরে যান
+              <Link to="/dashboard" className="primary-button h-12 px-6">
+                ড্যাশবোর্ডে যান
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <button
@@ -327,11 +415,20 @@ export default function OnboardingPage() {
                   <FormAlert message={submitError} />
                 </div>
               )}
+              {catalogError && step === 0 && (
+                <div className="mb-4">
+                  <FormAlert message={catalogError} />
+                </div>
+              )}
 
               {step === 0 && (
                 <ClassStep
                   classId={draft.classId}
                   curriculumVersionId={draft.curriculumVersionId}
+                  classes={classes}
+                  versions={versions}
+                  classesLoading={classesLoading}
+                  versionsLoading={versionsLoading}
                   errors={errors}
                   onClassChange={handleClassChange}
                   onVersionChange={handleVersionChange}
@@ -357,7 +454,7 @@ export default function OnboardingPage() {
                   examYear={draft.examYear}
                   examDate={draft.examDate}
                   targetGpa={draft.targetGpa}
-                  classLabel={classOption?.label}
+                  classLabel={classOption ? classOption.nameBn || classOption.name : undefined}
                   errors={errors}
                   onExamYearChange={(examYear) =>
                     setDraft((current) => ({ ...current, examYear }))
@@ -373,12 +470,18 @@ export default function OnboardingPage() {
               )}
 
               {step === 3 && (
-                  <ReviewStep
-                    draft={draft}
-                    studentName={studentName}
-                    studentEmail=""
-                    onEdit={handleEdit}
-                  />
+                <ReviewStep
+                  draft={draft}
+                  studentName={studentName}
+                  studentEmail={email}
+                  classLabel={
+                    classOption ? classOption.nameBn || classOption.name : undefined
+                  }
+                  versionLabel={
+                    versionOption ? versionOption.nameBn || versionOption.name : undefined
+                  }
+                  onEdit={handleEdit}
+                />
               )}
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#DCE3E8] pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -441,7 +544,7 @@ export default function OnboardingPage() {
           </div>
 
           <p className="mt-3 text-center text-[12px] leading-5 text-[#4F5B62]">
-            আপনার তথ্য শুধু ডেমো হিসেবে এই ব্রাউজারে রাখা হচ্ছে।{' '}
+            আপনার তথ্য নিরাপদে আপনার প্রস্তুতি অ্যাকাউন্টে সংরক্ষিত হয়।{' '}
             <Link to="/" className="font-semibold text-[#08749D] hover:text-[#026AA1]">
               হোমে ফিরে যান
             </Link>

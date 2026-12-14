@@ -55,6 +55,7 @@ function toAuthUser(student: DemoStudent): AuthUser {
     name: student.name,
     email: student.email,
     role: 'student',
+    onboardingCompleted: false,
   }
 }
 

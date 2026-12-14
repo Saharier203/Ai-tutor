@@ -9,8 +9,6 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
-  getClassOption,
-  getCurriculumVersion,
   getDailyStudyLabel,
   getGoalOptions,
   getTargetGpaLabel,
@@ -23,6 +21,8 @@ type ReviewStepProps = {
   draft: OnboardingDraft
   studentName: string
   studentEmail: string
+  classLabel?: string
+  versionLabel?: string
   onEdit: (step: number) => void
 }
 
@@ -64,10 +64,10 @@ export default function ReviewStep({
   draft,
   studentName,
   studentEmail,
+  classLabel,
+  versionLabel,
   onEdit,
 }: ReviewStepProps) {
-  const classOption = getClassOption(draft.classId)
-  const version = getCurriculumVersion(draft.classId, draft.curriculumVersionId)
   const goals = getGoalOptions(draft.goalIds)
 
   return (
@@ -78,8 +78,8 @@ export default function ReviewStep({
       </SummaryRow>
 
       <SummaryRow icon={GraduationCap} title="শ্রেণি ও শিক্ষাক্রম" editStep={0} onEdit={onEdit}>
-        <p className="font-semibold text-[#181C1F]">{classOption?.label ?? 'বেছে নেওয়া হয়নি'}</p>
-        <p>{version?.label ?? 'শিক্ষাক্রম বেছে নেওয়া হয়নি'}</p>
+        <p className="font-semibold text-[#181C1F]">{classLabel ?? 'বেছে নেওয়া হয়নি'}</p>
+        <p>{versionLabel ?? 'শিক্ষাক্রম বেছে নেওয়া হয়নি'}</p>
       </SummaryRow>
 
       <SummaryRow icon={Target} title="লক্ষ্য ও দৈনিক সময়" editStep={1} onEdit={onEdit}>

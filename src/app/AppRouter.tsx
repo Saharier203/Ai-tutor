@@ -1,19 +1,74 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import App from '../App'
 import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
+import ForbiddenPage from '../features/auth/ForbiddenPage'
+import NotFoundPage from '../features/auth/NotFoundPage'
 import OnboardingPage from '../features/dashboard/onboarding/OnboardingPage'
+import DashboardPage from '../features/dashboard/DashboardPage'
+import NewExamPage from '../features/exams/NewExamPage'
+import ExamHistoryPage from '../features/exams/ExamHistoryPage'
+import ResultsPage from '../features/results/ResultsPage'
+import AnswerSheetsPage from '../features/results/AnswerSheetsPage'
+import PerformancePage from '../features/results/PerformancePage'
+import SubscriptionPage from '../features/subscriptions/SubscriptionPage'
+import ProfilePage from '../features/account/ProfilePage'
+import AccountSettingsPage from '../features/account/AccountSettingsPage'
+import NotificationsPage from '../features/notifications/NotificationsPage'
+import SupportPage from '../features/support/SupportPage'
+import AdminPage from '../features/admin/AdminPage'
+import StudentLayout from '../layouts/StudentLayout'
+import { AuthProvider } from './AuthProvider'
+import {
+  OnboardingOnly,
+  PublicOnly,
+  RequireAdmin,
+  RequireAuth,
+  RequireCompletedOnboarding,
+} from './RouteGuards'
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<App />} />
+
+          <Route element={<PublicOnly />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          <Route element={<RequireAuth />}>
+            <Route element={<OnboardingOnly />}>
+              <Route path="/onboarding" element={<OnboardingPage />} />
+            </Route>
+
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
+
+            <Route element={<RequireCompletedOnboarding />}>
+              <Route element={<StudentLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/exams/new" element={<NewExamPage />} />
+                <Route path="/exams/history" element={<ExamHistoryPage />} />
+                <Route path="/results" element={<ResultsPage />} />
+                <Route path="/answer-sheets" element={<AnswerSheetsPage />} />
+                <Route path="/performance" element={<PerformancePage />} />
+                <Route path="/subscription" element={<SubscriptionPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/account" element={<AccountSettingsPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/support" element={<SupportPage />} />
+              </Route>
+            </Route>
+          </Route>
+
+          <Route path="/forbidden" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

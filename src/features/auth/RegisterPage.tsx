@@ -4,9 +4,9 @@ import { ArrowRight, Info, Loader2 } from 'lucide-react'
 import AuthLayout from '../../layouts/AuthLayout'
 import FormAlert from '../../components/FormAlert'
 import FormField from '../../components/FormField'
+import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { getAuthErrorMessage } from './authMessages'
-import { registerStudent } from '../../services/mockAuthService'
 import { isValidEmail } from '../../utils/validation'
 
 type RegisterErrors = {
@@ -20,6 +20,7 @@ export default function RegisterPage() {
   usePageTitle('অ্যাকাউন্ট খুলুন | প্রস্তুতি')
 
   const navigate = useNavigate()
+  const { register } = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,8 +49,8 @@ export default function RegisterPage() {
 
     setSubmitting(true)
     try {
-      await registerStudent({ name, email, password })
-      navigate('/onboarding', { replace: true })
+      const profile = await register({ name: name.trim(), email: email.trim(), password })
+      navigate(profile.onboarding.completed ? '/dashboard' : '/onboarding', { replace: true })
     } catch (error) {
       setFormError(getAuthErrorMessage(error))
     } finally {
@@ -147,8 +148,7 @@ export default function RegisterPage() {
         <div className="flex items-start gap-2 rounded-lg border border-[#DCE3E8] bg-[#F7F9FD] px-3 py-2.5 text-[12px] leading-5 text-[#4F5B62]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />
           <span>
-            ডেমো মোড: অ্যাকাউন্টের নাম ও ইমেইল শুধু এই ব্রাউজারে রাখা হয়। পাসওয়ার্ড
-            কোথাও সংরক্ষণ করা হয় না।
+            আপনার অ্যাকাউন্ট সুরক্ষিতভাবে তৈরি হবে। পাসওয়ার্ড কোথাও সংরক্ষণ করা হয় না।
           </span>
         </div>
       </form>

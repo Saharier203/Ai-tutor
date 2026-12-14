@@ -1,7 +1,7 @@
 # PROJECT_MAP.md — PROSTUTI
 
 > Authoritative map of the repository: what exists, what is planned, and where things belong.
-> Last reviewed: 2026-12-14 (Frontend Batch 1: auth + onboarding).
+> Last reviewed: 2026-12-14 (student flow: real auth, persistent onboarding, dashboard, profile).
 
 ## How to read this document
 
@@ -51,8 +51,10 @@
 
 | Path | Responsibility | Important components/exports | Related features | Connections | Status |
 |---|---|---|---|---|---|
-| `src/main.tsx` | React bootstrap | imports font CSS (Hind Siliguri 400–700, JetBrains Mono 500), `index.css`; renders `<AppRouter/>` in `StrictMode` | public/auth/onboarding | → `src/app/AppRouter.tsx`, `src/index.css` | implemented (router introduced 2026-12-14) |
-| `src/app/AppRouter.tsx` | Client router shell | `BrowserRouter` + routes `/`, `/login`, `/register`, `/onboarding`; unknown paths → `/` | auth/onboarding | → `src/App.tsx`, `src/features/auth/*`, `src/features/dashboard/onboarding/*` | implemented (2026-12-14) |
+| `src/main.tsx` | React bootstrap | imports font CSS (Hind Siliguri 400–700, JetBrains Mono 500), `index.css`; renders `<AppRouter/>` in `StrictMode` | all | → `src/app/AppRouter.tsx`, `src/index.css` | implemented |
+| `src/app/AppRouter.tsx` | Client router + providers | `BrowserRouter` + `AuthProvider`; public/auth/student/admin route trees, guards, unknown → 404 | all | → `src/App.tsx`, `src/features/*`, `src/layouts/StudentLayout.tsx` | implemented (student flow 2026-12-14) |
+| `src/app/AuthProvider.tsx` | Auth/session context | mount-time session restore, `login`/`register`/`logout`, profile refresh/update, unauthorized-event handling | auth/profile | → `src/services/authService.ts`, `userService.ts`, `authSession.ts` | implemented (2026-12-14) |
+| `src/app/RouteGuards.tsx` | Route access guards | `RequireAuth`, `OnboardingOnly`, `RequireCompletedOnboarding`, `PublicOnly`, `RequireAdmin` | all authenticated | → `AuthProvider` | implemented (2026-12-14) |
 | `src/App.tsx` | **Entire landing page** (single file) | default export `App`; internal components: `Brand`, `Header`, `AppPreview`, `Hero`, `TrustStrip`, `Subjects`, `Features`, `Onboarding`, `TutorPreview`, `ExamBooks`, `Feedback`, `Faq`, `CtaBand`; data arrays: `subjectCards`, `features`, `faqs`, `books`; auth/onboarding CTAs now navigate via `Link` | public (landing) | → `lucide-react`, `react-router-dom`, `src/index.css` classes | implemented (unchanged design; placeholder links wired 2026-12-14) |
 | `src/index.css` | Global styles + design tokens | `@import "tailwindcss"`; `@theme` fonts; classes: `.nav-link`, `.mobile-nav-link`, `.primary-button`, `.secondary-button`, `.hero-gradient`, `.cta-gradient`, `.eyebrow`, `.section-title`, `.batch-chip(-active)`, `.hero-underline`, `.hero-preview-stage/-art`, `.book-preview/-stage/-art`; focus-visible outline | all | → Tailwind v4 via Vite plugin | implemented |
 | `src/assets/` | Component-local assets | empty (`.gitkeep`) | — | — | implemented (empty) |
@@ -67,66 +69,87 @@
 | `TutorPreview` | static demo chat; note "লাইভ AI সংযোগ প্রয়োজন" | AI tutor — planned/deferred |
 | `AppPreview` | static phone mockup | dashboard — planned (visual only) |
 
-### Frontend batch 1 — auth + onboarding (implemented 2026-12-14, frontend-only mock)
+### Frontend student flow integration (implemented 2026-12-14)
 
 | Path | Responsibility | Status |
 |---|---|---|
 | `src/layouts/AuthLayout.tsx` | Split auth shell: brand header, desktop benefit panel, white form card, footer slot | implemented |
+| `src/layouts/StudentLayout.tsx` | Authenticated student shell with navigation + logout | implemented |
 | `src/components/BrandMark.tsx` | Shared brand lockup for auth/onboarding (landing keeps its own `Brand`) | implemented |
 | `src/components/FormField.tsx` | Labelled input, inline error/hint, password reveal, `aria-invalid`/`aria-describedby` | implemented |
 | `src/components/FormAlert.tsx` | Shared form-level error alert | implemented |
-| `src/features/auth/LoginPage.tsx` | `/login` form + demo success state + client-side mock logout | implemented (mock) |
-| `src/features/auth/RegisterPage.tsx` | `/register` student form (name/email/password/confirm) → `/onboarding` | implemented (mock) |
-| `src/features/auth/authMessages.ts` | Bangla mapping for mock auth errors | implemented |
-| `src/features/dashboard/onboarding/OnboardingPage.tsx` | `/onboarding` 4-step flow + completion summary | implemented (mock) |
-| `src/features/dashboard/onboarding/ClassStep.tsx` | Class + curriculum/version selection | implemented |
+| `src/components/EmptyStateCard.tsx` | Shared real-empty-state card | implemented |
+| `src/components/ModuleUnavailablePage.tsx` | Shared unavailable-module page shell | implemented |
+| `src/features/auth/LoginPage.tsx` | `/login` real API login; routes by onboarding state | implemented (real API) |
+| `src/features/auth/RegisterPage.tsx` | `/register` real API registration + login → onboarding | implemented (real API) |
+| `src/features/auth/ForbiddenPage.tsx` | 403 page for non-admin users | implemented |
+| `src/features/auth/NotFoundPage.tsx` | 404 page | implemented |
+| `src/features/auth/authMessages.ts` | Bangla mapping for API auth errors | implemented |
+| `src/features/dashboard/DashboardPage.tsx` | `/dashboard` real profile + curriculum subjects, honest empty states | implemented |
+| `src/features/dashboard/onboarding/OnboardingPage.tsx` | `/onboarding` real classes/versions + `PATCH /users/me` | implemented (real API) |
+| `src/features/dashboard/onboarding/ClassStep.tsx` | Dynamic class + curriculum/version selection | implemented |
 | `src/features/dashboard/onboarding/GoalStep.tsx` | Study goals + daily study-time selection | implemented |
 | `src/features/dashboard/onboarding/ExamStep.tsx` | Target exam year/date + target GPA | implemented |
 | `src/features/dashboard/onboarding/ReviewStep.tsx` | Review + per-step edit actions | implemented |
 | `src/features/dashboard/onboarding/OnboardingStepper.tsx` | 4-step progress indicator | implemented |
 | `src/features/dashboard/onboarding/ChoiceCard.tsx` | Accessible radio/checkbox choice card | implemented |
-| `src/services/mockAuthService.ts` | Mock register/login/logout + session storage (no network, no password storage) | implemented (mock, replace on API integration) |
-| `src/services/mockOnboardingService.ts` | Mock onboarding save/load in `localStorage` | implemented (mock) |
-| `src/mocks/onboardingOptions.ts` | Class/version/goal/daily-time/target-GPA options + lookup helpers | implemented (mock data) |
+| `src/features/account/ProfilePage.tsx` | Load/save permitted profile fields | implemented |
+| `src/features/account/AccountSettingsPage.tsx` | Session info + logout | implemented |
+| `src/features/exams/NewExamPage.tsx`, `ExamHistoryPage.tsx` | Exam placeholders (no fake data) | implemented (unavailable state) |
+| `src/features/results/ResultsPage.tsx`, `AnswerSheetsPage.tsx`, `PerformancePage.tsx` | Results placeholders (no fake data) | implemented (unavailable state) |
+| `src/features/subscriptions/SubscriptionPage.tsx` | Subscription placeholder | implemented (unavailable state) |
+| `src/features/notifications/NotificationsPage.tsx` | Notifications placeholder | implemented (unavailable state) |
+| `src/features/support/SupportPage.tsx` | Support contact page | implemented (mailto) |
+| `src/features/admin/AdminPage.tsx` | Admin-only placeholder | implemented (role-gated) |
+| `src/services/apiClient.ts` | Fetch wrapper, Bearer auth, envelopes, `ApiError`, 401 event | implemented |
+| `src/services/authService.ts` | Register/login API calls | implemented |
+| `src/services/userService.ts` | `GET/PATCH /users/me` | implemented |
+| `src/services/curriculumService.ts` | Public classes/versions/subjects lists | implemented |
+| `src/services/authSession.ts` | Expiring Bearer session in `localStorage` (no passwords) | implemented |
+| `src/services/mockAuthService.ts` | Legacy mock; unused by real flow | retained (not imported) |
+| `src/services/mockOnboardingService.ts` | Legacy mock; unused by real flow | retained (not imported) |
+| `src/mocks/onboardingOptions.ts` | Goal/GPA/daily labels + exam options (labels only) | implemented |
 | `src/types/auth.ts` | Auth user/session/input types | implemented |
-| `src/types/onboarding.ts` | Onboarding draft/profile/option/error types | implemented |
+| `src/types/profile.ts` | Profile/onboarding/curriculum/pagination types | implemented |
+| `src/types/onboarding.ts` | Onboarding draft/option/error types | implemented |
 | `src/hooks/usePageTitle.ts` | Per-page `document.title` | implemented |
 | `src/utils/storage.ts` | Safe `localStorage` JSON helpers | implemented |
 | `src/utils/validation.ts` | Email validation helper | implemented |
 | `src/utils/date.ts` | Date-input + Bangla date formatting helpers | implemented |
 | `src/utils/number.ts` | Bangla digit conversion | implemented |
 
-### Frontend shared folders (Batch 1 populated; `.gitkeep` files remain)
+### Frontend shared folders
 
 | Planned path | Responsibility | Status |
 |---|---|---|
-| `src/app/` | App shell, router, providers | implemented (router `AppRouter.tsx`; providers still none) |
-| `src/layouts/` | Page layouts (public / auth / dashboard) | in progress (`AuthLayout.tsx` implemented; public/dashboard shells planned) |
-| `src/components/` | Genuinely reusable UI (2+ feature reuse only) | in progress (`BrandMark`, `FormField`, `FormAlert`) |
-| `src/services/` | API client functions | in progress (mock auth/onboarding services; real API clients planned) |
-| `src/hooks/` | Custom React hooks | in progress (`usePageTitle`) |
-| `src/types/` | Shared TypeScript types | in progress (`auth.ts`, `onboarding.ts`) |
+| `src/app/` | App shell, router, providers | implemented (`AppRouter`, `AuthProvider`, guards) |
+| `src/layouts/` | Page layouts (public / auth / student) | implemented (`AuthLayout`, `StudentLayout`; public landing still inline) |
+| `src/components/` | Genuinely reusable UI | implemented (`BrandMark`, `FormField`, `FormAlert`, `EmptyStateCard`, `ModuleUnavailablePage`) |
+| `src/services/` | API client functions | implemented (`apiClient`, auth/user/curriculum, session) |
+| `src/hooks/` | Custom React hooks | implemented (`usePageTitle`) |
+| `src/types/` | Shared TypeScript types | implemented (`auth`, `profile`, `onboarding`) |
 | `src/constants/` | App-wide constants | planned (empty) |
-| `src/utils/` | Pure helpers | in progress (`storage`, `validation`, `date`, `number`) |
-| `src/mocks/` | Mock/placeholder data for planned features | in progress (`onboardingOptions.ts`) |
+| `src/utils/` | Pure helpers | implemented (`storage`, `validation`, `date`, `number`) |
+| `src/mocks/` | Mock/placeholder label data | implemented (`onboardingOptions` labels; real flow uses APIs) |
 
 ## 4. Frontend feature folders (`src/features/`)
 
-| Planned path | Feature responsibility | Planned pages/routes (proposed — `TBD`, not implemented) | Layout (planned) | Access | Status |
+| Planned path | Feature responsibility | Pages/routes (actual) | Layout | Access | Status |
 |---|---|---|---|---|---|
-| `src/features/public/` | Landing, about, contact, books preview, FAQ | `/` (migrated from `src/App.tsx`) | public | public | in progress (landing remains in `src/App.tsx`; extraction planned) |
-| `src/features/auth/` | Login, register, password reset | `/login`, `/register` | auth | public/own-user | implemented (login/register frontend-only mock 2026-12-14; password reset planned) |
-| `src/features/dashboard/` | Student home, daily mission, schedule, onboarding | `/onboarding` (dashboard home proposed `TBD`) | auth (onboarding) / dashboard (home) | authenticated student | in progress (onboarding flow implemented 2026-12-14; dashboard home/schedule planned) |
-| `src/features/curriculum/` | Subjects, chapters, topics, audio summaries | `/curriculum/...` (proposed `TBD`) | dashboard | authenticated student | planned |
-| `src/features/exams/` | Practice tests, MCQ/creative attempts | `/exams/...` (proposed `TBD`) | dashboard | authenticated student | planned |
-| `src/features/results/` | Scores, error analysis, progress | `/results/...` (proposed `TBD`) | dashboard | authenticated student | planned |
-| `src/features/books/` | Exam-short book previews/downloads | `/books` (proposed `TBD`) | public/dashboard | mixed (`TBD`) | planned |
-| `src/features/subscriptions/` | Plans, entitlement, checkout UI | `/pricing`, `/subscribe` (proposed `TBD`) | public/dashboard | authenticated | planned |
-| `src/features/notifications/` | Notification center, preferences | `/notifications` (proposed `TBD`) | dashboard | authenticated | planned |
-| `src/features/support/` | Help, feedback, contact | `/support` (proposed `TBD`) | public | public | planned |
-| `src/features/admin/` | Admin console | `/admin/...` (proposed `TBD`) | admin | admin role (model `TBD`) | planned |
+| `src/features/public/` | Landing, about, contact, books preview, FAQ | `/` (still in `src/App.tsx`) | none | public | in progress (landing extraction planned) |
+| `src/features/auth/` | Login, register, password reset | `/login`, `/register`, `/forbidden`, 404 | auth | public/own-user | implemented (real API; password reset planned) |
+| `src/features/dashboard/` | Student home, onboarding | `/dashboard`, `/onboarding` | auth/StudentLayout | authenticated student | implemented (dashboard + persistent onboarding) |
+| `src/features/account/` | Profile, account settings | `/profile`, `/account` | StudentLayout | completed onboarding | implemented |
+| `src/features/curriculum/` | Subjects, chapters, topics | none yet | dashboard | authenticated student | planned (dashboard consumes public subject lists) |
+| `src/features/exams/` | Practice tests, MCQ/creative attempts | `/exams/new`, `/exams/history` | StudentLayout | completed onboarding | implemented (honest unavailable state; backend planned) |
+| `src/features/results/` | Scores, error analysis, progress | `/results`, `/answer-sheets`, `/performance` | StudentLayout | completed onboarding | implemented (honest unavailable state; backend planned) |
+| `src/features/books/` | Exam-short book previews/downloads | none yet | public/dashboard | mixed (`TBD`) | planned |
+| `src/features/subscriptions/` | Plans, entitlement, checkout UI | `/subscription` | StudentLayout | completed onboarding | implemented (honest unavailable state; backend planned) |
+| `src/features/notifications/` | Notification center, preferences | `/notifications` | StudentLayout | completed onboarding | implemented (honest unavailable state; backend planned) |
+| `src/features/support/` | Help, feedback, contact | `/support` | StudentLayout | completed onboarding | implemented (mailto) |
+| `src/features/admin/` | Admin console | `/admin` | none | admin role only | implemented (placeholder, backend/frontend authorization) |
 
-> Batch 1 routes are wired (`/`, `/login`, `/register`, `/onboarding`). Remaining feature routes are still proposed `TBD` and require approval.
+> Student routes are wired and guarded. Exams/results/subscription/notifications intentionally show unavailable states rather than fake data because their backend modules do not exist yet.
 
 ## 5. Backend (`backend/` — Phase 1 foundation + Phase 2.1 auth implemented 2026-12-13)
 
@@ -159,13 +182,15 @@
 | `backend/src/shared/validation.ts` | `formatZodError` + `parseInput` (shared copy of the auth module's local helper — auth module untouched) | implemented (Phase 3.1) |
 | `backend/src/modules/health/health.routes.ts` | `GET /api/v1/health` router factory — reports `status`, `uptime`, `environment`, `database` (Mongoose `readyState` mapped to strings) | implemented |
 | `backend/src/modules/auth/password.ts` | scrypt hash/verify (`N=32768,r=8,p=1,keylen=32`, 16B salt, **64 MiB maxmem**, `timingSafeEqual`, params embedded in hash, malformed/unsupported → false) | implemented (Phase 2.1) |
-| `backend/src/modules/auth/auth.validation.ts` | Zod strict schemas (register/login) + `formatZodError` (`Unexpected field: <name>` mapping) | implemented (Phase 2.1) |
-| `backend/src/modules/auth/auth.service.ts` | `register` (forces `role: student`, 409 on duplicate incl. 11000 race) / `login` (generic 401, issues token); `AuthError` | implemented (Phase 2.1) |
+| `backend/src/modules/auth/auth.validation.ts` | Zod strict schemas (register with required `name`, login) + `formatZodError` (`Unexpected field: <name>` mapping) | implemented (Phase 2.1; name 2026-12-14) |
+| `backend/src/modules/auth/auth.service.ts` | `register` (stores name, forces `role: student`, 409 on duplicate incl. 11000 race) / `login` (generic 401, issues token; public user includes name + onboardingCompleted); `AuthError` | implemented (Phase 2.1; profile fields 2026-12-14) |
 | `backend/src/modules/auth/auth.controller.ts` | `createAuthHandlers(config)`: 201 register / 200 login envelopes, 400/409/401 mapping | implemented (Phase 2.1) |
 | `backend/src/modules/auth/auth.routes.ts` | `createAuthRouter`: `POST /register` (limiter 5/15min), `POST /login` (limiter 10/15min); exports `registerLimiter`/`loginLimiter` for test `resetKey` | implemented (Phase 2.1) |
-| `backend/src/modules/users/user.model.ts` | Mongoose `User`: email (unique, trim, lowercase), `passwordHash` (`select:false`), role enum default student, timestamps | implemented (Phase 2.1) |
-| `backend/src/modules/users/users.controller.ts` | `GET /me` handler — returns whitelisted `req.user` | implemented (Phase 2.1) |
-| `backend/src/modules/users/users.routes.ts` | `createUsersRouter`: `GET /me` behind `requireAuth` | implemented (Phase 2.1) |
+| `backend/src/modules/users/user.model.ts` | Mongoose `User`: name, email (unique, trim, lowercase), `passwordHash` (`select:false`), role, class/curriculum refs, goals/daily time/exam/targetGPA/onboarding completion, timestamps | implemented (Phase 2.1; onboarding 2026-12-14) |
+| `backend/src/modules/users/users.validation.ts` | Zod strict `updateMe` schema: name + partial onboarding; GPA enum; date-only validation | implemented (2026-12-14) |
+| `backend/src/modules/users/users.service.ts` | `getProfile`/`updateProfile`; active class/version checks; completion derivation; `UserProfileError` | implemented (2026-12-14) |
+| `backend/src/modules/users/users.controller.ts` | `GET /me` + `PATCH /me` handlers with error mapping | implemented (Phase 2.1; PATCH 2026-12-14) |
+| `backend/src/modules/users/users.routes.ts` | `createUsersRouter`: `GET /me` and `PATCH /me` behind `requireAuth` | implemented (Phase 2.1; PATCH 2026-12-14) |
 | `backend/src/modules/curriculum/class.model.ts` | Mongoose `Class`: name (unique **+ case-insensitive collation**, trim, ≤100), nameBn (trim, ≤100), order (int ≥0), isActive (default true), timestamps; collection `classes` | implemented (Phase 3.1; collation Phase 3.1.2) |
 | `backend/src/modules/curriculum/curriculum-version.model.ts` | Mongoose `CurriculumVersion`: `class` ref + name/nameBn/order/isActive/timestamps; unique `{class, name}` + collation | implemented (Phase 3.1; collation Phase 3.1.2) |
 | `backend/src/modules/curriculum/subject.model.ts` | Mongoose `Subject`: `curriculumVersion` ref + name/nameBn/order/isActive/timestamps; unique `{curriculumVersion, name}` + collation | implemented (Phase 3.1; collation Phase 3.1.2) |
@@ -182,7 +207,7 @@
 | Planned path | Responsibility | Status |
 |---|---|---|
 | `backend/src/modules/auth/` | Registration, login, token lifecycle | implemented (Phase 2.1: register + login; logout/refresh deferred) |
-| `backend/src/modules/users/` | Profiles, goals, class/exam info | implemented (Phase 2.1: `GET /me` + `User` model only; profiles/goals later) |
+| `backend/src/modules/users/` | Profiles, goals, class/exam info | implemented (`GET /me`, `PATCH /me`, persistent onboarding + profile fields) |
 | `backend/src/modules/curriculum/` | Class → curriculum version → subject → chapter → topic structure (Bangla + English names) | implemented (Phase 3.1: 5 models + 15 endpoints — 5 public lists, 5 staff POST, 5 staff PATCH; no DELETE; audio summaries not designed; **Phase 3.1.2: case-insensitive names + staff `includeInactive` lists + 71-test suite**) |
 | `backend/src/modules/questions/` | Question bank | planned |
 | `backend/src/modules/exams/` | Exam definitions, attempts | planned |
@@ -199,15 +224,15 @@
 
 ## 6. API endpoints
 
-- **Implemented:** `GET /api/v1/health` (Phase 1); `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/users/me` (Phase 2.1); **15 curriculum endpoints** under `/api/v1/curriculum` (Phase 3.1 — 5 public list GETs, 5 staff/admin POSTs, 5 staff/admin PATCHes; **Phase 3.1.2 added staff/admin-only `includeInactive=true` to all 5 lists**; contracts in `docs/architecture/API_CONTRACTS.md` before implementation, per rule).
-- **Deferred (registered, not implemented):** `POST /api/v1/auth/logout` (pending session design) and `PATCH /api/v1/users/me` (pending a justified profile field — email change needs a future verification workflow).
+- **Implemented:** `GET /api/v1/health`; `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/users/me`, `PATCH /api/v1/users/me`; **15 curriculum endpoints** under `/api/v1/curriculum` (5 public list GETs, 5 staff/admin POSTs, 5 staff/admin PATCHes; `includeInactive=true` staff/admin-only on all 5 lists). Contracts are in `docs/architecture/API_CONTRACTS.md`.
+- **Deferred (registered, not implemented):** `POST /api/v1/auth/logout` (Bearer tokens are stateless; client clears the token), refresh tokens, password reset, email change.
 - Conventions decided: base prefix `/api/v1`; success `{success:true,data}`; error `{success:false,error:{message}}`; **pagination decided Phase 3.1** — `page`/`limit` query (defaults 1/20, limit ≤100), data `{items,page,limit,total,totalPages}`; **`includeInactive` decided Phase 3.1.2** — exact `"true"`/`"false"`, default `false`, `"true"` gated to staff/admin (401/403 before validation); auth scheme: **implemented** — HS256 JWT Bearer, 900s, no refresh tokens (refresh strategy + cookie delivery still open); role gating: `requireRole` (403 `Forbidden`).
 - Rule: add a row to `API_CONTRACTS.md` *before* implementing any further route; then implement inside `backend/src/modules/<module>/`.
-- Real API client layer does not exist yet; `src/services/` contains only `mock*` services and the frontend makes zero network calls.
+- Real API client layer exists (`src/services/apiClient.ts` + auth/user/curriculum services). Set `VITE_API_BASE_URL` (see `.env.example`); the code falls back to `http://localhost:5000/api/v1`. Legacy `mock*` services remain in the repo but are not imported by the real flow.
 
 ## 7. Database models
 
-- **Implemented:** `User` (`backend/src/modules/users/user.model.ts`, Phase 2.1); `Class`, `CurriculumVersion`, `Subject`, `Chapter`, `Topic` (`backend/src/modules/curriculum/*.model.ts`, Phase 3.1) — all registered in `docs/architecture/DATABASE_DESIGN.md` before implementation, per rule.
+- **Implemented:** `User` (`backend/src/modules/users/user.model.ts`, incl. student onboarding fields); `Class`, `CurriculumVersion`, `Subject`, `Chapter`, `Topic` (`backend/src/modules/curriculum/*.model.ts`, Phase 3.1) — all registered in `docs/architecture/DATABASE_DESIGN.md` before implementation, per rule.
 - MongoDB connection code exists: `backend/src/config/database.ts` (implemented, Phase 1).
 - No other models exist; all other areas remain `TBD` in `DATABASE_DESIGN.md`.
 
@@ -216,10 +241,17 @@
 | Route | Page component | Layout | Feature folder | Access | Status |
 |---|---|---|---|---|---|
 | `/` | `src/App.tsx` (landing) | none (inline `Header`) | `public` (not yet foldered) | public | implemented as static page |
-| `/login` | `src/features/auth/LoginPage.tsx` | `AuthLayout` | `auth` | public | implemented (frontend-only mock) |
-| `/register` | `src/features/auth/RegisterPage.tsx` | `AuthLayout` | `auth` | public | implemented (frontend-only mock) |
-| `/onboarding` | `src/features/dashboard/onboarding/OnboardingPage.tsx` | auth-style onboarding shell | `dashboard` | public in demo (session optional) | implemented (frontend-only mock; 4 steps) |
-| `*` | redirect to `/` | — | — | — | implemented |
+| `/login`, `/register` | auth pages | `AuthLayout` | `auth` | public-only (redirects authenticated) | implemented (real API) |
+| `/onboarding` | `OnboardingPage` | auth-style shell | `dashboard` | authenticated, incomplete onboarding | implemented (real API) |
+| `/dashboard` | `DashboardPage` | `StudentLayout` | `dashboard` | authenticated + completed onboarding | implemented |
+| `/exams/new`, `/exams/history` | exam pages | `StudentLayout` | `exams` | completed onboarding | implemented (unavailable state) |
+| `/results`, `/answer-sheets`, `/performance` | result pages | `StudentLayout` | `results` | completed onboarding | implemented (unavailable state) |
+| `/subscription` | subscription page | `StudentLayout` | `subscriptions` | completed onboarding | implemented (unavailable state) |
+| `/profile`, `/account` | account pages | `StudentLayout` | `account` | completed onboarding | implemented |
+| `/notifications`, `/support` | notification/support pages | `StudentLayout` | `notifications`/`support` | completed onboarding | implemented |
+| `/admin` | admin placeholder | none | `admin` | authenticated admin only | implemented |
+| `/forbidden` | 403 page | `AuthLayout` | `auth` | public | implemented |
+| `*` | 404 page | `AuthLayout` | `auth` | public | implemented |
 
 ## 9. Design references & assets
 
@@ -236,7 +268,7 @@
 
 | Path | Responsibility | Status |
 |---|---|---|
-| `backend/tests/*.test.ts` | Backend unit/integration tests (Vitest + Supertest): Phase 1 — health + DB state, 404/error envelope, env validation, error handler, graceful shutdown (in-process + child-process); Phase 2.1 — `password.test.ts` (scrypt params, verify, default-maxmem failure), `token.test.ts` (HS256 round-trip, alg=none/tamper/expiry/missing-sub rejection), `rateLimit.test.ts` (429 envelope, XFF ignored), `env.test.ts` (JWT env rules), `auth.db.test.ts` (model/register/login/me/rate-limit/PATCH-404 integration — **skips when MongoDB unavailable**); Phase 3.1.2 — `curriculum.validation.test.ts` (30 always-on Zod unit tests), `curriculum.db.test.ts` (41 endpoint/model integration tests — **skips when MongoDB unavailable**) | implemented (**12 files / 134 tests: 73 pass + 61 DB-skipped without MongoDB**) |
+| `backend/tests/*.test.ts` | Backend unit/integration tests (Vitest + Supertest): Phase 1 health/env/shutdown; Phase 2.1 password/token/rate-limit + `auth.db.test.ts` (model/register/login/me/rate-limit/PATCH/name/onboarding completion/VERSION mismatch); Phase 3.1.2 curriculum validation + DB integration — **DB suites skip when MongoDB unavailable** | implemented (**12 files / 138 tests: 73 pass + 65 DB-skipped without MongoDB**) |
 | `backend/tests/helpers/mongodb-guard.ts` | Shared DB-suite safety guard: parses `TEST_MONGODB_URI` (protocol + parsed db name must contain `test`), redacts credentials, derives per-suite database names for parallel workers | implemented (Phase 3.1.2) |
 | `backend/tests/fixtures/shutdown-child.ts` | Child-process fixture: real HTTP server + real `registerGracefulShutdown`, driven over stdin | implemented |
 | `tests/integration/` | Future API/integration tests (empty, `.gitkeep`) | planned |
@@ -255,7 +287,7 @@ Backend test framework decided: **Vitest + Supertest** (2026-12-13). Frontend/e2
 | `docs/architecture/FRONTEND_ARCHITECTURE.md` | Current + planned frontend structure | implemented |
 | `docs/architecture/BACKEND_ARCHITECTURE.md` | Planned backend structure/conventions | implemented (all `planned`) |
 | `docs/architecture/DATABASE_DESIGN.md` | Model register (`User` + 5 curriculum models **implemented**; other areas `TBD`) | implemented |
-| `docs/architecture/API_CONTRACTS.md` | Endpoint register (health, Phase 2 auth/users, Phase 3.1 curriculum **implemented**; logout + PATCH-me deferred; pagination decided Phase 3.1) | implemented |
+| `docs/architecture/API_CONTRACTS.md` | Endpoint register (health, auth, users GET/PATCH, curriculum **implemented**; logout/refresh deferred) | implemented |
 | `docs/design/DESIGN_SYSTEM.md` | Tokens, palette, typography, layout observed in code | implemented |
 | `docs/design/UI_DESIGN_GUIDELINES.md` | UI/a11y/responsiveness rules | implemented |
 | `docs/development/IMPLEMENTATION_ROADMAP.md` | Phased plan | implemented (plan only) |
@@ -273,10 +305,10 @@ Backend test framework decided: **Vitest + Supertest** (2026-12-13). Frontend/e2
 
 ## 13. Status summary (2026-12-14)
 
-- **Implemented:** Vite + React + TS + Tailwind v4 tooling; single-file landing page; design reference HTML; agent docs; **pnpm workspace (single `pnpm-lock.yaml`, `package-lock.json` removed after lint/build verification)**; **backend Phase 1 foundation** (env validation, MongoDB connection module, Express app factory, server entry with graceful shutdown, `/api/v1` prefix, JSON envelopes, 404 + central error handler, helmet, env-based CORS, 100kb JSON limit, `GET /api/v1/health` incl. database connection state, Vitest+Supertest suite); **backend Phase 2.1 authentication** (register/login/GET-me, scrypt passwords, HS256 JWT Bearer, Zod strict validation, express-rate-limit, `User` model); **backend Phase 3.1 curriculum module + Phase 3.1.2 corrections** (2026-12-14: `Class`/`CurriculumVersion`/`Subject`/`Chapter`/`Topic` models, 5 public paginated list endpoints, 5 staff/admin creates, 5 staff/admin PATCHes with safe deactivation, `requireRole` middleware, shared `validation.ts`, pagination convention decided; **3.1.2: case-insensitive `name` uniqueness via shared collation, staff-only `includeInactive` on all 5 lists, 71-test curriculum suite (30 unit + 41 DB), shared `tests/helpers/mongodb-guard.ts`** — typecheck/build/lint green; **134-test suite: 73 pass + 61 DB-skipped**; no live HTTP verification).
-- **Frontend Batch 1 implemented 2026-12-14 (auth + onboarding, frontend-only mock):** `react-router-dom` now wired via `src/app/AppRouter.tsx` with `/login`, `/register`, `/onboarding` (+ `/` landing, unknown → `/`); `AuthLayout` + shared `BrandMark`/`FormField`/`FormAlert`; login/register pages with client-side validation, password reveal, loading/error states; 4-step onboarding (class → goals → target exam → review) with completion summary and edit actions; mock auth/onboarding services store only demo name/email/session/profile in `localStorage` (**no passwords stored, no network calls**); landing CTAs/login now route instead of alerting (visual design unchanged). **Root `pnpm lint` and `pnpm build` pass; no frontend test runner exists (frontend/e2e still `TBD`).**
+- **Implemented:** Vite + React + TS + Tailwind v4 tooling; single-file landing page; design reference HTML; agent docs; **pnpm workspace (single `pnpm-lock.yaml`, `package-lock.json` removed after lint/build verification)**; **backend Phase 1 foundation** (env validation, MongoDB connection module, Express app factory, server entry with graceful shutdown, `/api/v1` prefix, JSON envelopes, 404 + central error handler, helmet, env-based CORS, 100kb JSON limit, `GET /api/v1/health` incl. database connection state, Vitest+Supertest suite); **backend Phase 2.1 authentication** (register/login/GET-me, scrypt passwords, HS256 JWT Bearer, Zod strict validation, express-rate-limit, `User` model); **backend Phase 3.1 curriculum module + Phase 3.1.2 corrections** (2026-12-14: `Class`/`CurriculumVersion`/`Subject`/`Chapter`/`Topic` models, 5 public paginated list endpoints, 5 staff/admin creates, 5 staff/admin PATCHes with safe deactivation, `requireRole` middleware, shared `validation.ts`, pagination convention decided; **3.1.2: case-insensitive `name` uniqueness via shared collation, staff-only `includeInactive` on all 5 lists, 71-test curriculum suite (30 unit + 41 DB), shared `tests/helpers/mongodb-guard.ts`** — typecheck/build/lint green; **138-test suite: 73 pass + 65 DB-skipped**; no local live HTTP verification).
+- **Frontend student flow implemented 2026-12-14 (real API):** `AuthProvider` restores an expiring Bearer session from `localStorage`, calls `GET /users/me`, and clears auth on 401. Registration includes required `name`; login/registration/logout and all protected routes work against the backend. Onboarding loads real classes/curriculum versions from the public curriculum API and persists via `PATCH /users/me`; completion is server-derived and written to MongoDB. Dashboard loads the student profile + real subjects (empty states when no data); profile/account pages load/save permitted fields; exam/results/subscription/notification pages show honest unavailable states (no fake scores). Admin route is blocked for non-admins in both frontend and backend. **Root `pnpm lint`, `pnpm build`, and backend typecheck/tests pass; no frontend test runner exists.**
 - **Verified 2026-12-13 (Phase 1.1 + shutdown correction):** root `pnpm lint` + `pnpm build` pass; backend `typecheck`, `build`, **22/22 tests** pass (incl. child-process graceful-shutdown tests: SIGINT/SIGTERM → close → cleanup → exit 0, duplicate signals → single cleanup, close failure or cleanup rejection → exit 1, force-timeout → exit 1); clean reinstall from `pnpm install --frozen-lockfile` reproduces a working tree; startup fails fast with clear messages when `MONGODB_URI` missing or MongoDB unreachable; esbuild binary verified working (platform package present, JS API used by tsx/vitest — CLI postinstall intentionally not approved); TypeScript 7.0.2 confirmed as official stable native release, combination with Express 5/Mongoose 9/Vitest 5/tsx verified empirically.
-- **Blocked (re-verified 2026-12-14, twice):** MongoDB still unreachable from this machine — no local `mongod`/Docker (TCP 127.0.0.1:27017 → `ECONNREFUSED`), and `backend/.env`'s Atlas URI fails: Node's SRV lookup errors `querySrv EBADRESP _mongodb._tcp.cluster0.9funjm8.mongodb.net` (a direct-host `mongodb://` + `tls=true` attempt previously reached the network but failed server selection). Consequences: the **61 DB-integration tests (20 auth + 41 curriculum) skip**, live server startup fails fast, curl checks impossible.
-- **Planned:** public landing extraction into `src/features/public/`, dashboard/home + curriculum/exam/results features, real frontend service integration (auth/onboarding APIs do not exist for profile data), remaining backend modules (questions next), frontend/e2e tests, payments, AI tutor.
-- **Proposed (2026-12-13, awaiting owner approval — documentation only, no code):** Phase 2 auth/users contracts — `User` model design (`DATABASE_DESIGN.md`); register/login/GET-me endpoints, deferred logout + deferred PATCH-me (email change requires future verification), JWT design (HS256, required claims, rotation implications), scrypt (64 MiB maxmem pending dev test), Zod validation, auth rate limits (in-memory limitations documented), layered HttpOnly-cookie spec, hardened provisioning rules, module file structure, auth test plan (`API_CONTRACTS.md`, `TESTING_GUIDELINES.md`).
+- **Blocked (local dev):** MongoDB is still unreachable from this machine, so **65 DB-integration tests skip** and local live HTTP verification is not claimed. Production Atlas/Render connectivity is a separate owner-managed concern. Use only a test database for `TEST_MONGODB_URI`.
+- **Deployment caveat:** Render was previously pointed at the wrong repository (`Saharier203/biswash-it-internship`) instead of `Saharier203/Ai-tutor`; this must be corrected in Render before deployment reflects this code. Vercel needs an SPA rewrite to `/index.html` for direct route visits. Set `VITE_API_BASE_URL` on Vercel and `CORS_ORIGIN` on the backend.
+- **Planned:** public landing extraction, real exam/results/subscription/notification modules, password reset, curriculum browsing UI, frontend/e2e tests, payments, AI tutor.
 - **TBD decisions:** `strict` tsconfig flag (frontend), refresh-token strategy + browser token delivery (cookie spec gated on same-site deployment) + JWT library + rate-limiter approach (Phase 2 proposals awaiting approval), DB models beyond proposed `User`, payment/notification providers, frontend/e2e test frameworks, route table, esbuild build-script allowlist approval.

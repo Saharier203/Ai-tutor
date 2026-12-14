@@ -1,10 +1,15 @@
-import ChoiceCard from './ChoiceCard'
-import { classOptions, getCurriculumVersions } from '../../../mocks/onboardingOptions'
+import { Loader2 } from 'lucide-react'
+import type { ClassRecord, CurriculumVersionRecord } from '../../../types/profile'
 import type { OnboardingErrors } from '../../../types/onboarding'
+import ChoiceCard from './ChoiceCard'
 
 type ClassStepProps = {
   classId: string
   curriculumVersionId: string
+  classes: ClassRecord[]
+  versions: CurriculumVersionRecord[]
+  classesLoading: boolean
+  versionsLoading: boolean
   errors: OnboardingErrors
   onClassChange: (classId: string) => void
   onVersionChange: (versionId: string) => void
@@ -13,12 +18,14 @@ type ClassStepProps = {
 export default function ClassStep({
   classId,
   curriculumVersionId,
+  classes,
+  versions,
+  classesLoading,
+  versionsLoading,
   errors,
   onClassChange,
   onVersionChange,
 }: ClassStepProps) {
-  const versions = getCurriculumVersions(classId)
-
   return (
     <div className="space-y-8">
       <fieldset>
@@ -29,20 +36,31 @@ export default function ClassStep({
           শ্রেণি বেছে নিলে আপনার জন্য প্রযোজ্য শিক্ষাক্রম দেখানো হবে।
         </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {classOptions.map((option) => (
-            <ChoiceCard
-              key={option.id}
-              name="classId"
-              value={option.id}
-              type="radio"
-              label={option.label}
-              meta={option.stage}
-              selected={classId === option.id}
-              onChange={() => onClassChange(option.id)}
-            />
-          ))}
-        </div>
+        {classesLoading ? (
+          <p className="mt-4 flex items-center gap-2 rounded-lg border border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            শ্রেণির তালিকা লোড হচ্ছে...
+          </p>
+        ) : classes.length === 0 ? (
+          <p className="mt-4 rounded-lg border border-dashed border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
+            এখন কোনো সক্রিয় শ্রেণি পাওয়া যায়নি। প্রশাসন শ্রেণি যোগ করলে আবার চেষ্টা করুন।
+          </p>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {classes.map((option) => (
+              <ChoiceCard
+                key={option.id}
+                name="classId"
+                value={option.id}
+                type="radio"
+                label={option.nameBn || option.name}
+                meta={option.name}
+                selected={classId === option.id}
+                onChange={() => onClassChange(option.id)}
+              />
+            ))}
+          </div>
+        )}
 
         {errors.classId && (
           <p role="alert" className="mt-2 text-[12px] font-medium text-[#B83B58]">
@@ -60,20 +78,31 @@ export default function ClassStep({
         </p>
 
         {classId ? (
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {versions.map((option) => (
-              <ChoiceCard
-                key={option.id}
-                name="curriculumVersionId"
-                value={option.id}
-                type="radio"
-                label={option.label}
-                description={option.description}
-                selected={curriculumVersionId === option.id}
-                onChange={() => onVersionChange(option.id)}
-              />
-            ))}
-          </div>
+          versionsLoading ? (
+            <p className="mt-4 flex items-center gap-2 rounded-lg border border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              শিক্ষাক্রম লোড হচ্ছে...
+            </p>
+          ) : versions.length === 0 ? (
+            <p className="mt-4 rounded-lg border border-dashed border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
+              এই শ্রেণির জন্য এখন কোনো সক্রিয় শিক্ষাক্রম পাওয়া যায়নি।
+            </p>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {versions.map((option) => (
+                <ChoiceCard
+                  key={option.id}
+                  name="curriculumVersionId"
+                  value={option.id}
+                  type="radio"
+                  label={option.nameBn || option.name}
+                  description={option.name}
+                  selected={curriculumVersionId === option.id}
+                  onChange={() => onVersionChange(option.id)}
+                />
+              ))}
+            </div>
+          )
         ) : (
           <p className="mt-4 rounded-lg border border-dashed border-[#DCE3E8] bg-[#F7F9FD] px-4 py-3 text-[13px] text-[#4F5B62]">
             আগে একটি শ্রেণি বেছে নিন।

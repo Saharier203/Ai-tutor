@@ -1,11 +1,11 @@
 # API Contracts
 
-> Status: **Phase 1 foundation implemented (health endpoint); Phase 2 auth/users endpoints approved and implemented (Phase 2.1, 2026-12-13) — verified by `tests/auth.db.test.ts` + non-DB auth suites, subject to the MongoDB-availability note in `SESSION_HANDOFF.md`; Phase 3.1 curriculum endpoints implemented (2026-12-14) and corrected/extended by Phase 3.1.2 (2026-12-14: case-insensitive name uniqueness, staff-only `includeInactive` lists, dedicated unit + DB test suites) — contracts below, DB integration tests written but skipped while MongoDB is unreachable.** Deferred rows (logout, PATCH `/users/me`) remain explicitly unimplemented.
+> Status: **Phase 1 foundation implemented (health endpoint); Phase 2 auth/users endpoints implemented (Phase 2.1, 2026-12-13), extended by the student-profile work (2026-12-14); Phase 3.1 curriculum endpoints implemented (2026-12-14) and corrected/extended by Phase 3.1.2; student auth/onboarding/profile integration implemented 2026-12-14.** Contracts below are the intended implementation; DB integration tests are written but skipped while MongoDB is unreachable from the development machine. `POST /auth/logout` remains deferred by design (stateless Bearer tokens; client discards the token).
 
 ## Current state
 
 - Express server exists (`backend/` — Phase 1 foundation: app factory, server entry, error handling, health endpoint).
-- The frontend makes **zero** network calls; `src/services/` does not exist yet.
+- The frontend now calls these endpoints through `src/services/apiClient.ts` + `authService.ts`/`userService.ts`/`curriculumService.ts`. `VITE_API_BASE_URL` must point at the backend (fallback `http://localhost:5000/api/v1`). Sessions are stored client-side as expiring Bearer sessions; no passwords are stored.
 - Base URL / versioning scheme: **`/api/v1`** (decided in Phase 1).
 - Authentication scheme: **implemented 2026-12-13 (Phase 2.1) — short-lived JWT access tokens (HS256, `jsonwebtoken`), Bearer header delivery (Option A), no refresh tokens; refresh strategy remains an open decision.** HttpOnly-cookie delivery (Option C) was evaluated and not selected for Phase 2.1. Full design: *Phase 2 authentication design*.
 - Error response shape (decided in Phase 1): `{ "success": false, "error": { "message": string } }` — HTTP status set appropriately; no stack traces or internal details sent to clients.
@@ -17,11 +17,11 @@
 | Method | Endpoint | Purpose | Backend module | Auth | Status |
 |---|---|---|---|---|---|
 | GET | `/api/v1/health` | Liveness check; returns service status, uptime, environment, and database connection state (`connected` / `connecting` / `disconnecting` / `disconnected`, read from Mongoose `connection.readyState`) | `backend/src/modules/health/` | none (public) | implemented (Phase 1) |
-| POST | `/api/v1/auth/register` | Create a student account (email + password); always `role: "student"` | `backend/src/modules/auth/` | none (public) | implemented (Phase 2.1) |
+| POST | `/api/v1/auth/register` | Create a student account (`name` + `email` + `password`); always `role: "student"` | `backend/src/modules/auth/` | none (public) | implemented (Phase 2.1; `name` added 2026-12-14) |
 | POST | `/api/v1/auth/login` | Verify credentials; issue short-lived access token | `backend/src/modules/auth/` | none (public) | implemented (Phase 2.1) |
-| POST | `/api/v1/auth/logout` | End the client's session | `backend/src/modules/auth/` | valid access token (variant-dependent) | **deferred — pending refresh/session design** (see *Logout* below) |
-| GET | `/api/v1/users/me` | Return the authenticated user's own identity (`id`, `email`, `role`, `createdAt`) | `backend/src/modules/users/` | required (valid access token) | implemented (Phase 2.1) |
-| PATCH | `/api/v1/users/me` | Update own profile fields (none available in Phase 2) | `backend/src/modules/users/` | required (valid access token) | **deferred — no justified Phase 2 profile field; email change requires a future verification workflow** (see *PATCH `/api/v1/users/me`* below) |
+| POST | `/api/v1/auth/logout` | End the client's session | `backend/src/modules/auth/` | valid access token (variant-dependent) | **deferred by design — Bearer tokens are stateless; the client clears its stored token** (see *Logout* below) |
+| GET | `/api/v1/users/me` | Return the authenticated student's own profile + onboarding state | `backend/src/modules/users/` | required (valid access token) | implemented (Phase 2.1; profile extended 2026-12-14) |
+| PATCH | `/api/v1/users/me` | Update own permitted profile fields and/or onboarding data | `backend/src/modules/users/` | required (valid access token) | implemented (2026-12-14) |
 | GET | `/api/v1/curriculum/classes` | List classes (paginated; active-only, or all with staff `includeInactive=true`) | `backend/src/modules/curriculum/` | none (public; `includeInactive=true` → staff/admin) | implemented (Phase 3.1; +Phase 3.1.2) |
 | GET | `/api/v1/curriculum/classes/:classId/curriculum-versions` | List curriculum versions for a class (paginated; active-only, or all with staff `includeInactive=true`) | `backend/src/modules/curriculum/` | none (public; `includeInactive=true` → staff/admin) | implemented (Phase 3.1; +Phase 3.1.2) |
 | GET | `/api/v1/curriculum/subjects?classId=&curriculumVersionId=` | List subjects for a class + curriculum version (paginated; active-only, or all with staff `includeInactive=true`) | `backend/src/modules/curriculum/` | none (public; `includeInactive=true` → staff/admin) | implemented (Phase 3.1; +Phase 3.1.2) |
@@ -203,7 +203,7 @@ With stateless, short-lived access tokens and no refresh tokens, a server endpoi
 
 # Phase 2 endpoint contracts (approved and implemented 2026-12-13, Phase 2.1)
 
-All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{success:false,error:{message}}` (decided Phase 1). All validation via Zod (strict). Statuses/messages below are the implemented contract; deferred rows (logout, PATCH `/users/me`) remain unimplemented by design.
+All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{success:false,error:{message}}` (decided Phase 1). All validation via Zod (strict). Statuses/messages below are the implemented contract. `PATCH /users/me` is implemented; logout remains client-side by design.
 
 ## POST `/api/v1/auth/register`
 
@@ -213,6 +213,7 @@ All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{
 
   | Field | Type | Rules |
   |---|---|---|
+  | `name` | string | required; trimmed; 2–100 chars |
   | `email` | string | required; valid email format; max 254 chars; normalized (trim + lowercase) |
   | `password` | string | required; min 8, max 1024 chars |
 
@@ -220,10 +221,10 @@ All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{
 - **Success:** `201 Created`
 
   ```json
-  { "success": true, "data": { "id": "<id>", "email": "<normalized email>", "role": "student", "createdAt": "<ISO date>" } }
+  { "success": true, "data": { "id": "<id>", "name": "<trimmed name>", "email": "<normalized email>", "role": "student", "onboardingCompleted": false, "createdAt": "<ISO date>" } }
   ```
 
-  No token is issued at registration (token issuance happens only at login — proposed; keeps issuance in one place).
+  No token is issued at registration (token issuance happens only at login — keeps issuance in one place). The client logs in after a successful registration to obtain a token.
 - **Error responses:**
 
   | Status | Condition | `error.message` |
@@ -244,7 +245,7 @@ All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{
   - **Variant A (Bearer — documented contract):**
 
     ```json
-    { "success": true, "data": { "accessToken": "<jwt>", "tokenType": "Bearer", "expiresIn": 900, "user": { "id": "<id>", "email": "<email>", "role": "student" } } }
+    { "success": true, "data": { "accessToken": "<jwt>", "tokenType": "Bearer", "expiresIn": 900, "user": { "id": "<id>", "name": "<name>", "email": "<email>", "role": "student", "onboardingCompleted": true } } }
     ```
 
     `expiresIn` = seconds until expiry (mirrors `JWT_ACCESS_TTL`).
@@ -267,13 +268,34 @@ All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{
 
 ## GET `/api/v1/users/me`
 
-- **Authentication:** required — valid, unexpired access token via `Authorization: Bearer <accessToken>` (or the approved cookie variant).
+- **Authentication:** required — valid, unexpired access token via `Authorization: Bearer <accessToken>`.
 - **Authorization:** identity comes exclusively from the verified token (`sub` claim). The endpoint accepts **no** id parameter (path or query) — it can only ever return the token owner's data.
 - **Request:** no body.
 - **Success:** `200 OK`
 
   ```json
-  { "success": true, "data": { "id": "<id>", "email": "<email>", "role": "student", "createdAt": "<ISO date>" } }
+  {
+    "success": true,
+    "data": {
+      "id": "<id>",
+      "name": "<name>",
+      "email": "<email>",
+      "role": "student",
+      "createdAt": "<ISO date>",
+      "onboarding": {
+        "completed": false,
+        "completedAt": null,
+        "classId": null,
+        "curriculumVersionId": null,
+        "goalIds": [],
+        "dailyMinutes": null,
+        "examName": null,
+        "examYear": null,
+        "examDate": null,
+        "targetGpa": null
+      }
+    }
+  }
   ```
 
 - **Error responses:**
@@ -285,14 +307,31 @@ All endpoints: JSON in/out, base `/api/v1`, envelopes `{success:true,data}` / `{
   | 500 | unexpected | generic |
 - **Validation:** none (no body). Response is whitelist-serialized — never includes `passwordHash`.
 
-## PATCH `/api/v1/users/me` (deferred)
+## PATCH `/api/v1/users/me`
 
-- **Status: deferred — no justified Phase 2 profile field exists.**
-- **Reasoning (2026-12-13 review correction):**
-  - The proposed `User` model contains no mutable profile field safe to expose: `password` changes belong to password change/reset (deferred with the reset workflow), `role` is never client-writable, and `createdAt`/`updatedAt` are system-managed.
-  - **Email changes are removed from Phase 2.** Changing a login identifier without verifying control of the new address is unsafe (typo lockout, takeover of someone else's address by a registered-but-unverified claim), and **no email-verification infrastructure exists** (notification channel `TBD`; `DATABASE_DESIGN` excludes verification tokens). **Email changes require a future verification workflow** — designed together with email delivery — and this document does **not** claim email verification exists.
-  - When a documented profile/onboarding requirement provides a real field (roadmap Phase 3+), this endpoint is re-proposed here with its full contract before implementation.
-- Phase 2 therefore exposes only `GET /api/v1/users/me` (read-only identity). If a request reaches a not-yet-existing `PATCH` route it falls through to the Phase 1 `404` handler — no partial implementation.
+- **Authentication:** required — valid, unexpired access token. Only the token owner's document is ever updated.
+- **Authorization:** no id parameter; `req.user.id` is the only target. `email`, `passwordHash`, `role`, and audit fields are not accepted.
+- **Request schema (JSON, strict, at least one field):**
+
+  | Field | Type | Rules |
+  |---|---|---|
+  | `name` | string | optional; trimmed; 2–100 chars |
+  | `onboarding` | object | optional; partial allowed for progress; all present fields validated |
+  | `onboarding.classId` | 24-hex id | must reference an **active** `Class` |
+  | `onboarding.curriculumVersionId` | 24-hex id | must reference an **active** `CurriculumVersion` belonging to the selected class |
+  | `onboarding.goalIds` | string[] | max 10, each 1–50 chars; progress can be saved with fewer than one, but completion requires at least one |
+  | `onboarding.dailyMinutes` | integer | 15–1440 |
+  | `onboarding.examName` | string | trimmed; 1–100 chars |
+  | `onboarding.examYear` | integer | 2000–2100 |
+  | `onboarding.examDate` | `YYYY-MM-DD` string or `null` | optional; must be a valid date if present |
+  | `onboarding.targetGpa` | string | one of `5.00`, `4.50`, `4.00`, `3.50`, `best` |
+
+  Unknown fields → `400` `"Unexpected field: <name>"`. An empty body → `400` `"At least one field is required"`.
+
+- **Completion rule:** after applying the update, `onboarding.completed` is `true` only when `classId`, `curriculumVersionId`, at least one goal, `dailyMinutes`, `examName`, `examYear`, and `targetGpa` are all present. `completedAt` is set on the transition to completed. Partial progress is stored with `completed: false`.
+- **Success:** `200 OK` — same profile shape as `GET /users/me`.
+- **Error responses:** `400` validation / inactive or mismatched class/curriculum; `401` missing/invalid token; `500` unexpected (generic).
+- **Not supported:** email changes (require a future verification workflow), password changes (future reset workflow), role changes, and any write to another user's document.
 
 ## Rate limiting (applies to register/login only — proposed)
 
@@ -300,7 +339,7 @@ See design Section 6: `429` + standard envelope; thresholds and implementation a
 
 ---
 
-# Phase 2 module structure (proposed)
+# Phase 2 module structure (implemented)
 
 > Satisfies `BACKEND_ARCHITECTURE.md`: "the exact file naming and layer split … must be documented in `docs/architecture/API_CONTRACTS.md` before implementation." Follows the Phase 1 conventions above; no abstraction layers beyond routes → controller → service → model.
 
@@ -314,11 +353,11 @@ backend/src/modules/auth/
     (no model file — auth imports modules/users/user.model.ts)
 
 backend/src/modules/users/
-├── users.routes.ts       # GET /me (PATCH /me deferred — no Phase 2 profile field)
-├── users.controller.ts   # parse → service → envelope
-├── users.service.ts      # getMe; whitelist serialization (id, email, role, createdAt)
-├── users.validation.ts   # (empty in Phase 2 — GET has no body; updateMeBody schema only when PATCH is re-proposed)
-└── user.model.ts         # Mongoose User schema — only after DATABASE_DESIGN.md approval
+├── users.routes.ts       # GET /me + PATCH /me behind requireAuth
+├── users.controller.ts   # parse → service → envelope; domain-error mapping
+├── users.service.ts      # getProfile/updateProfile; active class/version checks; onboarding completion
+├── users.validation.ts   # Zod strict updateMe schema (name + partial onboarding)
+└── user.model.ts         # Mongoose User schema incl. onboarding fields
 
 backend/src/middleware/
 ├── auth.ts               # requireAuth: extract credential (Bearer header or approved cookie) → verify JWT → attach req.user {id, role}; 401s per contract; (requireRole(...) deferred until the first role-gated endpoint exists — Phase 6)
@@ -491,7 +530,7 @@ Responsibility rules (same as Phase 2): controllers never contain business logic
 | Module (planned) | Responsibility | Status |
 |---|---|---|
 | `auth` | registration, login, token lifecycle | implemented (Phase 2.1: register, login; logout/refresh deferred) |
-| `users` | profile and study-goal data | implemented (Phase 2.1: `GET /me` only; study goals later) |
+| `users` | profile, onboarding and study-goal data | implemented (Phase 2.1 + 2026-12-14: `GET /me`, `PATCH /me`, onboarding persistence) |
 | `curriculum` | subjects/chapters/topics content delivery | implemented (Phase 3.1: 5 public list endpoints + staff/admin create/PATCH for class, curriculum version, subject, chapter, topic; audio summaries still not designed) |
 | `questions` | question bank access | planned |
 | `exams` | exam definitions and attempt lifecycle | planned |

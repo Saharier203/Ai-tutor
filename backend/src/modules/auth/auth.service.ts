@@ -7,8 +7,10 @@ import { User } from '../users/user.model';
 
 export interface PublicUser {
   id: string;
+  name: string;
   email: string;
   role: Role;
+  onboardingCompleted: boolean;
   createdAt: Date;
 }
 
@@ -45,11 +47,21 @@ function isDuplicateKeyError(err: unknown): boolean {
   );
 }
 
-function toPublicUser(user: { _id: unknown; email: string; role: Role; createdAt: Date }): PublicUser {
+function toPublicUser(user: {
+  _id: unknown;
+  name?: string;
+  email: string;
+  role: Role;
+  onboardingCompleted?: boolean;
+  createdAt: Date;
+}): PublicUser {
+  const fallbackName = user.email.split('@')[0] || 'শিক্ষার্থী';
   return {
     id: String(user._id),
+    name: user.name?.trim() || fallbackName,
     email: user.email,
     role: user.role,
+    onboardingCompleted: user.onboardingCompleted ?? false,
     createdAt: user.createdAt,
   };
 }
@@ -63,7 +75,7 @@ export async function register(input: RegisterInput): Promise<PublicUser> {
   const email = normalizeEmail(input.email);
   const passwordHash = await hashPassword(input.password);
   try {
-    const user = await User.create({ email, passwordHash, role: 'student' });
+    const user = await User.create({ name: input.name, email, passwordHash, role: 'student' });
     return toPublicUser(user);
   } catch (err) {
     if (isDuplicateKeyError(err)) {
