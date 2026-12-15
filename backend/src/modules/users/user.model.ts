@@ -17,6 +17,7 @@ export interface UserDocument {
   targetGpa?: string | null;
   onboardingCompleted: boolean;
   onboardingCompletedAt?: Date | null;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -96,6 +97,11 @@ const userSchema = new Schema<UserDocument>(
     onboardingCompletedAt: {
       type: Date,
       default: null,
+    },
+    isActive: {
+      type: Boolean,
+      required: true,
+      default: true,
     },
   },
   { timestamps: true }

@@ -23,13 +23,22 @@ import ProfilePage from '../features/account/ProfilePage'
 import AccountSettingsPage from '../features/account/AccountSettingsPage'
 import NotificationsPage from '../features/notifications/NotificationsPage'
 import SupportPage from '../features/support/SupportPage'
-import AdminPage from '../features/admin/AdminPage'
 import StudentLayout from '../layouts/StudentLayout'
+import AdminLayout from '../layouts/AdminLayout'
+import AdminDashboard from '../features/admin/Dashboard'
+import AcademicPage from '../features/admin/Academic'
+import { QuestionFormPage, QuestionImportPage, QuestionsListPage, RubricsPage } from '../features/admin/Questions'
+import { ExamFormPage, ExamPreviewPage, ExamsListPage } from '../features/admin/Exams'
+import { AiApprovalPage, AiGeneratePage, AiUsagePage, GradingDetailPage, GradingQueuePage } from '../features/admin/AiManagement'
+import { ComplaintsPage, UsersPage } from '../features/admin/Operations'
+import { PaymentsPage, SubscriptionsPage } from '../features/admin/Commerce'
+import { AdminNotificationsPage, ResourcesPage, WebsiteContentPage } from '../features/admin/Content'
+import { AdminSettingsPage, AuditLogsPage, ReportsPage } from '../features/admin/System'
 import { AuthProvider } from './AuthProvider'
 import {
+  AdminAccess,
   OnboardingOnly,
   PublicOnly,
-  RequireAdmin,
   RequireAuth,
   RequireCompletedOnboarding,
 } from './RouteGuards'
@@ -49,10 +58,6 @@ export default function AppRouter() {
           <Route element={<RequireAuth />}>
             <Route element={<OnboardingOnly />}>
               <Route path="/onboarding" element={<OnboardingPage />} />
-            </Route>
-
-            <Route element={<RequireAdmin />}>
-              <Route path="/admin" element={<AdminPage />} />
             </Route>
 
             <Route element={<RequireCompletedOnboarding />}>
@@ -81,6 +86,39 @@ export default function AppRouter() {
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/support" element={<SupportPage />} />
               </Route>
+            </Route>
+          </Route>
+
+          {/* Admin panel: real admin/staff OR temporary frontend demo session (env-flag gated) */}
+          <Route element={<AdminAccess />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="academic" element={<AcademicPage />} />
+              <Route path="questions" element={<QuestionsListPage />} />
+              <Route path="questions/new" element={<QuestionFormPage />} />
+              <Route path="questions/import" element={<QuestionImportPage />} />
+              <Route path="questions/:id/edit" element={<QuestionFormPage />} />
+              <Route path="rubrics" element={<RubricsPage />} />
+              <Route path="exams" element={<ExamsListPage />} />
+              <Route path="exams/new" element={<ExamFormPage />} />
+              <Route path="exams/:id" element={<ExamPreviewPage />} />
+              <Route path="exams/:id/edit" element={<ExamFormPage />} />
+              <Route path="ai/generate" element={<AiGeneratePage />} />
+              <Route path="ai/approval" element={<AiApprovalPage />} />
+              <Route path="ai/grading" element={<GradingQueuePage />} />
+              <Route path="ai/grading/:id" element={<GradingDetailPage />} />
+              <Route path="ai/manual-review" element={<GradingQueuePage />} />
+              <Route path="ai/usage" element={<AiUsagePage />} />
+              <Route path="complaints" element={<ComplaintsPage />} />
+              <Route path="subscriptions" element={<SubscriptionsPage />} />
+              <Route path="payments" element={<PaymentsPage />} />
+              <Route path="resources" element={<ResourcesPage />} />
+              <Route path="content" element={<WebsiteContentPage />} />
+              <Route path="notifications" element={<AdminNotificationsPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="audit-logs" element={<AuditLogsPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
 

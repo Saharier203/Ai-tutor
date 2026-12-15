@@ -56,6 +56,21 @@ export function PublicOnly() {
   return <Outlet />
 }
 
+/** Stage B temporary demo access + real admin/staff access.
+ *  Demo entry is granted ONLY when VITE_ENABLE_ADMIN_DEMO_LOGIN=true AND the
+ *  session flag set by the login-page demo button is present. No JWT/account. */
+export function AdminAccess() {
+  const { status, user } = useAuth()
+  if (user && (user.role === 'admin' || user.role === 'staff')) return <Outlet />
+  const demoEnabled = (import.meta.env.VITE_ENABLE_ADMIN_DEMO_LOGIN as string | undefined) === 'true'
+  let demoSession = false
+  try { demoSession = sessionStorage.getItem('prostuti:admin-demo') === '1' } catch { demoSession = false }
+  if (demoEnabled && demoSession) return <Outlet />
+  if (status === 'loading') return <AuthLoading />
+  if (status === 'authenticated' && user) return <ForbiddenPage />
+  return <Navigate to="/login" replace state={{ from: '/admin' }} />
+}
+
 export function RequireAdmin() {
   const { status, user } = useAuth()
 

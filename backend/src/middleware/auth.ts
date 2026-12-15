@@ -44,7 +44,11 @@ export function requireAuth(config: AppConfig) {
     }
 
     try {
-      const user = await User.findById(sub).select('email role createdAt');
+      const user = await User.findById(sub).select('email role createdAt isActive');
+      if (user && user.isActive === false) {
+        res.status(401).json(fail(INVALID_CREDENTIALS));
+        return;
+      }
       if (!user) {
         res.status(401).json(fail(INVALID_CREDENTIALS));
         return;

@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 
+export type AiProviderId = 'anthropic' | 'gemini' | 'groq' | 'openrouter' | 'ollama';
+
 export interface AppConfig {
   mongodbUri: string;
   port: number;
@@ -7,6 +9,18 @@ export interface AppConfig {
   corsOrigin: string[];
   jwtSecret: string;
   jwtAccessTtl: number;
+  /** Optional AI providers (default: gemini): when none is configured, AI endpoints return 503 — never faked. */
+  aiProvider?: AiProviderId | 'auto';
+  anthropicApiKey?: string;
+  anthropicModel?: string;
+  geminiApiKey?: string;
+  geminiModel?: string;
+  groqApiKey?: string;
+  groqModel?: string;
+  openRouterApiKey?: string;
+  openRouterModel?: string;
+  ollamaBaseUrl?: string;
+  ollamaModel?: string;
 }
 
 export class ConfigError extends Error {
@@ -79,7 +93,34 @@ export function validateEnv(raw: NodeJS.ProcessEnv): AppConfig {
     jwtAccessTtl = parsed;
   }
 
-  return { mongodbUri, port, nodeEnv, corsOrigin, jwtSecret, jwtAccessTtl };
+  const anthropicApiKey = raw.ANTHROPIC_API_KEY?.trim() || undefined;
+  const anthropicModel = raw.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-4-5';
+  const geminiApiKey = raw.GEMINI_API_KEY?.trim() || undefined;
+  const geminiModel = raw.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  const groqApiKey = raw.GROQ_API_KEY?.trim() || undefined;
+  const groqModel = raw.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
+  const openRouterApiKey = raw.OPENROUTER_API_KEY?.trim() || undefined;
+  const openRouterModel = raw.OPENROUTER_MODEL?.trim() || 'openrouter/free';
+  const ollamaBaseUrl = raw.OLLAMA_BASE_URL?.trim() || 'http://127.0.0.1:11434/v1';
+  const ollamaModel = raw.OLLAMA_MODEL?.trim() || 'llama3.1';
+  const providerRaw = (raw.AI_PROVIDER?.trim() || 'gemini').toLowerCase();
+  const aiProvider = (['anthropic', 'gemini', 'groq', 'openrouter', 'ollama', 'auto'] as const).includes(
+    providerRaw as AiProviderId | 'auto',
+  )
+    ? (providerRaw as AiProviderId | 'auto')
+    : undefined;
+  if (raw.AI_PROVIDER?.trim() && !aiProvider) {
+    throw new ConfigError(
+      `Invalid AI_PROVIDER: "${raw.AI_PROVIDER}". Expected one of: anthropic, gemini, groq, openrouter, ollama, auto.`,
+    );
+  }
+
+  return {
+    mongodbUri, port, nodeEnv, corsOrigin, jwtSecret, jwtAccessTtl,
+    aiProvider, anthropicApiKey, anthropicModel,
+    geminiApiKey, geminiModel, groqApiKey, groqModel,
+    openRouterApiKey, openRouterModel, ollamaBaseUrl, ollamaModel,
+  };
 }
 
 /** Database name from a MongoDB URI path, or '' when absent/unparseable. Never returns credentials. */

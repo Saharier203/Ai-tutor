@@ -3,9 +3,14 @@ import express, { Express } from 'express';
 import helmet from 'helmet';
 import { AppConfig } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { createAdminRouter } from './modules/admin/admin.routes';
+import { createAiRouter } from './modules/ai/ai.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { createCurriculumRouter } from './modules/curriculum/curriculum.routes';
+import { createExamRouter } from './modules/exams/exam.routes';
+import { createGradingRouter } from './modules/grading/grading.routes';
 import { createHealthRouter } from './modules/health/health.routes';
+import { createQuestionRouter } from './modules/questions/question.routes';
 import { createUsersRouter } from './modules/users/users.routes';
 
 const JSON_BODY_LIMIT = '100kb';
@@ -47,6 +52,12 @@ export function createApp(config: AppConfig): Express {
   app.use(`${API_PREFIX}/auth`, createAuthRouter(config));
   app.use(`${API_PREFIX}/users`, createUsersRouter(config));
   app.use(`${API_PREFIX}/curriculum`, createCurriculumRouter(config));
+  // Admin panel APIs (Stage C): all staff/admin-only via requireAuth + requireRole.
+  app.use(`${API_PREFIX}/admin/questions`, createQuestionRouter(config));
+  app.use(`${API_PREFIX}/admin/exams`, createExamRouter(config));
+  app.use(`${API_PREFIX}/admin/gradings`, createGradingRouter(config));
+  app.use(`${API_PREFIX}/admin/ai`, createAiRouter(config));
+  app.use(`${API_PREFIX}/admin`, createAdminRouter(config));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
