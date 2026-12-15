@@ -5,6 +5,8 @@ import {
   Atom,
   BarChart3,
   BookOpen,
+  BookOpenCheck,
+  Bookmark,
   Calculator,
   CalendarDays,
   ClipboardList,
@@ -38,6 +40,8 @@ import {
   demoExamPercent,
 } from '../../mocks/demoHistoryData'
 import { getDailyStudyLabel } from '../../mocks/onboardingOptions'
+import { DEMO_BOOKS } from '../../mocks/demoLearningData'
+import { readJson } from '../../utils/storage'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
@@ -232,6 +236,15 @@ export default function DashboardPage() {
     .filter((exam) => exam.status === 'completed')
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3)
+  const bookmarkCount = (() => {
+    try { return (readJson<string[]>('demo-learning:bookmarks') ?? []).length } catch { return 0 }
+  })()
+  const inProgressCount = (() => {
+    try {
+      const progress = readJson<Record<string, number>>('demo-learning:progress') ?? {}
+      return Object.values(progress).filter((v) => v > 0 && v < 100).length
+    } catch { return 0 }
+  })()
 
   return (
     <div className="space-y-6">
@@ -328,7 +341,7 @@ export default function DashboardPage() {
               সব বিষয় দেখুন
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <GraduationCap className="h-5 w-5 shrink-0 text-[#08749D]" />
+            <BookOpen className="h-5 w-5 shrink-0 text-[#08749D]" />
           </span>
         </div>
 
@@ -404,6 +417,30 @@ export default function DashboardPage() {
             />
           </div>
         )}
+      </section>
+
+      <section aria-labelledby="reading-heading" className="flex flex-col gap-4 rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <BookOpenCheck className="h-6 w-6" />
+          </span>
+          <div>
+            <h2 id="reading-heading" className="text-[17px] font-bold text-[#181C1F]">বই পড়ুন</h2>
+            <p className="mt-1 max-w-[420px] text-[13px] leading-5 text-[#4F5B62]">
+              বিষয় অনুযায়ী বই ও নোট পড়ুন, বুকমার্ক করুন আর পড়ার অগ্রগতি ধরে রাখুন।
+            </p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] tabular-nums text-[#4F5B62]">
+              <span className="inline-flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-[#08749D]" />{DEMO_BOOKS.length}টি বই</span>
+              <span className="inline-flex items-center gap-1.5"><Bookmark className="h-3.5 w-3.5 text-[#08749D]" />{bookmarkCount}টি বুকমার্ক</span>
+              <span className="inline-flex items-center gap-1.5"><Timer className="h-3.5 w-3.5 text-[#08749D]" />{inProgressCount}টি চলমান</span>
+            </p>
+          </div>
+        </div>
+        <Link to="/learning" className="primary-button h-11 w-fit shrink-0 px-5">
+          <BookOpen className="h-4 w-4" />
+          বইয়ে যান
+          <ArrowRight className="h-4 w-4" />
+        </Link>
       </section>
 
       <section aria-labelledby="weekly-heading" className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
