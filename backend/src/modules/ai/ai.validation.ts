@@ -5,9 +5,12 @@ import { validateQuestionShape } from '../questions/question.validation';
 
 export const generateRequestSchema = z
   .object({
-    classId: idField('classId'),
-    curriculumVersionId: idField('curriculumVersionId'),
-    subjectId: idField('subjectId'),
+    // Placement is OPTIONAL for generation: the server derives class/curriculum
+    // from the subject when given, and returns preview-only questions (unsaved)
+    // when no subject placement is provided.
+    classId: idField('classId').optional(),
+    curriculumVersionId: idField('curriculumVersionId').optional(),
+    subjectId: idField('subjectId').optional(),
     chapterId: idField('chapterId').optional(),
     topicId: idField('topicId').optional(),
     type: z.enum(QUESTION_TYPES),

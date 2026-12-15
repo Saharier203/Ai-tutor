@@ -7,6 +7,7 @@ import {
   providerModelLabel,
   resolveAiProvider,
 } from '../src/modules/ai/ai.service';
+import { generateRequestSchema } from '../src/modules/ai/ai.validation';
 
 const SECRET = 'test-secret-that-is-at-least-32-characters-long';
 const URI = 'mongodb://127.0.0.1:27017/db';
@@ -79,6 +80,25 @@ describe('provider response parsers', () => {
     const p = parseOpenAiCompatibleResponse({ choices: [{ message: { content: '{"questions":[]}' } }], usage: { prompt_tokens: 20, completion_tokens: 7 } });
     expect(p).toEqual({ text: '{"questions":[]}', inputTokens: 20, outputTokens: 7 });
     expect(parseOpenAiCompatibleResponse({})).toEqual({ text: '', inputTokens: 0, outputTokens: 0 });
+  });
+});
+
+describe('AI generation request placement is optional', () => {
+  const hex = '507f1f77bcf86cd799439011';
+  it('accepts a prompt-only request with no class/curriculum/subject', () => {
+    const r = generateRequestSchema.safeParse({ type: 'mcq' });
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.classId).toBeUndefined();
+      expect(r.data.curriculumVersionId).toBeUndefined();
+      expect(r.data.subjectId).toBeUndefined();
+      expect(r.data.count).toBe(3);
+      expect(r.data.language).toBe('bn');
+    }
+  });
+  it('accepts subject-only placement (curriculum derived server-side)', () => {
+    expect(generateRequestSchema.safeParse({ type: 'written', subjectId: hex }).success).toBe(true);
+    expect(generateRequestSchema.safeParse({ type: 'mcq', subjectId: 'not-an-id' }).success).toBe(false);
   });
 });
 

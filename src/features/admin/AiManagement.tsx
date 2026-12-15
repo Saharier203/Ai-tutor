@@ -30,18 +30,26 @@ export function AiGeneratePage() {
   const [type, setType] = useState<QuestionType>('mcq'); const [count, setCount] = useState('3'); const [language, setLanguage] = useState('bn')
   const [instructions, setInstructions] = useState(''); const [sourceName, setSourceName] = useState('')
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('')
+  const [previewQuestions, setPreviewQuestions] = useState<{ text?: string; type?: string; difficulty?: string; totalMarks?: number; options?: string[] }[]>([])
   async function generate(e: FormEvent) {
-    e.preventDefault(); setBusy(true); setNotice('')
+    e.preventDefault(); setBusy(true); setNotice(''); setPreviewQuestions([])
     // Real backend path (Stage D): only with a genuine staff/admin Bearer session.
+    // Placement (class/curriculum/subject) is OPTIONAL: the server derives
+    // class+curriculum from the subject; with no subject it returns preview-only results.
     if (realAdmin && token) {
       try {
         const result = await adminAiApi.generate(token, {
-          classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId,
+          classId: cascade.classId || undefined, curriculumVersionId: cascade.curriculumVersionId || undefined, subjectId: cascade.subjectId || undefined,
           chapterId: cascade.chapterId || undefined, topicId: cascade.topicId || undefined,
           type, count: Number(count || 1), language, instructions: instructions || undefined, sourceText: instructions || undefined,
-        }) as { savedQuestionIds?: string[]; rejected?: number; questions?: unknown[] }
+        }) as { savedQuestionIds?: string[]; rejected?: number; placementSaved?: boolean; questions?: { text?: string; type?: string; difficulty?: string; totalMarks?: number; options?: string[] }[] }
         setBusy(false)
-        setNotice(`Backend AI generation complete: ${result.savedQuestionIds?.length ?? result.questions?.length ?? 0} question(s) saved as Pending Approval (${result.rejected ?? 0} rejected by schema validation). Review them before publishing.`)
+        if (result.placementSaved && (result.savedQuestionIds?.length ?? 0) > 0) {
+          setNotice(`Backend AI generation complete: ${result.savedQuestionIds?.length} question(s) saved as Pending Approval (${result.rejected ?? 0} rejected by schema validation). Review them before publishing.`)
+        } else {
+          setPreviewQuestions(result.questions ?? [])
+          setNotice(`Backend AI generation complete: ${result.questions?.length ?? 0} question(s) generated (${result.rejected ?? 0} rejected by schema validation). No subject placement was selected, so these are PREVIEW ONLY and were not saved to the Question Bank — select a subject to save generated questions as Pending Approval.`)
+        }
         return
       } catch (err) {
         setBusy(false)
@@ -70,12 +78,12 @@ export function AiGeneratePage() {
   }
   return (
     <div className="space-y-4">
-      <PageHeader title="AI Question Generation (Demo Simulation)" description="Simulated responses only. AI-generated questions stay unpublished until a staff member approves them." />
+      <PageHeader title={realAdmin ? 'AI Question Generation' : 'AI Question Generation (Demo Simulation)'} description="Placement (class/curriculum/subject) is optional — the server derives class + curriculum from the subject. AI-generated questions stay unpublished until a staff member approves them." />
       <DemoNotice>{realAdmin ? 'Signed in as staff/admin: "Generate" calls the real backend AI service (POST /admin/ai/generate). With no provider key configured on the server it returns 503 and creates nothing.' : 'Demo simulation (no real admin session). Signed-in staff/admin users call the real backend AI service instead.'}</DemoNotice>
       <ApiErrorBanner message={apiError} />
       <Card title="Generation request">
         <form onSubmit={generate} className="space-y-3">
-          <CascadeSelects value={cascade} onChange={setCascade} data={academic ?? undefined} />
+          <CascadeSelects value={cascade} onChange={setCascade} data={academic ?? undefined} curriculumOptional />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Question type"><Select label="Question type" value={type} onChange={(v) => setType(v as QuestionType)}><option value="mcq">MCQ</option><option value="short">Short Answer</option><option value="creative">Creative (সৃজনশীল)</option><option value="written">Written</option></Select></Field>
             <Field label="Number of questions (1–10 demo)"><input type="number" min="1" max="10" className={inputCls} value={count} onChange={(e) => setCount(e.target.value)} /></Field>
@@ -84,11 +92,25 @@ export function AiGeneratePage() {
           <Field label="Instructions / source text"><textarea rows={4} className={inputCls} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Paste instructions or source material text…" /></Field>
           <Field label="Or upload source PDF/Word (demo: name only, extraction in Stage C)"><input type="file" accept=".pdf,.doc,.docx" aria-label="Upload source document" className="text-[13px]" onChange={(e) => setSourceName(e.target.files?.[0]?.name ?? '')} /></Field>
           {sourceName && <p className="text-[12px] text-amber-700">Demo: “{sourceName}” noted but NOT extracted/parsed in the frontend stage.</p>}
-          <button type="submit" disabled={busy || !cascade.subjectId} className={btnPrimary}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Generating demo questions…</> : <><Sparkles className="h-4 w-4" /> Generate (demo simulation)</>}</button>
-          {!cascade.subjectId && <span className="ml-2 text-[12px] text-rose-600">Select class/curriculum/subject first.</span>}
+          <button type="submit" disabled={busy} className={btnPrimary}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Generating questions…</> : <><Sparkles className="h-4 w-4" /> Generate questions</>}</button>
+          {!cascade.subjectId && <span className="ml-2 text-[12px] text-amber-700">No subject selected — generation still works; results are preview-only and not saved to the Question Bank.</span>}
+          {cascade.subjectId && !cascade.curriculumVersionId && <span className="ml-2 text-[12px] text-sky-700">Curriculum is optional — it will be auto-derived from the selected subject.</span>}
         </form>
       </Card>
       {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">{notice} <Link className="font-bold underline" to="/admin/ai/approval">Go to Question Approval →</Link></div>}
+      {previewQuestions.length > 0 && (
+        <Card title="Generated preview (not saved — no subject placement)">
+          <div className="space-y-3">
+            {previewQuestions.map((q, i) => (
+              <div key={i} className="rounded-xl border border-slate-200 p-3 text-[13px]">
+                <div className="flex flex-wrap gap-2"><Badge>{q.type ?? type}</Badge><Badge tone="slate">{q.difficulty ?? ''}</Badge><Badge tone="slate">{q.totalMarks ?? ''} marks</Badge></div>
+                <p className="mt-1.5 font-semibold text-slate-900">{q.text}</p>
+                {q.options && <ol className="mt-1 list-[upper-alpha] pl-6 text-slate-600">{q.options.map((o) => <li key={o}>{o}</li>)}</ol>}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   )
 }

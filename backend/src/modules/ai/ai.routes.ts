@@ -6,6 +6,8 @@ import { fail, ok } from '../../shared/response';
 import { parseInput } from '../../shared/validation';
 import { AdminError, actorOf, paginate } from '../../shared/admin';
 import { Question } from '../questions/question.model';
+import { Subject } from '../curriculum/subject.model';
+import { CurriculumVersion } from '../curriculum/curriculum-version.model';
 import { isEligibleForAiGrading } from '../questions/question.validation';
 import { AiUsage } from './aiUsage.model';
 import { generateRequestSchema, gradeRequestSchema, aiUsageQuerySchema } from './ai.validation';
@@ -21,20 +23,46 @@ export function createAiRouter(config: AppConfig): Router {
     const { data, message } = parseInput(generateRequestSchema, req.body);
     if (!data) { res.status(400).json(fail(message as string)); return; }
     try {
+      // Placement is optional: derive class + curriculum from the subject when
+      // they were not sent explicitly, and validate any explicit values match.
+      let effectiveClassId = data.classId;
+      let effectiveCurriculumId = data.curriculumVersionId;
+      if (data.subjectId) {
+        const subject = await Subject.findById(data.subjectId).select('curriculumVersion');
+        if (!subject) { res.status(404).json(fail('Subject not found')); return; }
+        const derivedCurriculumId = String(subject.curriculumVersion);
+        if (effectiveCurriculumId && effectiveCurriculumId !== derivedCurriculumId) {
+          res.status(422).json(fail('Selected curriculum version does not match the subject'));
+          return;
+        }
+        effectiveCurriculumId = derivedCurriculumId;
+        const version = await CurriculumVersion.findById(derivedCurriculumId).select('class');
+        if (version) {
+          if (effectiveClassId && effectiveClassId !== String(version.class)) {
+            res.status(422).json(fail('Selected class does not match the subject'));
+            return;
+          }
+          effectiveClassId = String(version.class);
+        }
+      }
+      const canSaveToBank = Boolean(effectiveClassId && effectiveCurriculumId && data.subjectId);
       const result = await generateQuestionsWithAi(config, data, actorOf(req));
       // Save generated questions as pending approval — never auto-publish.
+      // Without full placement, questions are returned for preview only (not saved).
       const saved: string[] = [];
-      for (const q of result.questions) {
-        const doc = await Question.create({
-          ...(q as Record<string, unknown>),
-          status: 'pending', source: 'ai',
-          classRef: data.classId, curriculumVersion: data.curriculumVersionId, subject: data.subjectId,
-          chapter: data.chapterId ?? null, topic: data.topicId ?? null,
-          language: data.language, createdBy: actorOf(req).actorId,
-        });
-        saved.push(String(doc._id));
+      if (canSaveToBank) {
+        for (const q of result.questions) {
+          const doc = await Question.create({
+            ...(q as Record<string, unknown>),
+            status: 'pending', source: 'ai',
+            classRef: effectiveClassId, curriculumVersion: effectiveCurriculumId, subject: data.subjectId,
+            chapter: data.chapterId ?? null, topic: data.topicId ?? null,
+            language: data.language, createdBy: actorOf(req).actorId,
+          });
+          saved.push(String(doc._id));
+        }
       }
-      res.status(201).json(ok({ questions: result.questions, rejected: result.rejected, savedQuestionIds: saved, model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens, latencyMs: result.latencyMs }));
+      res.status(201).json(ok({ questions: result.questions, rejected: result.rejected, savedQuestionIds: saved, placementSaved: canSaveToBank, model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens, latencyMs: result.latencyMs }));
     } catch (err) {
       if (err instanceof AdminError) { res.status(err.status).json(fail(err.message)); return; }
       next(err);
