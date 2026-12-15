@@ -99,7 +99,7 @@ export default function AcademicPage() {
       }
       return
     }
-    mutate(`${tab} ${editing ? 'updated' : 'created'} (demo)`, (d) => {
+    mutate(`${tab} ${editing ? 'updated' : 'created'}`, (d) => {
       if (tab === 'classes') {
         if (editing) { const r = d.classes.find((x) => x.id === modal); if (r) Object.assign(r, base, { description: form.description || undefined }) }
         else d.classes.push({ id: uid('class'), ...base, isActive: true, description: form.description || undefined })
@@ -150,7 +150,7 @@ export default function AcademicPage() {
       }
       return
     }
-    mutate(`${tab} active toggled (demo)`, (d) => {
+    mutate(`${tab} active toggled`, (d) => {
       const list = (d as unknown as Record<Tab, { id: string; isActive: boolean }[]>)[tab]
       const r = list.find((x) => x.id === id); if (r) r.isActive = !r.isActive
     })
@@ -174,7 +174,7 @@ export default function AcademicPage() {
       }
       return
     }
-    mutate(`${tab} reordered (demo)`, (d) => {
+    mutate(`${tab} reordered`, (d) => {
       const list = (d as unknown as Record<Tab, { id: string; order: number }[]>)[tab]
       const i = list.findIndex((x) => x.id === id); const j = i + dir
       if (i < 0 || j < 0 || j >= list.length) return
@@ -209,10 +209,10 @@ export default function AcademicPage() {
     <div className="space-y-4">
       <PageHeader title="Academic Management" description="Class → Curriculum Version → Subject → Chapter → Topic. Dependent dropdowns filter each level." action={<button type="button" onClick={openNew} className={btnPrimary}><Plus className="h-4 w-4" /> Add {tabs.find((t) => t.id === tab)?.label.replace(/s$/, '')}</button>} />
       {apiError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] leading-5 text-rose-800">{apiError}</p>}
-      {notice && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-[12px] leading-5 text-sky-900">{notice}</p>}
-      {isLive ? <p role="note" className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-[12px] leading-5 text-sky-900"><strong>Live data</strong> — connected to the server. Changes here are saved via the backend APIs.</p> : !realAdmin ? <DemoNotice>Demo changes are kept only in this browser session and reset on reload. Backend APIs (Stage C) will persist them.</DemoNotice> : null}
+      {notice && <p role="status" className="rounded-xl border border-[#BFE0EF] bg-[#EFF7FC] px-3 py-2.5 text-[12px] leading-5 text-[#005A7C]">{notice}</p>}
+      {isLive ? <p role="note" className="rounded-xl border border-[#BFE0EF] bg-[#EFF7FC] px-3 py-2.5 text-[12px] leading-5 text-[#005A7C]"><strong>Live data</strong> — connected to the server. Changes here are saved via the backend APIs.</p> : !realAdmin ? <DemoNotice>Demo changes are kept only in this browser session and reset on reload. Backend APIs (Stage C) will persist them.</DemoNotice> : null}
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="Academic sections">
-        {tabs.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-2 text-[13px] font-semibold ${tab === t.id ? 'bg-[#0B2B3A] text-white' : 'border border-slate-300 bg-white text-slate-600'}`}>{t.label}</button>)}
+        {tabs.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-2 text-[13px] font-semibold ${tab === t.id ? 'bg-[#005A7C] text-white' : 'border border-[#C9D4DC] bg-white text-[#4F5B62]'}`}>{t.label}</button>)}
       </div>
       <Card>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -233,12 +233,12 @@ export default function AcademicPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-[13px]">
-            <thead><tr className="border-b border-slate-200 text-[11px] uppercase text-slate-400"><th className="py-2 pr-3">Name / details</th><th className="py-2 pr-3">Status</th><th className="py-2 text-right">Actions</th></tr></thead>
+            <thead><tr className="border-b border-[#DCE3E8] text-[11px] uppercase text-[#93A1AC]"><th className="py-2 pr-3">Name / details</th><th className="py-2 pr-3">Status</th><th className="py-2 text-right">Actions</th></tr></thead>
             <tbody>
               {paged.slice.length === 0 && <EmptyRow colSpan={3} text="No records match. Add one or clear filters." />}
               {paged.slice.map((r) => (
-                <tr key={r.id} className="border-b border-slate-100">
-                  <td className="py-2.5 pr-3"><p className="font-semibold text-slate-900">{r.cols[0]}</p><p className="text-[12px] text-slate-500">{r.cols.slice(1).join(' · ')}</p></td>
+                <tr key={r.id} className="border-b border-[#EDF1F5]">
+                  <td className="py-2.5 pr-3"><p className="font-semibold text-[#181C1F]">{r.cols[0]}</p><p className="text-[12px] text-[#6B7A85]">{r.cols.slice(1).join(' · ')}</p></td>
                   <td className="py-2.5 pr-3"><Badge tone={statusTone(r.active ? 'active' : 'inactive')}>{r.active ? 'Active' : 'Inactive'}</Badge></td>
                   <td className="py-2.5"><div className="flex justify-end gap-1">
                     <button type="button" aria-label="Move up" onClick={() => move(r.id, -1)} className={btnSmall}><ArrowUp className="h-3.5 w-3.5" /></button>
@@ -254,7 +254,7 @@ export default function AcademicPage() {
         <Pagination page={paged.page} totalPages={paged.totalPages} onPage={paged.setPage} />
       </Card>
 
-      <Modal open={modal !== null} title={`${modal === 'new' ? 'Add' : 'Edit'} ${tab.replace(/s$/, '')}${isLive ? '' : ' (demo)'}`} onClose={() => setModal(null)}>
+      <Modal open={modal !== null} title={`${modal === 'new' ? 'Add' : 'Edit'} ${tab.replace(/s$/, '')}${isLive ? '' : ''}`} onClose={() => setModal(null)}>
         <form onSubmit={save} className="space-y-3" noValidate>
           {formError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{formError}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -293,10 +293,10 @@ export default function AcademicPage() {
             {tab === 'chapters' && <Field label="Chapter number"><input type="number" className={inputCls} value={form.chapterNumber ?? form.order ?? '1'} onChange={(e) => setForm({ ...form, chapterNumber: e.target.value })} /></Field>}
           </div>
           {(tab === 'classes' || tab === 'subjects' || tab === 'chapters') && <Field label="Description"><textarea className={inputCls} rows={2} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>}
-          {tab === 'chapters' && <p className="text-[11px] text-slate-400">Topics are managed under the Topics tab after creating the chapter. Reorder with ↑ ↓ in the list.</p>}
+          {tab === 'chapters' && <p className="text-[11px] text-[#93A1AC]">Topics are managed under the Topics tab after creating the chapter. Reorder with ↑ ↓ in the list.</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button>
-            <button type="submit" className={btnPrimary}>{isLive ? 'সংরক্ষণ করুন' : 'সংরক্ষণ করুন (demo)'}</button>
+            <button type="submit" className={btnPrimary}>{isLive ? 'সংরক্ষণ করুন' : 'সংরক্ষণ করুন'}</button>
           </div>
         </form>
       </Modal>

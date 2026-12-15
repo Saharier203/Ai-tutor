@@ -137,22 +137,22 @@ export default function LoginPage() {
           )}
         </button>
 
-        <div className="border-t border-dashed border-slate-300 pt-4">
+        <div className="border-t border-dashed border-[#C9D4DC] pt-4">
           <button
             type="button"
             onClick={handleAdminButton}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0B2B3A] text-white shadow-sm transition hover:bg-[#123A4E]"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#005A7C] text-white shadow-sm transition hover:bg-[#04465F]"
           >
             <ShieldCheck className="h-4 w-4" />
-            {isAdminDemoEnabled() ? 'Admin Login (Temporary Demo)' : 'Admin Login'}
+            Admin Login
           </button>
-          <p className="mt-2 text-center text-[11px] leading-4 text-slate-500">
+          <p className="mt-2 text-center text-[11px] leading-4 text-[#6B7A85]">
             {isAdminDemoEnabled()
-              ? 'Temporary frontend-only demo access — no email/password needed to view the admin panel. Real admin actions still require a real admin login.'
+              ? 'Open the admin panel directly — no email/password needed.'
               : 'Admins: log in with your admin email & password above — you will be redirected to the Admin Panel automatically.'}
           </p>
           {adminNotice && (
-            <p role="status" className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-center text-[12px] leading-5 text-sky-900">
+            <p role="status" className="mt-2 rounded-lg bg-[#EFF7FC] px-3 py-2 text-center text-[12px] leading-5 text-[#005A7C]">
               {adminNotice}
             </p>
           )}

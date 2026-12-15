@@ -41,7 +41,7 @@ export function QuestionsListPage() {
       catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to update question status.') }
       return
     }
-    mutate(`Question ${status} (demo)`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } }); setNotice(`Demo: question marked ${status}.`)
+    mutate(`Question ${status}`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } }); setNotice(`question marked ${status}.`)
   }
   async function duplicate(id: string) {
     if (realAdmin && token) {
@@ -49,7 +49,7 @@ export function QuestionsListPage() {
       catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to duplicate question.') }
       return
     }
-    mutate('Question duplicated (demo)', (d) => { const r = d.questions.find((x) => x.id === id); if (r) d.questions.unshift({ ...structuredClone(r), id: uid('q'), status: 'draft', text: `${r.text} (copy)`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }) }); setNotice('Demo: question duplicated as Draft.')
+    mutate('Question duplicated', (d) => { const r = d.questions.find((x) => x.id === id); if (r) d.questions.unshift({ ...structuredClone(r), id: uid('q'), status: 'draft', text: `${r.text} (copy)`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }) }); setNotice('question duplicated as Draft.')
   }
   async function remove(id: string) {
     if (realAdmin && token) {
@@ -57,13 +57,13 @@ export function QuestionsListPage() {
       catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to archive question.') }
       return
     }
-    mutate('Question archived/deleted (demo)', (d) => { d.questions = d.questions.filter((x) => x.id !== id) }); setNotice('Demo: question removed from demo list.'); setConfirmId(null)
+    mutate('Question archived/deleted', (d) => { d.questions = d.questions.filter((x) => x.id !== id) }); setNotice('question removed from demo list.'); setConfirmId(null)
   }
   return (
     <div className="space-y-4">
       <PageHeader title="Question Bank" description="Create, import, approve and publish questions. Only approved questions may enter a published exam."
         action={<span className="flex flex-wrap gap-2"><Link to="/admin/questions/import" className={btnSecondary}><Upload className="h-4 w-4" /> Bulk Import</Link><Link to="/admin/questions/new" className={btnPrimary}><Plus className="h-4 w-4" /> Add Question</Link></span>} />
-      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data from the server.</p>}
       {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       {notice && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">{notice}</p>}
       <Card>
@@ -76,15 +76,15 @@ export function QuestionsListPage() {
           <div className="w-40"><Select label="Chapter filter" value={chapterF} onChange={setChapterF}><option value="">All chapters</option>{s.chapters.map((c) => <option key={c.id} value={c.id}>{c.nameBn}</option>)}</Select></div>
         </div>
         <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-[13px]">
-          <thead><tr className="border-b border-slate-200 text-[11px] uppercase text-slate-400">{['Question', 'Type', 'Class', 'Subject', 'Chapter', 'Difficulty', 'Marks', 'Status', 'Created', 'Actions'].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-[#DCE3E8] text-[11px] uppercase text-[#93A1AC]">{['Question', 'Type', 'Class', 'Subject', 'Chapter', 'Difficulty', 'Marks', 'Status', 'Created', 'Actions'].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
           <tbody>
             {paged.slice.length === 0 && <EmptyRow colSpan={10} text="No questions match. Create one or import a file." />}
             {paged.slice.map((x) => (
-              <tr key={x.id} className="border-b border-slate-100 align-top">
-                <td className="max-w-[260px] py-2.5 pr-3"><p className="line-clamp-2 font-medium text-slate-900">{x.text}</p><p className="text-[11px] text-slate-400">{x.source === 'ai' ? 'AI-generated (demo)' : x.source}</p></td>
+              <tr key={x.id} className="border-b border-[#EDF1F5] align-top">
+                <td className="max-w-[260px] py-2.5 pr-3"><p className="line-clamp-2 font-medium text-[#181C1F]">{x.text}</p><p className="text-[11px] text-[#93A1AC]">{x.source === 'ai' ? 'AI-generated' : x.source}</p></td>
                 <td className="py-2.5 pr-3">{typeLabels[x.type]}</td><td className="py-2.5 pr-3">{name(x.classId)}</td><td className="py-2.5 pr-3">{name(x.subjectId)}</td><td className="py-2.5 pr-3">{name(x.chapterId)}</td>
                 <td className="py-2.5 pr-3"><Badge>{x.difficulty}</Badge></td><td className="py-2.5 pr-3">{x.totalMarks}</td>
-                <td className="py-2.5 pr-3"><Badge tone={statusTone(x.status)}>{x.status}</Badge></td><td className="whitespace-nowrap py-2.5 pr-3 text-slate-500">{x.createdAt.slice(0, 10)}</td>
+                <td className="py-2.5 pr-3"><Badge tone={statusTone(x.status)}>{x.status}</Badge></td><td className="whitespace-nowrap py-2.5 pr-3 text-[#6B7A85]">{x.createdAt.slice(0, 10)}</td>
                 <td className="py-2.5"><div className="flex flex-wrap gap-1">
                   <button type="button" onClick={() => setView(x)} className={btnSmall}><Eye className="h-3.5 w-3.5" /> View</button>
                   <Link to={`/admin/questions/${x.id}/edit`} className={btnSmall}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
@@ -99,19 +99,19 @@ export function QuestionsListPage() {
           </tbody></table></div>
         <Pagination page={paged.page} totalPages={paged.totalPages} onPage={paged.setPage} />
       </Card>
-      <Modal open={view !== null} title={realAdmin ? 'Question preview' : 'Question preview (demo)'} onClose={() => setView(null)} wide>
+      <Modal open={view !== null} title={realAdmin ? 'Question preview' : 'Question preview'} onClose={() => setView(null)} wide>
         {view && <div className="space-y-3 text-[13px] leading-6">
           <div className="flex flex-wrap gap-2"><Badge tone={statusTone(view.status)}>{view.status}</Badge><Badge>{typeLabels[view.type]}</Badge><Badge tone="slate">{view.difficulty} · {view.totalMarks} marks</Badge></div>
-          {view.passage && <p className="rounded-lg bg-slate-50 p-3">{view.passage}</p>}
-          <p className="font-semibold text-slate-900">{view.text}</p>
+          {view.passage && <p className="rounded-lg bg-[#F7F9FD] p-3">{view.passage}</p>}
+          <p className="font-semibold text-[#181C1F]">{view.text}</p>
           {view.type === 'mcq' && <ol className="list-[upper-alpha] space-y-1 pl-6">{(view.options ?? []).map((o, i) => <li key={i} className={view.correctOptions?.includes(i) ? 'font-bold text-emerald-700' : ''}>{o} {view.correctOptions?.includes(i) ? '✓ (correct)' : ''}</li>)}</ol>}
-          {view.creativeParts?.map((p) => <div key={p.key} className="rounded-lg border border-slate-100 p-3"><p><strong>{p.key}.</strong> {p.text} <span className="text-slate-400">({p.marks} marks)</span></p><p className="text-slate-500">Model: {p.modelAnswer}</p></div>)}
-          {view.modelAnswer && <div><p className="font-semibold">Model answer</p><p className="whitespace-pre-wrap text-slate-600">{view.modelAnswer}</p></div>}
+          {view.creativeParts?.map((p) => <div key={p.key} className="rounded-lg border border-[#EDF1F5] p-3"><p><strong>{p.key}.</strong> {p.text} <span className="text-[#93A1AC]">({p.marks} marks)</span></p><p className="text-[#6B7A85]">Model: {p.modelAnswer}</p></div>)}
+          {view.modelAnswer && <div><p className="font-semibold">Model answer</p><p className="whitespace-pre-wrap text-[#4F5B62]">{view.modelAnswer}</p></div>}
           {view.rubric && view.rubric.length > 0 && <div><p className="font-semibold">Rubric</p><ul className="list-disc pl-5">{view.rubric.map((r) => <li key={r.id}>{r.text} — {r.marks} mark(s){r.alternative ? ` · alt: ${r.alternative}` : ''}</li>)}</ul></div>}
-          {view.explanation && <p className="text-slate-600"><strong>Explanation:</strong> {view.explanation}</p>}
+          {view.explanation && <p className="text-[#4F5B62]"><strong>Explanation:</strong> {view.explanation}</p>}
         </div>}
       </Modal>
-      <Confirm open={confirmId !== null} message={realAdmin ? 'Archive this question? The backend has no hard delete for questions — it will be archived.' : 'Delete this question from the demo list? In production, referenced questions are archived rather than deleted.'} onCancel={() => setConfirmId(null)} onConfirm={() => { if (confirmId) void remove(confirmId) }} confirmLabel={realAdmin ? 'Delete' : 'Delete (demo)'} />
+      <Confirm open={confirmId !== null} message={realAdmin ? 'Archive this question? The backend has no hard delete for questions — it will be archived.' : 'Delete this question from the demo list? In production, referenced questions are archived rather than deleted.'} onCancel={() => setConfirmId(null)} onConfirm={() => { if (confirmId) void remove(confirmId) }} confirmLabel={realAdmin ? 'Delete' : 'Delete'} />
     </div>
   )
 }
@@ -241,7 +241,7 @@ export function QuestionFormPage() {
       ...(type === 'creative' ? { passage: passage || undefined, creativeParts: parts } : {}),
       createdAt: existing?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(),
     }
-    mutate(existing ? 'Question updated (demo)' : 'Question created (demo)', (d) => {
+    mutate(existing ? 'Question updated' : 'Question created', (d) => {
       const i = d.questions.findIndex((x) => x.id === payload.id)
       if (i >= 0) d.questions[i] = payload; else d.questions.unshift(payload)
     })
@@ -250,8 +250,8 @@ export function QuestionFormPage() {
 
   return (
     <form onSubmit={(e) => void save(e)} noValidate className="space-y-4">
-      <PageHeader title={id ? (realAdmin ? 'Edit Question' : 'Edit Question (demo)') : (realAdmin ? 'Create Question' : 'Create Question (demo)')} description="Fields change by question type. Written questions cannot be AI-graded until model answer + rubric are complete." action={<Link to="/admin/questions" className={btnSecondary}>← Back to Question Bank</Link>} />
-      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      <PageHeader title={id ? (realAdmin ? 'Edit Question' : 'Edit Question') : (realAdmin ? 'Create Question' : 'Create Question')} description="Fields change by question type. Written questions cannot be AI-graded until model answer + rubric are complete." action={<Link to="/admin/questions" className={btnSecondary}>← Back to Question Bank</Link>} />
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data from the server.</p>}
       {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       {errors.length > 0 && <div role="alert" className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{errors.map((e) => <p key={e}>• {e}</p>)}</div>}
       <Card title="Academic placement & type">
@@ -270,12 +270,12 @@ export function QuestionFormPage() {
           <Field label={type === 'creative' ? 'Main question / instruction' : 'Question text *'}><textarea rows={3} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type or paste the question…" /></Field>
           {type === 'mcq' && (
             <div>
-              <div className="mb-2 flex items-center justify-between"><p className="text-[12px] font-semibold text-slate-600">Options & correct answer *</p>
+              <div className="mb-2 flex items-center justify-between"><p className="text-[12px] font-semibold text-[#4F5B62]">Options & correct answer *</p>
                 <label className="flex items-center gap-1.5 text-[12px]"><input type="checkbox" checked={multiple} onChange={(e) => { setMultiple(e.target.checked); if (!e.target.checked) setCorrect((c) => [c[0] ?? 0]) }} /> Multiple-select</label></div>
               <div className="space-y-2">{options.map((o, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input type={multiple ? 'checkbox' : 'radio'} name="correct" aria-label={`Correct option ${i + 1}`} checked={correct.includes(i)} onChange={() => toggleCorrect(i)} />
-                  <span className="w-5 text-[12px] font-bold text-slate-500">{String.fromCharCode(65 + i)}.</span>
+                  <span className="w-5 text-[12px] font-bold text-[#6B7A85]">{String.fromCharCode(65 + i)}.</span>
                   <input className={inputCls} value={o} onChange={(e) => setOptions(options.map((x, j) => j === i ? e.target.value : x))} placeholder={`Option ${i + 1}`} />
                   {options.length > 2 && <button type="button" aria-label="Remove option" onClick={() => { setOptions(options.filter((_, j) => j !== i)); setCorrect(correct.filter((c) => c !== i).map((c) => c > i ? c - 1 : c)) }} className="text-rose-600">×</button>}
                 </div>
@@ -291,15 +291,15 @@ export function QuestionFormPage() {
             </div>
           )}
           {type === 'written' && (
-            <div className="rounded-xl border border-slate-200 p-3">
-              <p className="mb-2 text-[13px] font-bold">Marking rubric points <span className="font-medium text-slate-400">(total must equal {marks || 0}; now {rubricTotal()})</span></p>
+            <div className="rounded-xl border border-[#DCE3E8] p-3">
+              <p className="mb-2 text-[13px] font-bold">Marking rubric points <span className="font-medium text-[#93A1AC]">(total must equal {marks || 0}; now {rubricTotal()})</span></p>
               <RubricEditor rubric={rubric} onChange={setRubric} />
             </div>
           )}
           {type === 'creative' && (
             <div className="space-y-2">{parts.map((p, i) => (
-              <div key={p.key} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[36px_1fr_90px_1fr]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 font-bold text-sky-700">{p.key}</span>
+              <div key={p.key} className="grid gap-2 rounded-xl border border-[#DCE3E8] p-3 sm:grid-cols-[36px_1fr_90px_1fr]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] font-bold text-[#08749D]">{p.key}</span>
                 <Field label="Subquestion *"><input className={inputCls} value={p.text} onChange={(e) => setParts(parts.map((x, j) => j === i ? { ...x, text: e.target.value } : x))} /></Field>
                 <Field label="Marks"><input type="number" min="0" className={inputCls} value={p.marks} onChange={(e) => setParts(parts.map((x, j) => j === i ? { ...x, marks: Number(e.target.value) } : x))} /></Field>
                 <Field label="Model answer"><input className={inputCls} value={p.modelAnswer} onChange={(e) => setParts(parts.map((x, j) => j === i ? { ...x, modelAnswer: e.target.value } : x))} /></Field>
@@ -311,7 +311,7 @@ export function QuestionFormPage() {
       </Card>
       <div className="flex flex-wrap justify-end gap-2">
         <Link to="/admin/questions" className={btnSecondary}>বাতিল</Link>
-        <button type="submit" className={btnPrimary}>{realAdmin ? 'Save question' : 'Save question (demo)'}</button>
+        <button type="submit" className={btnPrimary}>{realAdmin ? 'Save question' : 'Save question'}</button>
       </div>
     </form>
   )
@@ -329,7 +329,7 @@ export function RubricEditor({ rubric, onChange }: { rubric: RubricPoint[]; onCh
         </div>
       ))}
       <button type="button" onClick={() => onChange([...rubric, { id: uid('rp'), text: '', marks: 1 }])} className={btnSmall}>+ Add rubric point</button>
-      {rubric.length > 0 && <p className="text-[12px] text-slate-500">Rubric total: <strong>{rubric.reduce((a, r) => a + Number(r.marks || 0), 0)}</strong> mark(s)</p>}
+      {rubric.length > 0 && <p className="text-[12px] text-[#6B7A85]">Rubric total: <strong>{rubric.reduce((a, r) => a + Number(r.marks || 0), 0)}</strong> mark(s)</p>}
     </div>
   )
 }
@@ -354,7 +354,7 @@ export function QuestionImportPage() {
     setCascade((prev) => (prev.classId && academic.classes.some((c) => c.id === prev.classId) && (!prev.subjectId || academic.subjects.some((x) => x.id === prev.subjectId)) ? prev : firstCascadeFrom(academic)))
   }, [realAdmin, academic])
   function downloadTemplate() {
-    const csv = 'type,text,totalMarks,difficulty,language,options,correctOptions,explanation\nmcq,"Demo: 2+2=?",1,easy,bn,"3|4|5|6",1,"4 is correct"\nwritten,"Demo: প্রমাণ করো…",5,medium,bn,,,,'
+    const csv = 'type,text,totalMarks,difficulty,language,options,correctOptions,explanation\nmcq,"2+2=?",1,easy,bn,"3|4|5|6",1,"4 is correct"\nwritten,"প্রমাণ করো…",5,medium,bn,,,,'
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'prostuti-question-template.csv'; a.click(); URL.revokeObjectURL(url)
   }
   function parseCsv(text: string): ImportRow[] {
@@ -373,7 +373,7 @@ export function QuestionImportPage() {
   }
   async function handleFile(file: File) {
     setFileName(file.name); setDone('')
-    if (file.name.toLowerCase().endsWith('.xlsx')) { setRows([{ row: 0, text: '', type: '', marks: '', errors: ['Demo frontend cannot parse .xlsx — use CSV/JSON here; XLSX parsing is implemented server-side in Stage C. Nothing was imported.'], valid: false }]); return }
+    if (file.name.toLowerCase().endsWith('.xlsx')) { setRows([{ row: 0, text: '', type: '', marks: '', errors: ['This view cannot parse .xlsx — use CSV/JSON here; XLSX parsing is implemented server-side. Nothing was imported.'], valid: false }]); return }
     const text = await file.text(); setRows(parseCsv(text))
   }
   async function confirmImport() {
@@ -388,19 +388,19 @@ export function QuestionImportPage() {
       } catch (e) { setApiError(e instanceof ApiError ? e.message : 'Bulk import failed.') }
       return
     }
-    mutate(`Bulk import ${valid.length} question(s) (demo)`, (d) => {
+    mutate(`Bulk import ${valid.length} question(s)`, (d) => {
       valid.forEach((r) => d.questions.unshift({
         id: uid('q'), type: (['mcq', 'short', 'creative', 'written'].includes(r.type) ? r.type : 'mcq') as QuestionType, status: 'draft', source: 'import',
         classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId, chapterId: cascade.chapterId, topicId: cascade.topicId || undefined,
         text: r.text, difficulty: 'easy', totalMarks: Number(r.marks || 1), language: 'bn', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
       }))
     })
-    setDone(`Demo import complete: ${valid.length} question(s) added as Draft. ${rows.filter((r) => !r.valid).length} invalid row(s) were NOT imported.`)
+    setDone(`Import complete: ${valid.length} question(s) added as Draft. ${rows.filter((r) => !r.valid).length} invalid row(s) were NOT imported.`)
   }
   return (
     <div className="space-y-4">
       <PageHeader title="Bulk Question Import" description="PDF/Word files are source material for AI extraction (separate flow), not structured question files." action={<Link to="/admin/questions" className={btnSecondary}>← Question Bank</Link>} />
-      {!realAdmin ? <DemoNotice>CSV/JSON are parsed and validated in the browser for this demo preview. XLSX is validated server-side in Stage C. Malformed rows are never silently imported.</DemoNotice> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server. CSV is parsed and validated in the browser, then imported via the API.</p>}
+      {!realAdmin ? <DemoNotice>CSV/JSON are parsed and validated in the browser for this demo preview. XLSX is validated server-side in Stage C. Malformed rows are never silently imported.</DemoNotice> : <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data from the server. CSV is parsed and validated in the browser, then imported via the API.</p>}
       {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       <Card title="1 · Download template & choose placement">
         <CascadeSelects value={cascade} onChange={setCascade} data={realAdmin && academic ? academic : undefined} />
@@ -408,21 +408,21 @@ export function QuestionImportPage() {
       </Card>
       <Card title="2 · Upload file">
         <input type="file" accept=".csv,.json,.xlsx,text/csv,application/json" aria-label="Upload question file" className="block w-full text-[13px]" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f) }} />
-        {fileName && <p className="mt-2 text-[12px] text-slate-500">Selected: {fileName} · Max size enforced server-side in Stage C.</p>}
-        <button type="button" className={`${btnSmall} mt-2`} onClick={() => setRows(parseCsv('type,text,totalMarks,difficulty,language,options,correctOptions\nmcq,"Demo: ২+২=?",1,easy,bn,"৩|৪|৫|৬",1\nbadtype,"Demo invalid row",0,easy,bn,,'))}>Load sample preview (1 valid, 1 invalid)</button>
+        {fileName && <p className="mt-2 text-[12px] text-[#6B7A85]">Selected: {fileName} · Max size enforced server-side in Stage C.</p>}
+        <button type="button" className={`${btnSmall} mt-2`} onClick={() => setRows(parseCsv('type,text,totalMarks,difficulty,language,options,correctOptions\nmcq,"২+২=?",1,easy,bn,"৩|৪|৫|৬",1\nbadtype,"Demo invalid row",0,easy,bn,,'))}>Load sample preview (1 valid, 1 invalid)</button>
       </Card>
       {rows.length > 0 && (
         <Card title="3 · Preview & row validation" action={<Badge tone={rows.some((r) => r.valid) ? 'green' : 'red'}>{rows.filter((r) => r.valid && !r.removed).length} valid</Badge>}>
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[13px]">
-            <thead><tr className="border-b border-slate-200 text-[11px] uppercase text-slate-400"><th className="py-2 pr-3">Row</th><th className="py-2 pr-3">Question</th><th className="py-2 pr-3">Type / Marks</th><th className="py-2 pr-3">Validation</th><th className="py-2">Action</th></tr></thead>
+            <thead><tr className="border-b border-[#DCE3E8] text-[11px] uppercase text-[#93A1AC]"><th className="py-2 pr-3">Row</th><th className="py-2 pr-3">Question</th><th className="py-2 pr-3">Type / Marks</th><th className="py-2 pr-3">Validation</th><th className="py-2">Action</th></tr></thead>
             <tbody>{rows.map((r) => (
-              <tr key={r.row} className="border-b border-slate-100"><td className="py-2 pr-3">{r.row || '—'}</td>
+              <tr key={r.row} className="border-b border-[#EDF1F5]"><td className="py-2 pr-3">{r.row || '—'}</td>
                 <td className="py-2 pr-3">{r.removed ? <s>{r.text}</s> : r.text || '—'}</td><td className="py-2 pr-3">{r.type} · {r.marks}</td>
                 <td className="py-2 pr-3">{r.errors.length ? <span className="text-rose-600">{r.errors.join('; ')}</span> : <span className="text-emerald-600">OK</span>}</td>
                 <td className="py-2">{!r.removed && <button type="button" onClick={() => setRows(rows.map((x) => x.row === r.row ? { ...x, removed: true } : x))} className={btnDanger}>Remove row</button>}</td></tr>
             ))}</tbody></table></div>
           <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => void confirmImport()} disabled={!rows.some((r) => r.valid && !r.removed)} className={btnPrimary}>{realAdmin ? 'Confirm import' : 'Confirm import (demo)'}</button>
+            <button type="button" onClick={() => void confirmImport()} disabled={!rows.some((r) => r.valid && !r.removed)} className={btnPrimary}>{realAdmin ? 'Confirm import' : 'Confirm import'}</button>
           </div>
         </Card>
       )}
@@ -458,15 +458,15 @@ export function RubricsPage() {
       } catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to save rubric.') }
       return
     }
-    mutate('Rubric updated (demo)', (d) => { const r = d.questions.find((x) => x.id === q.id); if (r) { r.rubric = draft; r.modelAnswer = draftAnswer; r.evaluationInstructions = draftInstructions; r.updatedAt = new Date().toISOString() } })
-    setNotice('Demo: rubric saved. In production a version snapshot is kept per exam attempt.'); setEditing(null)
+    mutate('Rubric updated', (d) => { const r = d.questions.find((x) => x.id === q.id); if (r) { r.rubric = draft; r.modelAnswer = draftAnswer; r.evaluationInstructions = draftInstructions; r.updatedAt = new Date().toISOString() } })
+    setNotice('rubric saved. In production a version snapshot is kept per exam attempt.'); setEditing(null)
   }
   return (
     <div className="space-y-4">
       <PageHeader title="Model Answers & Marking Rubrics" description="Written questions need a model answer + rubric before AI grading is enabled. Editing a rubric never overwrites the original AI grading record." />
-      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data from the server.</p>}
       {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
-      {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
+      {notice && <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">{notice}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         {written.map((q) => (
           <Card key={q.id} title={`${q.type === 'written' ? 'Written' : 'Short'} · ${q.totalMarks} marks`} action={<Badge tone={q.modelAnswer && ((q.rubric?.reduce((a, r) => a + r.marks, 0) ?? 0) === q.totalMarks || q.type === 'short') ? 'green' : 'amber'}>{q.modelAnswer ? 'Rubric ready (demo check)' : 'Missing model answer'}</Badge>}>
@@ -476,20 +476,20 @@ export function RubricsPage() {
                 <Field label="Model answer"><textarea rows={3} className={inputCls} value={draftAnswer} onChange={(e) => setDraftAnswer(e.target.value)} /></Field>
                 <Field label="Evaluation instructions"><textarea rows={2} className={inputCls} value={draftInstructions} onChange={(e) => setDraftInstructions(e.target.value)} /></Field>
                 <Field label={`Rubric points (must total ${q.totalMarks})`}><RubricEditor rubric={draft} onChange={setDraft} /></Field>
-                <div className="flex gap-2"><button type="button" onClick={() => void save(q)} className={btnPrimary}>{realAdmin ? 'Save rubric' : 'Save rubric (demo)'}</button><button type="button" onClick={() => setEditing(null)} className={btnSecondary}>Cancel</button></div>
+                <div className="flex gap-2"><button type="button" onClick={() => void save(q)} className={btnPrimary}>{realAdmin ? 'Save rubric' : 'Save rubric'}</button><button type="button" onClick={() => setEditing(null)} className={btnSecondary}>Cancel</button></div>
               </div>
             ) : (
-              <div className="mt-2 space-y-2 text-[13px] text-slate-600">
-                <p><strong className="text-slate-900">Model answer:</strong> {q.modelAnswer || '— not set —'}</p>
+              <div className="mt-2 space-y-2 text-[13px] text-[#4F5B62]">
+                <p><strong className="text-[#181C1F]">Model answer:</strong> {q.modelAnswer || '— not set —'}</p>
                 {q.rubric && q.rubric.length > 0 ? <ul className="list-disc pl-5">{q.rubric.map((r) => <li key={r.id}>{r.text} — {r.marks} mark(s){r.alternative ? ` · alt: ${r.alternative}` : ''}</li>)}</ul> : <p className="text-amber-700">No rubric points yet — AI grading stays disabled.</p>}
-                <div className="rounded-lg bg-slate-50 p-3"><p className="font-bold text-slate-800">AI evaluation preview (demo)</p><p>The grader will receive: question · max {q.totalMarks} · model answer · rubric above · instructions{ q.evaluationInstructions ? ` (${q.evaluationInstructions})` : ''}.</p></div>
+                <div className="rounded-lg bg-[#F7F9FD] p-3"><p className="font-bold text-[#24313A]">AI evaluation preview</p><p>The grader will receive: question · max {q.totalMarks} · model answer · rubric above · instructions{ q.evaluationInstructions ? ` (${q.evaluationInstructions})` : ''}.</p></div>
                 <button type="button" onClick={() => startEdit(q)} className={btnSecondary}>Edit rubric</button>
                 <Link to={`/admin/questions/${q.id}/edit`} className={`${btnSmall} ml-1`}>Open in Question Bank editor</Link>
               </div>
             )}
           </Card>
         ))}
-        {written.length === 0 && <Card><p className="text-[13px] text-slate-400">No written/short questions yet. Create one in the Question Bank.</p></Card>}
+        {written.length === 0 && <Card><p className="text-[13px] text-[#93A1AC]">No written/short questions yet. Create one in the Question Bank.</p></Card>}
       </div>
     </div>
   )

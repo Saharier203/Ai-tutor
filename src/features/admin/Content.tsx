@@ -25,7 +25,7 @@ export function ResourcesPage() {
       try { await adminCoreApi.updateResource(token, id, { visibility: 'archived' }); await load() } catch (e) { setApiError(e instanceof Error ? e.message : 'Request failed') }
       return
     }
-    mutate('Resource archived (demo)', (d) => { const x = d.resources.find((y) => y.id === id); if (x) x.visibility = 'archived' })
+    mutate('Resource archived', (d) => { const x = d.resources.find((y) => y.id === id); if (x) x.visibility = 'archived' })
   }
   async function save(e: FormEvent) {
     e.preventDefault(); if (!form.title.trim() || !form.url.trim()) { setErr('Title and file/resource URL are required.'); return }
@@ -38,25 +38,25 @@ export function ResourcesPage() {
       } catch (err2) { setErr(err2 instanceof Error ? err2.message : 'Request failed') }
       return
     }
-    mutate('Learning resource saved (demo)', (d) => {
+    mutate('Learning resource saved', (d) => {
       if (modal === 'new') d.resources.push({ id: uid('res'), ...payload }); else { const r = d.resources.find((x) => x.id === modal); if (r) Object.assign(r, payload) }
     }); setModal(null)
   }
   return (
     <div className="space-y-4">
       <PageHeader title="Learning Resources" description="Books, PDFs, notes and chapter resources. Private files use controlled access in Stage C." action={<button type="button" onClick={openNew} className={btnPrimary}><Plus className="h-4 w-4" /> Add Resource</button>} />
-      {realAdmin ? <p className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data — showing real backend records.</p> : <DemoNotice />}
+      {realAdmin ? <p className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data — showing real backend records.</p> : <DemoNotice />}
       {apiError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{apiError}</p>}
       <Card>
         <div className="mb-3 flex flex-wrap gap-2"><SearchBox value={query} onChange={setQuery} placeholder="Search resources…" />
           <div className="w-40"><Select label="Resource kind filter" value={kindF} onChange={setKindF}><option value="all">All kinds</option><option>book</option><option>pdf</option><option>notes</option><option>reference</option></Select></div></div>
         <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-[13px]">
-          <thead><tr className="border-b border-slate-200 text-[11px] uppercase text-slate-400">{['Title', 'Kind', 'Class / Subject', 'Language', 'Visibility', 'Actions'].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-[#DCE3E8] text-[11px] uppercase text-[#93A1AC]">{['Title', 'Kind', 'Class / Subject', 'Language', 'Visibility', 'Actions'].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
           <tbody>{items.length === 0 && <EmptyRow colSpan={6} text="No resources match." />}
-            {items.map((r) => <tr key={r.id} className="border-b border-slate-100"><td className="py-2.5 pr-3"><p className="font-semibold">{r.title}</p><p className="text-[11px] text-slate-400">{r.description ?? r.url}</p></td><td className="py-2.5 pr-3"><Badge>{r.kind}</Badge></td><td className="py-2.5 pr-3">{s.classes.find((c) => c.id === r.classId)?.name ?? '—'} / {s.subjects.find((x) => x.id === r.subjectId)?.nameBn ?? '—'}</td><td className="py-2.5 pr-3">{r.language === 'bn' ? 'বাংলা' : 'English'}</td><td className="py-2.5 pr-3"><Badge tone={statusTone(r.visibility)}>{r.visibility}</Badge></td>
+            {items.map((r) => <tr key={r.id} className="border-b border-[#EDF1F5]"><td className="py-2.5 pr-3"><p className="font-semibold">{r.title}</p><p className="text-[11px] text-[#93A1AC]">{r.description ?? r.url}</p></td><td className="py-2.5 pr-3"><Badge>{r.kind}</Badge></td><td className="py-2.5 pr-3">{s.classes.find((c) => c.id === r.classId)?.name ?? '—'} / {s.subjects.find((x) => x.id === r.subjectId)?.nameBn ?? '—'}</td><td className="py-2.5 pr-3">{r.language === 'bn' ? 'বাংলা' : 'English'}</td><td className="py-2.5 pr-3"><Badge tone={statusTone(r.visibility)}>{r.visibility}</Badge></td>
               <td className="py-2.5"><div className="flex gap-1"><button type="button" onClick={() => openEdit(r.id)} className={btnSmall}><Pencil className="h-3.5 w-3.5" /> Edit</button><button type="button" onClick={() => void archiveResource(r.id)} className={btnSmall}><Archive className="h-3.5 w-3.5" /> Archive</button></div></td></tr>)}</tbody></table></div>
       </Card>
-      <Modal open={modal !== null} title={modal === 'new' ? (realAdmin ? 'Add resource' : 'Add resource (demo)') : (realAdmin ? 'Edit resource' : 'Edit resource (demo)')} onClose={() => setModal(null)}>
+      <Modal open={modal !== null} title={modal === 'new' ? (realAdmin ? 'Add resource' : 'Add resource') : (realAdmin ? 'Edit resource' : 'Edit resource')} onClose={() => setModal(null)}>
         <form onSubmit={save} className="space-y-3" noValidate>
           {err && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{err}</p>}
           <Field label="Title *"><input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
@@ -70,7 +70,7 @@ export function ResourcesPage() {
             <Field label="Visibility"><Select label="Visibility" value={form.visibility} onChange={(v) => setForm({ ...form, visibility: v })}><option>draft</option><option>published</option><option>archived</option></Select></Field>
           </div>
           <Field label="File or resource URL *"><input className={inputCls} value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Private storage URL / signed link (Stage C)" /></Field>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Save' : 'Save (demo)'}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Save' : 'Save'}</button></div>
         </form>
       </Modal>
     </div>
@@ -95,7 +95,7 @@ export function WebsiteContentPage() {
       try { await adminCoreApi.updateContent(token, id, { status: 'published' }); await load() } catch (e) { setApiError(e instanceof Error ? e.message : 'Request failed') }
       return
     }
-    mutate('Content published (demo)', (d) => { const r = d.contents.find((x) => x.id === id); if (r) r.status = 'published' })
+    mutate('Content published', (d) => { const r = d.contents.find((x) => x.id === id); if (r) r.status = 'published' })
   }
   async function save(e: FormEvent) { e.preventDefault(); if (!form.title.trim()) { setErr('Title is required.'); return }
     const payload = { kind: form.kind as 'faq' | 'blog' | 'announcement' | 'home' | 'feature' | 'contact', title: form.title.trim(), body: form.body, status: form.status as 'draft' | 'published' }
@@ -107,32 +107,32 @@ export function WebsiteContentPage() {
       } catch (err2) { setErr(err2 instanceof Error ? err2.message : 'Request failed') }
       return
     }
-    mutate('Website content saved (demo)', (d) => {
+    mutate('Website content saved', (d) => {
       if (modal === 'new') d.contents.push({ id: uid('ct'), ...payload }); else { const r = d.contents.find((x) => x.id === modal); if (r) Object.assign(r, payload) } }); setModal(null) }
   return (
     <div className="space-y-4">
       <PageHeader title="Website Content (Light CMS)" description="FAQ, blog, announcements, home/features/contact — draft or published. Intentionally simple." action={<button type="button" onClick={() => { setForm({ kind: 'faq', title: '', body: '', status: 'draft' }); setErr(''); setModal('new') }} className={btnPrimary}><Plus className="h-4 w-4" /> New Content</button>} />
-      {realAdmin ? <p className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data — showing real backend records.</p> : <DemoNotice />}
+      {realAdmin ? <p className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data — showing real backend records.</p> : <DemoNotice />}
       {apiError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{apiError}</p>}
       <Card>
         <div className="mb-3 w-44"><Select label="Content kind filter" value={kindF} onChange={setKindF}><option value="all">All kinds</option>{['faq', 'blog', 'announcement', 'home', 'feature', 'contact'].map((x) => <option key={x}>{x}</option>)}</Select></div>
         <div className="space-y-2">{items.map((c) => (
-          <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-3">
-            <div className="min-w-0"><p className="text-[13px] font-semibold">{c.title}</p><p className="line-clamp-1 text-[12px] text-slate-400">{c.body}</p></div>
+          <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EDF1F5] p-3">
+            <div className="min-w-0"><p className="text-[13px] font-semibold">{c.title}</p><p className="line-clamp-1 text-[12px] text-[#93A1AC]">{c.body}</p></div>
             <div className="flex items-center gap-2"><Badge>{c.kind}</Badge><Badge tone={statusTone(c.status)}>{c.status}</Badge>
               <button type="button" onClick={() => { setForm({ kind: c.kind, title: c.title, body: c.body, status: c.status }); setErr(''); setModal(c.id) }} className={btnSmall}><Pencil className="h-3.5 w-3.5" /> Edit</button>
               {c.status === 'draft' && <button type="button" onClick={() => void publish(c.id)} className={btnSmall}><Send className="h-3.5 w-3.5" /> Publish</button>}
             </div></div>
-        ))}{items.length === 0 && <p className="text-[13px] text-slate-400">No content items.</p>}</div>
+        ))}{items.length === 0 && <p className="text-[13px] text-[#93A1AC]">No content items.</p>}</div>
       </Card>
-      <Modal open={modal !== null} title={modal === 'new' ? (realAdmin ? 'New content' : 'New content (demo)') : (realAdmin ? 'Edit content' : 'Edit content (demo)')} onClose={() => setModal(null)}>
+      <Modal open={modal !== null} title={modal === 'new' ? (realAdmin ? 'New content' : 'New content') : (realAdmin ? 'Edit content' : 'Edit content')} onClose={() => setModal(null)}>
         <form onSubmit={save} className="space-y-3" noValidate>
           {err && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{err}</p>}
           <Field label="Kind"><Select label="Kind" value={form.kind} onChange={(v) => setForm({ ...form, kind: v })}>{['faq', 'blog', 'announcement', 'home', 'feature', 'contact'].map((x) => <option key={x}>{x}</option>)}</Select></Field>
           <Field label="Title *"><input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
           <Field label="Body"><textarea rows={5} className={inputCls} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></Field>
           <Field label="Status"><Select label="Status" value={form.status} onChange={(v) => setForm({ ...form, status: v })}><option>draft</option><option>published</option></Select></Field>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Save' : 'Save (demo)'}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Save' : 'Save'}</button></div>
         </form>
       </Modal>
     </div>
@@ -156,7 +156,7 @@ export function AdminNotificationsPage() {
       try { await adminCoreApi.updateNotification(token, id, { status: 'sent' }); await load() } catch (e) { setApiError(e instanceof Error ? e.message : 'Request failed') }
       return
     }
-    mutate('Notification sent (demo)', (d) => { const r = d.notifications.find((x) => x.id === id); if (r) r.status = 'sent' })
+    mutate('Notification sent', (d) => { const r = d.notifications.find((x) => x.id === id); if (r) r.status = 'sent' })
   }
   async function create(e: FormEvent) { e.preventDefault(); if (!form.title.trim() || !form.message.trim()) { setErr('Title and message are required.'); return }
     if (realAdmin && token) {
@@ -166,28 +166,28 @@ export function AdminNotificationsPage() {
       } catch (err2) { setErr(err2 instanceof Error ? err2.message : 'Request failed') }
       return
     }
-    mutate('Notification prepared (demo)', (d) => { d.notifications.unshift({ id: uid('n'), title: form.title.trim(), message: form.message.trim(), audience: form.audience, publishAt: form.publishAt || new Date().toISOString(), status: form.publishAt ? 'scheduled' : 'draft' }) })
-    setModal(false); setNotice('Demo: notification prepared. Nothing is actually sent to students in this stage.'); setForm({ title: '', message: '', audience: 'All students', publishAt: '' }) }
+    mutate('Notification prepared', (d) => { d.notifications.unshift({ id: uid('n'), title: form.title.trim(), message: form.message.trim(), audience: form.audience, publishAt: form.publishAt || new Date().toISOString(), status: form.publishAt ? 'scheduled' : 'draft' }) })
+    setModal(false); setNotice('notification prepared. Nothing is actually sent to students in this stage.'); setForm({ title: '', message: '', audience: 'All students', publishAt: '' }) }
   return (
     <div className="space-y-4">
       <PageHeader title="Notifications" description="Prepare announcements for all students, a class, or a selected group." action={<button type="button" onClick={() => { setErr(''); setModal(true) }} className={btnPrimary}><Send className="h-4 w-4" /> New Announcement</button>} />
-      {realAdmin ? <p className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data — showing real backend records.</p> : <DemoNotice />}
+      {realAdmin ? <p className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">Live data — showing real backend records.</p> : <DemoNotice />}
       {apiError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{apiError}</p>}
-      {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
+      {notice && <p role="status" className="rounded-lg bg-[#EFF7FC] px-3 py-2 text-[13px] text-[#005A7C]">{notice}</p>}
       <Card><div className="space-y-2">{s.notifications.map((n) => (
-        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-3">
-          <div><p className="text-[13px] font-semibold">{n.title}</p><p className="text-[12px] text-slate-400">{n.message} · {n.audience} · {n.publishAt.slice(0, 16).replace('T', ' ')}</p></div>
-          <div className="flex gap-2"><Badge tone={statusTone(n.status)}>{n.status}</Badge>{n.status !== 'sent' && <button type="button" onClick={() => void publishNow(n.id)} className={btnSmall}>{realAdmin ? 'Publish now' : 'Publish now (demo)'}</button>}</div>
+        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EDF1F5] p-3">
+          <div><p className="text-[13px] font-semibold">{n.title}</p><p className="text-[12px] text-[#93A1AC]">{n.message} · {n.audience} · {n.publishAt.slice(0, 16).replace('T', ' ')}</p></div>
+          <div className="flex gap-2"><Badge tone={statusTone(n.status)}>{n.status}</Badge>{n.status !== 'sent' && <button type="button" onClick={() => void publishNow(n.id)} className={btnSmall}>{realAdmin ? 'Publish now' : 'Publish now'}</button>}</div>
         </div>
-      ))}{s.notifications.length === 0 && <p className="text-[13px] text-slate-400">No notifications yet.</p>}</div></Card>
-      <Modal open={modal} title={realAdmin ? 'Prepare announcement' : 'Prepare announcement (demo)'} onClose={() => setModal(false)}>
+      ))}{s.notifications.length === 0 && <p className="text-[13px] text-[#93A1AC]">No notifications yet.</p>}</div></Card>
+      <Modal open={modal} title={realAdmin ? 'Prepare announcement' : 'Prepare announcement'} onClose={() => setModal(false)}>
         <form onSubmit={create} className="space-y-3" noValidate>
           {err && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{err}</p>}
           <Field label="Title *"><input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
           <Field label="Message *"><textarea rows={3} className={inputCls} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
           <Field label="Audience"><Select label="Audience" value={form.audience} onChange={(v) => setForm({ ...form, audience: v })}><option>All students</option>{s.classes.map((c) => <option key={c.id}>{c.name}</option>)}<option>Premium subscribers (demo group)</option></Select></Field>
           <Field label="Publish time (blank = draft)"><input type="datetime-local" className={inputCls} value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} /></Field>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(false)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Prepare' : 'Prepare (demo)'}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setModal(false)} className={btnSecondary}>বাতিল</button><button type="submit" className={btnPrimary}>{realAdmin ? 'Prepare' : 'Prepare'}</button></div>
         </form>
       </Modal>
     </div>
