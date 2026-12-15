@@ -18,7 +18,22 @@ type LoginErrors = {
 export default function LoginPage() {
   usePageTitle('লগ ইন | প্রস্তুতি')
 
-  const { login } = useAuth()
+  const { login, user } = useAuth()
+  const [adminNotice, setAdminNotice] = useState('')
+
+  function handleAdminButton() {
+    if (isAdminDemoEnabled()) {
+      enterAdminDemo()
+      navigate('/admin', { replace: true })
+      return
+    }
+    if (user && (user.role === 'admin' || user.role === 'staff')) {
+      navigate('/admin', { replace: true })
+      return
+    }
+    setAdminNotice('Use your admin email & password in the form above — admins are redirected to the Admin Panel automatically after login.')
+    document.querySelector<HTMLInputElement>('input[type="email"]')?.focus()
+  }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
@@ -52,9 +67,11 @@ export default function LoginPage() {
     try {
       const profile = await login({ email: email.trim(), password })
       const dest =
-        profile.onboarding.completed || readOnboardingSkipped(profile.id)
-          ? '/dashboard'
-          : '/onboarding'
+        profile.role === 'admin' || profile.role === 'staff'
+          ? '/admin'
+          : profile.onboarding.completed || readOnboardingSkipped(profile.id)
+            ? '/dashboard'
+            : '/onboarding'
       navigate(dest, { replace: true })
     } catch (error) {
       setFormError(getAuthErrorMessage(error))
@@ -120,22 +137,26 @@ export default function LoginPage() {
           )}
         </button>
 
-        {isAdminDemoEnabled() && (
-          <div className="border-t border-dashed border-slate-300 pt-4">
-            <button
-              type="button"
-              onClick={() => { enterAdminDemo(); navigate('/admin', { replace: true }) }}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0B2B3A] text-white shadow-sm transition hover:bg-[#123A4E]"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Admin Login (Temporary Demo)
-            </button>
-            <p className="mt-2 text-center text-[11px] leading-4 text-slate-500">
-              Temporary frontend-only demo access — no email/password, no real admin account.
-              Shown only when <code className="rounded bg-slate-100 px-1">VITE_ENABLE_ADMIN_DEMO_LOGIN=true</code> (local dev).
+        <div className="border-t border-dashed border-slate-300 pt-4">
+          <button
+            type="button"
+            onClick={handleAdminButton}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0B2B3A] text-white shadow-sm transition hover:bg-[#123A4E]"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            {isAdminDemoEnabled() ? 'Admin Login (Temporary Demo)' : 'Admin Login'}
+          </button>
+          <p className="mt-2 text-center text-[11px] leading-4 text-slate-500">
+            {isAdminDemoEnabled()
+              ? 'Temporary frontend-only demo access — no email/password needed to view the admin panel. Real admin actions still require a real admin login.'
+              : 'Admins: log in with your admin email & password above — you will be redirected to the Admin Panel automatically.'}
+          </p>
+          {adminNotice && (
+            <p role="status" className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-center text-[12px] leading-5 text-sky-900">
+              {adminNotice}
             </p>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="flex items-start gap-2 rounded-lg border border-[#DCE3E8] bg-[#F7F9FD] px-3 py-2.5 text-[12px] leading-5 text-[#4F5B62]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />

@@ -11,6 +11,7 @@ import {
   LogOut,
   PlayCircle,
   Settings,
+  ShieldCheck,
   TrendingUp,
   UserRound,
 } from 'lucide-react'
@@ -89,6 +90,12 @@ export default function StudentLayout() {
         </div>
 
         <nav aria-label="শিক্ষার্থী নেভিগেশন" className="flex-1 space-y-1 overflow-y-auto p-3">
+          {(user?.role === 'admin' || user?.role === 'staff') && (
+            <NavLink to="/admin" className={({ isActive }) => navLinkClass(isActive)}>
+              <ShieldCheck className="h-4.5 w-4.5 shrink-0" />
+              Admin Panel
+            </NavLink>
+          )}
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

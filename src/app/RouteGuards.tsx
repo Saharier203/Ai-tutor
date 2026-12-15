@@ -50,7 +50,11 @@ export function PublicOnly() {
   if (status === 'loading') return <AuthLoading />
   if (status === 'authenticated' && user) {
     const dest =
-      user.onboarding.completed || onboardingSkipped ? '/dashboard' : '/onboarding'
+      user.role === 'admin' || user.role === 'staff'
+        ? '/admin'
+        : user.onboarding.completed || onboardingSkipped
+          ? '/dashboard'
+          : '/onboarding'
     return <Navigate to={dest} replace />
   }
   return <Outlet />
