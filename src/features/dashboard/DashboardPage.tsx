@@ -265,9 +265,7 @@ export default function DashboardPage() {
         <section aria-labelledby="recent-heading">
           <h2 id="recent-heading" className="flex items-center gap-2 text-[20px] font-bold text-[#181C1F]">
             সাম্প্রতিক পরীক্ষা
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-3 space-y-3">
             {[...DEMO_EXAMS]
@@ -297,9 +295,7 @@ export default function DashboardPage() {
         <section aria-labelledby="progress-heading">
           <h2 id="progress-heading" className="flex items-center gap-2 text-[20px] font-bold text-[#181C1F]">
             অগ্রগতি ও পারফরম্যান্স
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-3 rounded-xl border border-[#DCE3E8] bg-white p-4">
             <p className="text-[13px] text-[#4F5B62]">

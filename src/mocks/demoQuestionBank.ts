@@ -51,21 +51,21 @@ export interface DemoCatalogSubject {
   chapters: DemoCatalogChapter[]
 }
 
-/** Demo subject/chapter/topic catalogue used when no real curriculum data exists. */
+/** subject/chapter/topic catalogue used when no real curriculum data exists. */
 export const DEMO_EXAM_CATALOG: DemoCatalogSubject[] = [
   {
     name: 'Mathematics',
     nameBn: 'গণিত',
     chapters: [
       {
-        name: 'Demo: Number System',
-        nameBn: 'ডেমো: সংখ্যা পদ্ধতি',
-        topics: ['Demo: Binary Number System', 'Demo: Hexadecimal Number System'],
+        name: 'Number System',
+        nameBn: ': সংখ্যা পদ্ধতি',
+        topics: ['Binary Number System', 'Hexadecimal Number System'],
       },
       {
-        name: 'Demo: Algebra Basics',
-        nameBn: 'ডেমো: বীজগণিতের ধারণা',
-        topics: ['Demo: Algebraic Expressions', 'Demo: Equations and Solutions'],
+        name: 'Algebra Basics',
+        nameBn: ': বীজগণিতের ধারণা',
+        topics: ['Algebraic Expressions', 'Equations and Solutions'],
       },
     ],
   },
@@ -74,14 +74,14 @@ export const DEMO_EXAM_CATALOG: DemoCatalogSubject[] = [
     nameBn: 'পদার্থবিজ্ঞান',
     chapters: [
       {
-        name: 'Demo: Physical Quantities and Measurement',
-        nameBn: 'ডেমো: ভৌত রাশি ও পরিমাপ',
-        topics: ['Demo: Fundamental and Derived Quantities', 'Demo: Units and Measurement Errors'],
+        name: 'Physical Quantities and Measurement',
+        nameBn: ': ভৌত রাশি ও পরিমাপ',
+        topics: ['Fundamental and Derived Quantities', 'Units and Measurement Errors'],
       },
       {
-        name: 'Demo: Motion',
-        nameBn: 'ডেমো: গতি',
-        topics: ['Demo: Distance and Displacement', 'Demo: Velocity and Acceleration'],
+        name: 'Motion',
+        nameBn: ': গতি',
+        topics: ['Distance and Displacement', 'Velocity and Acceleration'],
       },
     ],
   },
@@ -90,14 +90,14 @@ export const DEMO_EXAM_CATALOG: DemoCatalogSubject[] = [
     nameBn: 'রসায়ন',
     chapters: [
       {
-        name: 'Demo: Matter and Its States',
-        nameBn: 'ডেমো: পদার্থ ও তার অবস্থা',
-        topics: ['Demo: States of Matter', 'Demo: Separation of Mixtures'],
+        name: 'Matter and Its States',
+        nameBn: ': পদার্থ ও তার অবস্থা',
+        topics: ['States of Matter', 'Separation of Mixtures'],
       },
       {
-        name: 'Demo: Atomic Structure',
-        nameBn: 'ডেমো: পরমাণুর গঠন',
-        topics: ['Demo: Atoms and Molecules', 'Demo: Electrons and Nucleus'],
+        name: 'Atomic Structure',
+        nameBn: ': পরমাণুর গঠন',
+        topics: ['Atoms and Molecules', 'Electrons and Nucleus'],
       },
     ],
   },
@@ -126,7 +126,7 @@ export interface DemoExamResult {
 
 const RESULT_KEY = 'prostuti:demo-exam-result:v1'
 
-/** Demo results live only in this browser tab session — never sent anywhere. */
+/** results live only in this browser tab session — never sent anywhere. */
 export function saveDemoExamResult(result: DemoExamResult): void {
   try {
     window.sessionStorage.setItem(RESULT_KEY, JSON.stringify(result))

@@ -31,7 +31,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
 }
 
 export default function DemoExamResultPage() {
-  usePageTitle('ডেমো ফলাফল | প্রস্তুতি')
+  usePageTitle('ফলাফল | প্রস্তুতি')
 
   const result = loadDemoExamResult()
 
@@ -41,8 +41,8 @@ export default function DemoExamResultPage() {
         <DemoPreviewBanner />
         <EmptyStateCard
           icon={ClipboardList}
-          title="কোনো ডেমো ফলাফল নেই"
-          description="আপনি এখনো কোনো ডেমো MCQ পরীক্ষা জমা দেননি। পরীক্ষা সাজিয়ে শুরু করলে এখানে ডেমো ফলাফল দেখা যাবে।"
+          title="কোনো ফলাফল নেই"
+          description="আপনি এখনো কোনো MCQ পরীক্ষা জমা দেননি। পরীক্ষা সাজিয়ে শুরু করলে এখানে ফলাফল দেখা যাবে।"
           action={
             <Link to="/exams/new" className="primary-button h-11 px-4">
               <PlayCircle className="h-4 w-4" />
@@ -59,7 +59,7 @@ export default function DemoExamResultPage() {
       <DemoPreviewBanner />
 
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 text-center sm:p-6">
-        <p className="eyebrow">ডেমো ফলাফল</p>
+        <p className="eyebrow">ফলাফল</p>
         <p className="mt-2 text-[42px] font-bold leading-tight text-[#181C1F]">
           {result.percent}%
         </p>
@@ -69,7 +69,7 @@ export default function DemoExamResultPage() {
         </p>
         <p className="mt-1 text-[12px] text-[#4F5B62]">
           জমা দেওয়া হয়েছে: {formatBanglaDate(result.submittedAt.slice(0, 10))} ·
-          এটি ডেমো স্কোর, সংরক্ষিত বা অফিসিয়াল নয়।
+          এটি স্কোর, সংরক্ষিত বা অফিসিয়াল নয়।
         </p>
       </section>
 

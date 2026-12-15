@@ -25,7 +25,7 @@ function formatClock(totalSeconds: number): string {
 }
 
 export default function ExamSessionPage() {
-  usePageTitle('পরীক্ষা চলছে (ডেমো) | প্রস্তুতি')
+  usePageTitle('পরীক্ষা চলছে | প্রস্তুতি')
 
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -144,7 +144,7 @@ export default function ExamSessionPage() {
   if (!question) {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-10 text-center text-[14px] text-[#4F5B62]">
-        এই বিষয়ের কোনো ডেমো প্রশ্ন পাওয়া যায়নি। সেটআপ থেকে আবার চেষ্টা করুন।
+        এই বিষয়ের কোনো প্রশ্ন পাওয়া যায়নি। সেটআপ থেকে আবার চেষ্টা করুন।
       </div>
     )
   }
@@ -163,7 +163,7 @@ export default function ExamSessionPage() {
           </button>
           <div className="min-w-0 text-center">
             <p className="truncate text-[13px] font-bold text-[#181C1F] sm:text-[14px]">
-              {subjectBn} — {chapterBn || 'ডেমো পরীক্ষা'}
+              {subjectBn} — {chapterBn || 'পরীক্ষা'}
             </p>
             <p className="text-[11px] text-[#4F5B62]">
               প্রশ্ন {current + 1}/{total} · উত্তর দেওয়া হয়েছে {answeredCount}টি
@@ -365,7 +365,7 @@ export default function ExamSessionPage() {
                   <li>রিভিউয়ের জন্য চিহ্নিত: {markedCount}টি</li>
                 </ul>
                 <p className="mt-2 text-[12px] text-[#4F5B62]">
-                  এটি ডেমো স্কোর; কোথাও সংরক্ষিত হবে না।
+                  এটি স্কোর; কোথাও সংরক্ষিত হবে না।
                 </p>
                 <div className="mt-5 flex gap-3">
                   <button
@@ -391,7 +391,7 @@ export default function ExamSessionPage() {
               <>
                 <h2 className="text-[17px] font-bold text-[#181C1F]">পরীক্ষা থেকে বেরিয়ে যাবেন?</h2>
                 <p className="mt-2 text-[13px] leading-6 text-[#4F5B62]">
-                  আপনার উত্তর সংরক্ষিত হবে না (ডেমো পরীক্ষা)। বেরিয়ে গেলে সেটআপ
+                  আপনার উত্তর সংরক্ষিত হবে না। বেরিয়ে গেলে সেটআপ
                   পাতায় ফিরে যাবেন।
                 </p>
                 <div className="mt-5 flex gap-3">

@@ -12,7 +12,7 @@ const selectClass =
   'w-full rounded-lg border border-[#DCE3E8] bg-white px-3 py-2.5 text-[13px] text-[#181C1F] outline-none focus:border-[#08749D]'
 
 export default function ExamHistoryPage() {
-  usePageTitle('পরীক্ষার ইতিহাস (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('পরীক্ষার ইতিহাস | প্রস্তুতি')
 
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -54,7 +54,7 @@ export default function ExamHistoryPage() {
           আপনার পরীক্ষাগুলো এক জায়গায়
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          আগের সব ডেমো পরীক্ষার তালিকা, তারিখ ও অবস্থা এখানে দেখা যাচ্ছে।
+          আগের সব পরীক্ষার তালিকা, তারিখ ও অবস্থা এখানে দেখা যাচ্ছে।
         </p>
       </div>
 
@@ -129,8 +129,8 @@ export default function ExamHistoryPage() {
       {filtered.length === 0 ? (
         <EmptyStateCard
           icon={RotateCw}
-          title="কোনো ডেমো পরীক্ষা মিলছে না"
-          description="নির্বাচিত ফিল্টারে কোনো ডেমো পরীক্ষা নেই। ফিল্টার বদলে আবার চেষ্টা করুন।"
+          title="কোনো পরীক্ষা মিলছে না"
+          description="নির্বাচিত ফিল্টারে কোনো পরীক্ষা নেই। ফিল্টার বদলে আবার চেষ্টা করুন।"
           action={
             hasActiveFilters ? (
               <button type="button" onClick={resetFilters} className="secondary-button h-10 px-4">
@@ -143,7 +143,7 @@ export default function ExamHistoryPage() {
       ) : (
         <>
           <p className="text-[12px] text-[#4F5B62]">
-            {filtered.length}টি ডেমো পরীক্ষা পাওয়া গেছে
+            {filtered.length}টি পরীক্ষা পাওয়া গেছে
           </p>
           <div className="space-y-3">
             {visible.map((exam) => {
@@ -157,9 +157,7 @@ export default function ExamHistoryPage() {
                     <h2 className="text-[15px] font-semibold text-[#181C1F] sm:text-[16px]">
                       {exam.title}
                     </h2>
-                    <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                      ডেমো
-                    </span>
+                    
                     <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
                       {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
                     </span>
@@ -199,7 +197,7 @@ export default function ExamHistoryPage() {
                         {exam.type === 'mcq' && exam.correctCount !== null
                           ? ` · সঠিক ${exam.correctCount}/${exam.totalQuestions}`
                           : exam.type === 'written'
-                            ? ' · লিখিত উত্তরপত্র জমা দেওয়া হয়েছে (ডেমো)'
+                            ? ' · লিখিত উত্তরপত্র জমা দেওয়া হয়েছে'
                             : ''}
                       </p>
                       <span className="flex flex-wrap gap-2">
@@ -221,7 +219,7 @@ export default function ExamHistoryPage() {
                     </div>
                   ) : (
                     <p className="mt-3 border-t border-[#EEF1F4] pt-3 text-[13px] text-[#4F5B62]">
-                      এই ডেমো পরীক্ষাটি জমা দেওয়া হয়নি, তাই এতে কোনো স্কোর নেই।
+                      এই পরীক্ষাটি জমা দেওয়া হয়নি, তাই এতে কোনো স্কোর নেই।
                     </p>
                   )}
                 </article>
@@ -235,7 +233,7 @@ export default function ExamHistoryPage() {
               onClick={() => setVisibleCount((value) => value + PAGE_SIZE)}
               className="secondary-button h-11 w-full px-4 sm:w-auto"
             >
-              আরও ডেমো পরীক্ষা দেখুন ({filtered.length - visibleCount}টি বাকি)
+              আরও পরীক্ষা দেখুন ({filtered.length - visibleCount}টি বাকি)
             </button>
           )}
         </>

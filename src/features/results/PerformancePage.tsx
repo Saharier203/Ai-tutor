@@ -21,7 +21,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
 }
 
 export default function PerformancePage() {
-  usePageTitle('পারফরম্যান্স (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('পারফরম্যান্স | প্রস্তুতি')
 
   const completed = DEMO_EXAMS.filter((exam) => exam.status === 'completed')
   const percents = completed
@@ -44,7 +44,7 @@ export default function PerformancePage() {
           প্রকৃত অগ্রগতির ছবি
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          ডেমো ফলাফলের ওপর ভিত্তি করে বিষয়ভিত্তিক অগ্রগতি ও সাপ্তাহিক পড়ার সময়
+          ফলাফলের ওপর ভিত্তি করে বিষয়ভিত্তিক অগ্রগতি ও সাপ্তাহিক পড়ার সময়
           দেখানো হচ্ছে।
         </p>
       </div>
@@ -71,9 +71,7 @@ export default function PerformancePage() {
             className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]"
           >
             বিষয়ভিত্তিক গড় স্কোর
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-4 space-y-4">
             {DEMO_SUBJECT_STATS.map((stat) => (
@@ -116,9 +114,7 @@ export default function PerformancePage() {
             className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]"
           >
             শেষ ৭ দিনের পড়া
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-5 flex h-36 items-end gap-2 sm:gap-3">
             {DEMO_WEEK_STUDY.map((day) => (
@@ -154,9 +150,7 @@ export default function PerformancePage() {
             className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]"
           >
             স্কোরের ধারা
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-5 flex h-36 items-end gap-2 sm:gap-3">
             {[...completed]
@@ -180,7 +174,7 @@ export default function PerformancePage() {
               })}
           </div>
           <p className="mt-3 text-[12px] text-[#4F5B62]">
-            প্রতিটি কলাম একটি ডেমো পরীক্ষার শতকরা স্কোর (তারিখ অনুযায়ী)।
+            প্রতিটি কলাম একটি পরীক্ষার শতকরা স্কোর (তারিখ অনুযায়ী)।
           </p>
         </section>
 
@@ -193,9 +187,7 @@ export default function PerformancePage() {
             className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]"
           >
             আরও অনুশীলন দরকার
-            <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-              ডেমো
-            </span>
+            
           </h2>
           <div className="mt-4 space-y-4">
             {[...DEMO_CHAPTER_STATS]
@@ -222,7 +214,7 @@ export default function PerformancePage() {
               ))}
           </div>
           <p className="mt-3 text-[12px] text-[#4F5B62]">
-            সবচেয়ে কম স্কোরের অধ্যায়গুলো সবার আগে অনুশীলন করুন (ডেমো বিশ্লেষণ)।
+            সবচেয়ে কম স্কোরের অধ্যায়গুলো সবার আগে অনুশীলন করুন।
           </p>
         </section>
       </div>
@@ -237,9 +229,7 @@ export default function PerformancePage() {
         >
           <Lightbulb className="h-5 w-5 text-[#08749D]" />
           পর্যবেক্ষণ
-          <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-            ডেমো
-          </span>
+          
         </h2>
         <ul className="mt-3 space-y-2">
           {DEMO_INSIGHTS.map((insight) => (

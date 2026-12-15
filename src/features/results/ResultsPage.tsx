@@ -15,7 +15,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
 }
 
 export default function ResultsPage() {
-  usePageTitle('ফলাফল (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('ফলাফল | প্রস্তুতি')
 
   const completed = DEMO_EXAMS.filter((exam) => exam.status === 'completed')
   const percents = completed
@@ -36,7 +36,7 @@ export default function ResultsPage() {
           পরীক্ষার ফলাফল ও বিশ্লেষণ
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          ডেমো পরীক্ষাগুলোর স্কোর ও সারসংক্ষেপ এখানে দেখানো হচ্ছে।
+          পরীক্ষাগুলোর স্কোর ও সারসংক্ষেপ এখানে দেখানো হচ্ছে।
         </p>
       </div>
 
@@ -64,9 +64,7 @@ export default function ResultsPage() {
                 <div>
                   <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
                     {exam.title}
-                    <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                      ডেমো
-                    </span>
+                    
                     <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
                       {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
                     </span>

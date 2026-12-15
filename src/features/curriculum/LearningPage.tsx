@@ -17,7 +17,7 @@ const BOOKMARKS_KEY = 'demo-learning:bookmarks'
 const PROGRESS_KEY = 'demo-learning:progress'
 
 export default function LearningPage() {
-  usePageTitle('শিক্ষা উপকরণ (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('শিক্ষা উপকরণ | প্রস্তুতি')
 
   const [query, setQuery] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('all')
@@ -91,8 +91,8 @@ export default function LearningPage() {
           বই ও পড়ার উপকরণ
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          বিষয় অনুযায়ী ডেমো বই বেছে পড়ুন। বুকমার্ক ও পড়ার অগ্রগতি এই
-          ব্রাউজারে সংরক্ষিত থাকে (ডেমো)।
+          বিষয় অনুযায়ী বই বেছে পড়ুন। বুকমার্ক ও পড়ার অগ্রগতি এই
+          ব্রাউজারে সংরক্ষিত থাকে।
         </p>
       </div>
 
@@ -149,7 +149,7 @@ export default function LearningPage() {
           <div>
             <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#005A7C]">
               <Clock className="h-3.5 w-3.5" />
-              পড়া চালিয়ে যান (ডেমো)
+              পড়া চালিয়ে যান
             </p>
             <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">
               {continueBook.titleBn}
@@ -161,7 +161,7 @@ export default function LearningPage() {
               />
             </div>
             <p className="mt-1 text-[12px] text-[#4F5B62]">
-              {progressFor(continueBook)}% শেষ (ডেমো অগ্রগতি)
+              {progressFor(continueBook)}% শেষ
             </p>
           </div>
           <button
@@ -178,7 +178,7 @@ export default function LearningPage() {
       {filtered.length === 0 ? (
         <EmptyStateCard
           icon={BookOpen}
-          title="কোনো ডেমো বই মিলছে না"
+          title="কোনো বই মিলছে না"
           description="খোঁজ বা ফিল্টার বদলে আবার চেষ্টা করুন।"
           action={
             <button
@@ -210,7 +210,7 @@ export default function LearningPage() {
                   <div className="flex items-center justify-between text-[11px]">
                     <span>প্রস্তুতি</span>
                     <span className="rounded bg-white/20 px-2 py-0.5 font-bold">
-                      {book.levelBn} · ডেমো
+                      {book.levelBn} ·
                     </span>
                   </div>
                   <p className="text-[19px] font-bold leading-6">{book.titleBn}</p>
@@ -226,7 +226,7 @@ export default function LearningPage() {
                       style={{ width: `${value}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-[#4F5B62]">{value}% পড়া হয়েছে (ডেমো)</p>
+                  <p className="mt-1 text-[11px] text-[#4F5B62]">{value}% পড়া হয়েছে</p>
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
@@ -264,12 +264,12 @@ export default function LearningPage() {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="eyebrow">ডেমো রিডার</p>
+              <p className="eyebrow">রিডার</p>
               <h2 id="reader-heading" className="mt-1 text-[20px] font-bold text-[#181C1F]">
                 {readerBook.titleBn}
               </h2>
               <p className="text-[12px] text-[#4F5B62]">
-                {readerBook.subjectNameBn} · {readerBook.pages} পৃষ্ঠা (ডেমো)
+                {readerBook.subjectNameBn} · {readerBook.pages} পৃষ্ঠা
               </p>
             </div>
             <button
@@ -305,13 +305,12 @@ export default function LearningPage() {
             <p>
               এই অধ্যায়ে ({readerChapterTitle}) মূল ধারণাগুলো ধাপে ধাপে সাজানো
               হয়েছে। প্রথমে সংজ্ঞা ও মূল সূত্রগুলো ভালো করে বুঝে নিন, তারপর
-              উদাহরণের মাধ্যমে নিজে নিজে অনুশীলন করুন। (ডেমো পাঠ — প্রকৃত বইয়ের
-              বিষয়বস্তু নয়।)
+              উদাহরণের মাধ্যমে নিজে নিজে অনুশীলন করুন।
             </p>
             <p>
               পড়ার সময় প্রতিটি ধারণা নিজের ভাষায় এক লাইনে লিখে রাখুন। শেষে
               অধ্যায়ের মূল পয়েন্টগুলো আবার দেখে নিন এবং অনুশীলন পরীক্ষা দিয়ে
-              যাচাই করুন। (ডেমো পাঠ)
+              যাচাই করুন।
             </p>
           </div>
 
@@ -330,7 +329,7 @@ export default function LearningPage() {
               className="w-full accent-[#08749D]"
             />
             <span className="mt-1 block text-[11px] text-[#4F5B62]">
-              অগ্রগতি এই ব্রাউজারে সংরক্ষিত থাকে (ডেমো)।
+              অগ্রগতি এই ব্রাউজারে সংরক্ষিত থাকে।
             </span>
           </label>
         </section>

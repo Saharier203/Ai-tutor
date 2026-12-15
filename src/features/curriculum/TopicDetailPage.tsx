@@ -169,7 +169,7 @@ export default function TopicDetailPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[16px] font-bold text-[#181C1F]">এই টপিকের অগ্রগতি</h2>
               <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                ডেমো তথ্য
+                তথ্য
               </span>
             </div>
             {demoPercent !== null ? (
@@ -177,7 +177,7 @@ export default function TopicDetailPage() {
                 <div className="mt-4 flex items-baseline gap-2">
                   <p className="text-[28px] font-bold leading-8 text-[#181C1F]">{demoPercent}%</p>
                   <p className="text-[12px] text-[#4F5B62]">
-                    {chapterStat ? 'অধ্যায়ভিত্তিক গড় (ডেমো)' : 'বিষয়ভিত্তিক গড় (ডেমো)'}
+                    {chapterStat ? 'অধ্যায়ভিত্তিক গড়' : 'বিষয়ভিত্তিক গড়'}
                   </p>
                 </div>
                 <div
@@ -186,14 +186,14 @@ export default function TopicDetailPage() {
                   aria-valuenow={demoPercent}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label="ডেমো অগ্রগতি"
+                  aria-label="অগ্রগতি"
                 >
                   <div className="h-full rounded-full bg-[#08749D]" style={{ width: `${demoPercent}%` }} />
                 </div>
               </>
             ) : (
               <p className="mt-2 text-[13px] text-[#4F5B62]">
-                এই টপিকের জন্য এখনো কোনো ডেমো অগ্রগতি নেই।
+                এই টপিকের জন্য এখনো কোনো অগ্রগতি নেই।
               </p>
             )}
             <p className="mt-3 text-[12px] leading-5 text-[#4F5B62]">
@@ -201,7 +201,7 @@ export default function TopicDetailPage() {
               এই টপিক থেকে শুরু করতে পারেন।
             </p>
             <p className="mt-1 text-[11px] text-[#4F5B62]">
-              সর্বশেষ আপডেটের ভিত্তি: {formatBanglaDate('2026-12-10')} (ডেমো)
+              সর্বশেষ আপডেটের ভিত্তি: {formatBanglaDate('2026-12-10')}
             </p>
           </section>
 

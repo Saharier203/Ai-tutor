@@ -11,7 +11,7 @@ import {
 import { formatBanglaDate } from '../../utils/date'
 
 export default function AnswerSheetsPage() {
-  usePageTitle('উত্তরপত্র (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('উত্তরপত্র | প্রস্তুতি')
 
   const completed = DEMO_EXAMS.filter((exam) => exam.status === 'completed')
   const incomplete = DEMO_EXAMS.filter((exam) => exam.status !== 'completed')
@@ -25,7 +25,7 @@ export default function AnswerSheetsPage() {
           জমা দেওয়া উত্তরপত্র দেখুন
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          ডেমো পরীক্ষার উত্তরপত্র খুললে প্রশ্নভিত্তিক সঠিক ও আপনার উত্তর এবং
+          পরীক্ষার উত্তরপত্র খুললে প্রশ্নভিত্তিক সঠিক ও আপনার উত্তর এবং
           ব্যাখ্যা দেখা যাবে।
         </p>
       </div>
@@ -51,9 +51,7 @@ export default function AnswerSheetsPage() {
                 <span>
                   <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
                     {exam.title}
-                    <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                      ডেমো
-                    </span>
+                    
                   </span>
                   <span className="mt-0.5 block text-[12px] text-[#4F5B62]">
                     {formatBanglaDate(exam.date)} · স্কোর {exam.obtainedMarks}/
@@ -80,14 +78,12 @@ export default function AnswerSheetsPage() {
                             <span className="text-[12px] font-medium">
                               নমুনা উত্তরপত্র ছবি {index}
                             </span>
-                            <span className="rounded bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#7A5B00]">
-                              ডেমো
-                            </span>
+                            
                           </div>
                         ))}
                       </div>
                       <p className="mt-3 text-[13px] leading-6 text-[#4F5B62]">
-                        লিখিত উত্তরপত্রের নমুনা ছবি (ডেমো)। মূল্যায়নের নম্বর ও
+                        লিখিত উত্তরপত্রের নমুনা ছবি। মূল্যায়নের নম্বর ও
                         মতামত{' '}
                         <Link to="/performance" className="font-semibold text-[#08749D] hover:text-[#026AA1]">
                           পারফরম্যান্স পাতায়
@@ -162,12 +158,10 @@ export default function AnswerSheetsPage() {
           >
             <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
               {exam.title}
-              <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                ডেমো
-              </span>
+              
             </h2>
             <p className="mt-1 text-[13px] text-[#4F5B62]">
-              {formatBanglaDate(exam.date)} · এই ডেমো পরীক্ষাটি জমা দেওয়া হয়নি,
+              {formatBanglaDate(exam.date)} · এই পরীক্ষাটি জমা দেওয়া হয়নি,
               তাই এর কোনো উত্তরপত্র নেই।
             </p>
           </article>

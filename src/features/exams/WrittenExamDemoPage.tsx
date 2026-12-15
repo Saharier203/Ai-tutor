@@ -161,7 +161,7 @@ const selectClass =
   'w-full rounded-lg border border-[#DCE3E8] bg-white px-3 py-2.5 text-[14px] text-[#181C1F] outline-none focus:border-[#08749D]'
 
 export default function WrittenExamDemoPage() {
-  usePageTitle('লিখিত পরীক্ষা (ডেমো) | প্রস্তুতি')
+  usePageTitle('লিখিত পরীক্ষা | প্রস্তুতি')
 
   const [searchParams] = useSearchParams()
   const [subjectName, setSubjectName] = useState(
@@ -250,7 +250,7 @@ export default function WrittenExamDemoPage() {
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
           প্রশ্ন দেখে খাতায় লিখুন, ছবি তুলুন বা আপলোড করুন, প্রিভিউ ঘুরিয়ে দেখে
-          জমা দিন। মূল্যায়ন ও AI মতামত এখানে সিমুলেশন।
+          জমা দিন। মূল্যায়ন ও AI মতামত এখানে দেখানো হবে।
         </p>
       </div>
 
@@ -295,7 +295,7 @@ export default function WrittenExamDemoPage() {
         </div>
         {chapterName && (
           <p className="mt-2 text-[12px] text-[#4F5B62]">
-            নির্বাচিত অধ্যায়: {chapterName} — প্রশ্নগুলো এই অধ্যায়ের ওপর ভিত্তি করে সাজানো (ডেমো)।
+            নির্বাচিত অধ্যায়: {chapterName} — প্রশ্নগুলো এই অধ্যায়ের ওপর ভিত্তি করে সাজানো।
           </p>
         )}
       </section>
@@ -318,17 +318,17 @@ export default function WrittenExamDemoPage() {
         <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px]">
           {phase === 'answering' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF7FC] px-3 py-1.5 font-semibold text-[#005A7C]">
-              <Clock className="h-3.5 w-3.5" /> বর্তমান অবস্থা: উত্তর প্রস্তুত করা হচ্ছে (ডেমো)
+              <Clock className="h-3.5 w-3.5" /> বর্তমান অবস্থা: উত্তর প্রস্তুত করা হচ্ছে
             </span>
           )}
           {phase === 'processing' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-1.5 font-semibold text-[#7A5B00]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> প্রক্রিয়াকরণ চলছে (ডেমো সিমুলেশন)…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> প্রক্রিয়াকরণ চলছে…
             </span>
           )}
           {phase === 'completed' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFFAF6] px-3 py-1.5 font-semibold text-[#157363]">
-              <CheckCircle2 className="h-3.5 w-3.5" /> মূল্যায়ন সম্পন্ন (ডেমো)
+              <CheckCircle2 className="h-3.5 w-3.5" /> মূল্যায়ন সম্পন্ন
             </span>
           )}
         </div>
@@ -365,7 +365,7 @@ export default function WrittenExamDemoPage() {
                       খাতার ছবি তুলুন বা আপলোড করুন
                     </span>
                     <span className="text-[11px] text-[#4F5B62]">
-                      JPG/PNG · প্রতিটি উত্তরে একাধিক ছবি দেওয়া যাবে (ডেমো — কোথাও পাঠানো হয় না)
+                      JPG/PNG · প্রতিটি উত্তরে একাধিক ছবি দেওয়া যাবে
                     </span>
                     <input
                       type="file"
@@ -451,17 +451,17 @@ export default function WrittenExamDemoPage() {
                     </p>
                     {evaluation.reviewStatus === 'needs-review' ? (
                       <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                        শিক্ষকের পর্যালোচনা প্রয়োজন (ডেমো)
+                        শিক্ষকের পর্যালোচনা প্রয়োজন
                       </span>
                     ) : (
                       <span className="rounded-md bg-[#EFFAF6] px-2 py-0.5 text-[11px] font-bold text-[#157363]">
-                        মূল্যায়ন সম্পন্ন (ডেমো)
+                        মূল্যায়ন সম্পন্ন
                       </span>
                     )}
                   </div>
                   <div>
                     <div className="flex items-center justify-between text-[12px] text-[#4F5B62]">
-                      <span>AI আত্মবিশ্বাস (ডেমো)</span>
+                      <span>AI আত্মবিশ্বাস</span>
                       <span className="font-semibold">{evaluation.confidence}%</span>
                     </div>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#EEF1F4]">
@@ -472,7 +472,7 @@ export default function WrittenExamDemoPage() {
                     </div>
                   </div>
                   <div className="rounded-lg border border-[#EEF1F4] bg-[#F7F9FD] px-3 py-2.5">
-                    <p className="text-[12px] font-bold text-[#181C1F]">শনাক্ত করা উত্তর (ডেমো)</p>
+                    <p className="text-[12px] font-bold text-[#181C1F]">শনাক্ত করা উত্তর</p>
                     <p className="mt-0.5 text-[13px] leading-6 text-[#4F5B62]">
                       {evaluation.detectedAnswer}
                     </p>
@@ -488,7 +488,7 @@ export default function WrittenExamDemoPage() {
                     </ul>
                   ) : (
                     <p className="flex items-center gap-1.5 text-[13px] text-[#157363]">
-                      <CheckCircle2 className="h-4 w-4" /> কোনো ভুল পাওয়া যায়নি (ডেমো)
+                      <CheckCircle2 className="h-4 w-4" /> কোনো ভুল পাওয়া যায়নি
                     </p>
                   )}
                   <p className="flex items-start gap-1.5 text-[13px] leading-6 text-[#4F5B62]">
@@ -499,7 +499,7 @@ export default function WrittenExamDemoPage() {
                     </span>
                   </p>
                   <div className="rounded-lg border border-[#BFE3D2] bg-[#EFFAF6] px-3 py-2.5">
-                    <p className="text-[12px] font-bold text-[#14532D]">সাজেস্টেড উত্তর (ডেমো)</p>
+                    <p className="text-[12px] font-bold text-[#14532D]">সাজেস্টেড উত্তর</p>
                     <p className="mt-0.5 text-[13px] leading-6 text-[#14532D]">
                       {evaluation.suggestedAnswer}
                     </p>
@@ -524,7 +524,7 @@ export default function WrittenExamDemoPage() {
           </button>
           {uploadedCount === 0 && (
             <p className="text-[12px] text-[#4F5B62]">
-              জমা দেওয়ার আগে অন্তত একটি উত্তরের ছবি যোগ করুন (ডেমো)।
+              জমা দেওয়ার আগে অন্তত একটি উত্তরের ছবি যোগ করুন।
             </p>
           )}
         </div>
@@ -533,11 +533,10 @@ export default function WrittenExamDemoPage() {
       {phase === 'completed' && (
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
           <p className="text-[14px] font-bold text-[#181C1F]">
-            মোট (ডেমো): {awardedTotal}/{totalMarks} নম্বর
+            মোট: {awardedTotal}/{totalMarks} নম্বর
           </p>
           <p className="mt-1 text-[12px] leading-5 text-[#4F5B62]">
-            এই নম্বর ও মতামত সিমুলেশন — প্রকৃত AI মূল্যায়ন নয় এবং কোথাও সংরক্ষিত
-            হয়নি।
+            এই নম্বর ও মতামত কোথাও সংরক্ষিত হয়নি।
           </p>
         </section>
       )}

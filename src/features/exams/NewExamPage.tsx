@@ -35,7 +35,7 @@ const selectClass =
   'w-full rounded-lg border border-[#DCE3E8] bg-white px-3 py-2.5 text-[14px] text-[#181C1F] outline-none focus:border-[#08749D]'
 
 export default function NewExamPage() {
-  usePageTitle('নতুন পরীক্ষা (ডেমো) | প্রস্তুতি')
+  usePageTitle('নতুন পরীক্ষা | প্রস্তুতি')
 
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -237,7 +237,7 @@ export default function NewExamPage() {
           অনুশীলন পরীক্ষা সাজান
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          বিষয় ও অধ্যায় বেছে পরীক্ষা শুরু করুন। প্রশ্নগুলো এখন ডেমো ব্যাংক থেকে
+          বিষয় ও অধ্যায় বেছে পরীক্ষা শুরু করুন। প্রশ্নগুলো এখন ব্যাংক থেকে
           আসে — প্রকৃত স্কোর সংরক্ষিত হয় না।
         </p>
       </div>
@@ -273,7 +273,7 @@ export default function NewExamPage() {
                     {examType === 'mcq' && <CheckCircle2 className="h-4 w-4 text-[#157363]" />}
                   </span>
                   <span className="mt-1 block text-[12px] leading-5 text-[#4F5B62]">
-                    বহুনির্বাচনী প্রশ্ন, টাইমার ও তাৎক্ষণিক ডেমো স্কোর।
+                    বহুনির্বাচনী প্রশ্ন, টাইমার ও তাৎক্ষণিক স্কোর।
                   </span>
                 </button>
                 <button
@@ -289,13 +289,11 @@ export default function NewExamPage() {
                   <span className="flex items-center gap-2 text-[14px] font-bold text-[#181C1F]">
                     <FileText className="h-5 w-5 text-[#08749D]" />
                     লিখিত পরীক্ষা
-                    <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                      ডেমো
-                    </span>
+                    
                     {examType === 'written' && <CheckCircle2 className="h-4 w-4 text-[#157363]" />}
                   </span>
                   <span className="mt-1 block text-[12px] leading-5 text-[#4F5B62]">
-                    খাতায় লিখে ছবি আপলোড করুন; মূল্যায়ন সিমুলেশন দেখানো হবে।
+                    খাতায় লিখে ছবি আপলোড করুন; মূল্যায়ন দেখানো হবে।
                   </span>
                 </button>
               </div>
@@ -367,7 +365,7 @@ export default function NewExamPage() {
               {examType === 'mcq' && (
                 <label className="block">
                   <span className="mb-1.5 block text-[13px] font-semibold text-[#181C1F]">
-                    প্রশ্ন সংখ্যা (ডেমো)
+                    প্রশ্ন সংখ্যা
                   </span>
                   <select
                     className={selectClass}
@@ -381,7 +379,7 @@ export default function NewExamPage() {
                     ))}
                   </select>
                   <span className="mt-1 block text-[11px] text-[#4F5B62]">
-                    ডেমো ব্যাংকে প্রতি বিষয়ে ৬টি প্রশ্ন আছে; এর বেশি চাইলে যতগুলো
+                    ব্যাংকে প্রতি বিষয়ে ৬টি প্রশ্ন আছে; এর বেশি চাইলে যতগুলো
                     আছে ততগুলোই আসবে।
                   </span>
                 </label>
@@ -395,13 +393,13 @@ export default function NewExamPage() {
                   নির্দেশনা: প্রতি প্রশ্নের জন্য প্রায় ১ মিনিট। প্রশ্ন প্যালেট
                   থেকে যেকোনো প্রশ্নে যেতে পারবেন, "রিভিউয়ের জন্য চিহ্নিত" করে
                   পরে ফিরে আসতে পারবেন। জমা দেওয়ার আগে নিশ্চিতকরণ দেখানো হবে।
-                  এই ডেমো স্কোরটি সংরক্ষিত হয় না — প্রকৃত ফলাফল নয়।
+                  এই স্কোরটি সংরক্ষিত হয় না — প্রকৃত ফলাফল নয়।
                 </span>
               ) : (
                 <span>
                   নির্দেশনা: লিখিত প্রশ্ন খাতায় লিখে ছবি তুলুন বা আপলোড করুন,
                   প্রিভিউ ঘুরিয়ে দেখে জমা দিন। মূল্যায়ন ও AI মতামত এখানে
-                  সিমুলেশন — প্রকৃত মূল্যায়ন নয়।
+                  দেখানো হবে।
                 </span>
               )}
             </div>

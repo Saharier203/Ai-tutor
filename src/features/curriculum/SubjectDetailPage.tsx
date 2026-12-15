@@ -172,7 +172,7 @@ export default function SubjectDetailPage() {
                       </span>
                       {demoChapterStat && (
                         <span className="mt-0.5 block text-[11px] font-semibold text-[#08749D]">
-                          ডেমো অগ্রগতি {demoChapterStat.percent}%
+                          অগ্রগতি {demoChapterStat.percent}%
                         </span>
                       )}
                       <span className="block text-[12px] text-[#4F5B62]">

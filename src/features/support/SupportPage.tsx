@@ -17,7 +17,7 @@ interface DemoComplaint {
   status: string
 }
 
-const CATEGORIES = ['পরীক্ষার সমস্যা', 'অ্যাকাউন্ট সমস্যা', 'পেমেন্ট (ডেমো)', 'অন্যান্য']
+const CATEGORIES = ['পরীক্ষার সমস্যা', 'অ্যাকাউন্ট সমস্যা', 'পেমেন্ট', 'অন্যান্য']
 
 export default function SupportPage() {
   usePageTitle('সহায়তা | প্রস্তুতি')
@@ -47,7 +47,7 @@ export default function SupportPage() {
       subject: subject.trim(),
       message: message.trim(),
       date: new Date().toISOString().slice(0, 10),
-      status: 'গৃহীত (ডেমো)',
+      status: 'গৃহীত',
     }
     setComplaints((previous) => {
       const next = [complaint, ...previous]
@@ -79,14 +79,14 @@ export default function SupportPage() {
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <MessageSquareWarning className="h-5 w-5 text-[#08749D]" />
-            <h2 className="text-[16px] font-bold text-[#181C1F]">অভিযোগ জমা দিন (ডেমো)</h2>
+            <h2 className="text-[16px] font-bold text-[#181C1F]">অভিযোগ জমা দিন</h2>
           </div>
           <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
             {formError && <FormAlert message={formError} />}
             {submitted && (
               <p className="flex items-center gap-2 rounded-lg border border-[#CDE8E1] bg-[#EFFAF6] px-3 py-2 text-[12px] font-medium text-[#157363]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
-                ডেমো অভিযোগটি তালিকায় যোগ করা হয়েছে — কোথাও পাঠানো হয়নি।
+                অভিযোগটি তালিকায় যোগ করা হয়েছে — কোথাও পাঠানো হয়নি।
               </p>
             )}
 
@@ -140,7 +140,7 @@ export default function SupportPage() {
 
             <button type="submit" className="primary-button h-11 w-full px-4 sm:w-auto">
               <Send className="h-4 w-4" />
-              অভিযোগ জমা দিন (ডেমো)
+              অভিযোগ জমা দিন
             </button>
           </form>
         </section>
@@ -158,10 +158,10 @@ export default function SupportPage() {
             hello@prostuti.app
           </a>
 
-          <h3 className="mt-6 text-[14px] font-bold text-[#181C1F]">আগের অভিযোগসমূহ (ডেমো)</h3>
+          <h3 className="mt-6 text-[14px] font-bold text-[#181C1F]">আগের অভিযোগসমূহ</h3>
           {complaints.length === 0 ? (
             <p className="mt-2 text-[13px] text-[#4F5B62]">
-              এখনো কোনো ডেমো অভিযোগ জমা দেওয়া হয়নি। ফর্ম পূরণ করলে এখানে দেখা যাবে।
+              এখনো কোনো অভিযোগ জমা দেওয়া হয়নি। ফর্ম পূরণ করলে এখানে দেখা যাবে।
             </p>
           ) : (
             <ul className="mt-3 space-y-2">

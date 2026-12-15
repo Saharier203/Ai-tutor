@@ -36,7 +36,7 @@ const PLANS: DemoPlan[] = [
     priceLabel: '৳১৯৯/মাস',
     priceBdt: 199,
     tagline: 'নিয়মিত অনুশীলনের জন্য',
-    features: ['বেশি MCQ অনুশীলন', 'সব ডেমো বই', 'বিস্তারিত অগ্রগতি'],
+    features: ['বেশি MCQ অনুশীলন', 'সব বই', 'বিস্তারিত অগ্রগতি'],
   },
   {
     id: 'premium',
@@ -44,7 +44,7 @@ const PLANS: DemoPlan[] = [
     priceLabel: '৳৪৯৯/মাস',
     priceBdt: 499,
     tagline: 'সব সুবিধা একসাথে',
-    features: ['সীমাহীন MCQ অনুশীলন', 'লিখিত মূল্যায়ন ক্রেডিট', 'AI মতামত (ডেমো)', 'অগ্রাধিকার সহায়তা'],
+    features: ['সীমাহীন MCQ অনুশীলন', 'লিখিত মূল্যায়ন ক্রেডিট', 'AI মতামত', 'অগ্রাধিকার সহায়তা'],
   },
 ]
 
@@ -64,19 +64,19 @@ const INITIAL_HISTORY: DemoPayment[] = [
     amountLabel: '৳০',
     method: '—',
     date: '2026-12-01',
-    status: 'সম্পন্ন (ডেমো)',
+    status: 'সম্পন্ন',
   },
 ]
 
 const COMPARISON: { feature: string; free: string; basic: string; premium: string }[] = [
-  { feature: 'MCQ অনুশীলন', free: 'সীমিত (সপ্তাহে ১০টি ডেমো)', basic: 'বেশি (সপ্তাহে ৫০টি ডেমো)', premium: 'সীমাহীন (ডেমো)' },
-  { feature: 'লিখিত গ্রেডিং ক্রেডিট', free: '০টি', basic: 'মাসে ২টি (ডেমো)', premium: 'মাসে ১০টি (ডেমো)' },
+  { feature: 'MCQ অনুশীলন', free: 'সীমিত (সপ্তাহে ১০টি)', basic: 'বেশি (সপ্তাহে ৫০টি)', premium: 'সীমাহীন' },
+  { feature: 'লিখিত গ্রেডিং ক্রেডিট', free: '০টি', basic: 'মাসে ২টি', premium: 'মাসে ১০টি' },
   { feature: 'অগ্রগতি বিশ্লেষণ', free: 'মৌলিক', basic: 'বিস্তারিত', premium: 'সবচেয়ে বিস্তারিত' },
-  { feature: 'বিজ্ঞাপন', free: 'থাকবে', basic: 'থাকবে না (ডেমো)', premium: 'থাকবে না (ডেমো)' },
+  { feature: 'বিজ্ঞাপন', free: 'থাকবে', basic: 'থাকবে না', premium: 'থাকবে না' },
 ]
 
 export default function SubscriptionPage() {
-  usePageTitle('সাবস্ক্রিপশন (ডেমো প্রিভিউ) | প্রস্তুতি')
+  usePageTitle('সাবস্ক্রিপশন | প্রস্তুতি')
 
   const [selectedPlan, setSelectedPlan] = useState<DemoPlan | null>(null)
   const [method, setMethod] = useState<'bkash' | 'card'>('bkash')
@@ -109,9 +109,9 @@ export default function SubscriptionPage() {
           id: txnId,
           planNameBn: `${selectedPlan.nameBn} প্ল্যান`,
           amountLabel: selectedPlan.priceLabel,
-          method: method === 'bkash' ? 'বিকাশ (ডেমো)' : 'কার্ড (ডেমো)',
+          method: method === 'bkash' ? 'বিকাশ' : 'কার্ড',
           date: new Date().toISOString().slice(0, 10),
-          status: 'সম্পন্ন (ডেমো)',
+          status: 'সম্পন্ন',
         },
         ...previous,
       ])
@@ -127,7 +127,7 @@ export default function SubscriptionPage() {
           আপনার প্ল্যান ও ব্যবহার
         </h1>
         <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-[#4F5B62]">
-          প্ল্যান, ব্যবহার ও পেমেন্ট ইতিহাসের ডেমো প্রিভিউ এখানে দেখানো হচ্ছে।
+          প্ল্যান, ব্যবহার ও পেমেন্ট ইতিহাসের প্রিভিউ এখানে দেখানো হচ্ছে।
         </p>
       </div>
 
@@ -136,9 +136,7 @@ export default function SubscriptionPage() {
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]">
           বর্তমান প্ল্যান: ফ্রি
-          <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-            ডেমো
-          </span>
+          
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
@@ -146,14 +144,14 @@ export default function SubscriptionPage() {
             <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">প্রযোজ্য নয় (ফ্রি)</p>
           </div>
           <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
-            <p className="text-[12px] font-medium text-[#4F5B62]">MCQ ব্যবহার (এই সপ্তাহ, ডেমো)</p>
+            <p className="text-[12px] font-medium text-[#4F5B62]">MCQ ব্যবহার (এই সপ্তাহ,)</p>
             <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">৪ / ১০টি</p>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
               <div className="h-full rounded-full bg-[#08749D]" style={{ width: '40%' }} />
             </div>
           </div>
           <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
-            <p className="text-[12px] font-medium text-[#4F5B62]">লিখিত গ্রেডিং ক্রেডিট (ডেমো)</p>
+            <p className="text-[12px] font-medium text-[#4F5B62]">লিখিত গ্রেডিং ক্রেডিট</p>
             <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">০টি বাকি</p>
           </div>
         </div>
@@ -176,7 +174,7 @@ export default function SubscriptionPage() {
                 {plan.id === 'premium' && <Crown className="h-5 w-5 text-[#B8860B]" />}
                 {plan.id === 'basic' && (
                   <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
-                    জনপ্রিয় (ডেমো)
+                    জনপ্রিয়
                   </span>
                 )}
               </div>
@@ -204,7 +202,7 @@ export default function SubscriptionPage() {
                   onClick={() => openPlan(plan)}
                   className="primary-button mt-4 h-11 w-full px-4"
                 >
-                  আপগ্রেড করুন (ডেমো)
+                  আপগ্রেড করুন
                 </button>
               )}
             </article>
@@ -217,7 +215,7 @@ export default function SubscriptionPage() {
         className="overflow-x-auto rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6"
       >
         <h2 id="compare-heading" className="text-[16px] font-bold text-[#181C1F]">
-          প্ল্যান তুলনা (ডেমো)
+          প্ল্যান তুলনা
         </h2>
         <table className="mt-3 w-full min-w-[520px] text-left text-[13px]">
           <thead>
@@ -254,9 +252,7 @@ export default function SubscriptionPage() {
               <div>
                 <p className="text-[13px] font-semibold text-[#181C1F]">
                   {payment.planNameBn}
-                  <span className="ml-2 rounded bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#7A5B00]">
-                    ডেমো
-                  </span>
+                  
                 </p>
                 <p className="text-[12px] text-[#4F5B62]">
                   {formatBanglaDate(payment.date)} · {payment.method}
@@ -276,7 +272,7 @@ export default function SubscriptionPage() {
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
-          aria-label="ডেমো পেমেন্ট"
+          aria-label="পেমেন্ট"
         >
           <div className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
@@ -285,7 +281,7 @@ export default function SubscriptionPage() {
                   {selectedPlan.nameBn} প্ল্যান — {selectedPlan.priceLabel}
                 </h2>
                 <p className="mt-0.5 text-[12px] font-semibold text-[#7A5B00]">
-                  ডেমো পেমেন্ট — কোনো প্রকৃত লেনদেন হবে না
+                  পেমেন্ট — কোনো প্রকৃত লেনদেন হবে না
                 </p>
               </div>
               <button
@@ -303,11 +299,11 @@ export default function SubscriptionPage() {
               <div className="mt-5 text-center">
                 <Check className="mx-auto h-10 w-10 text-[#157363]" />
                 <p className="mt-2 text-[15px] font-bold text-[#181C1F]">
-                  ডেমো পেমেন্ট সম্পন্ন
+                  পেমেন্ট সম্পন্ন
                 </p>
                 <p className="mt-1 text-[13px] leading-6 text-[#4F5B62]">
-                  এটি সিমুলেশন — কোনো টাকা কাটা হয়নি এবং প্ল্যান সক্রিয় করা
-                  হয়নি। নিচের ইতিহাসে ডেমো লেনদেনটি যোগ করা হয়েছে।
+                  কোনো টাকা কাটা হয়নি এবং প্ল্যান সক্রিয় করা হয়নি।
+                  নিচের ইতিহাসে লেনদেনটি যোগ করা হয়েছে।
                 </p>
                 <button
                   type="button"
@@ -320,7 +316,7 @@ export default function SubscriptionPage() {
             ) : (
               <>
                 <fieldset className="mt-4">
-                  <legend className="text-[13px] font-semibold text-[#181C1F]">পেমেন্ট মাধ্যম (ডেমো)</legend>
+                  <legend className="text-[13px] font-semibold text-[#181C1F]">পেমেন্ট মাধ্যম</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <button
                       type="button"
@@ -333,7 +329,7 @@ export default function SubscriptionPage() {
                       }`}
                     >
                       <Smartphone className="h-4 w-4" />
-                      বিকাশ (ডেমো)
+                      বিকাশ
                     </button>
                     <button
                       type="button"
@@ -346,14 +342,14 @@ export default function SubscriptionPage() {
                       }`}
                     >
                       <CreditCard className="h-4 w-4" />
-                      কার্ড (ডেমো)
+                      কার্ড
                     </button>
                   </div>
                 </fieldset>
 
                 <label className="mt-4 block">
                   <span className="mb-1.5 block text-[13px] font-semibold text-[#181C1F]">
-                    {method === 'bkash' ? 'বিকাশ নম্বর (ডেমো)' : 'কার্ড নম্বর (ডেমো)'}
+                    {method === 'bkash' ? 'বিকাশ নম্বর' : 'কার্ড নম্বর'}
                   </span>
                   <input
                     value={payInput}
@@ -376,12 +372,12 @@ export default function SubscriptionPage() {
                   {phase === 'processing' ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      প্রক্রিয়াকরণ হচ্ছে (ডেমো)…
+                      প্রক্রিয়াকরণ হচ্ছে…
                     </>
                   ) : (
                     <>
                       <CreditCard className="h-4 w-4" />
-                      {selectedPlan.priceLabel} পেমেন্ট করুন (ডেমো)
+                      {selectedPlan.priceLabel} পেমেন্ট করুন
                     </>
                   )}
                 </button>
@@ -394,7 +390,7 @@ export default function SubscriptionPage() {
       <p className="flex items-start gap-1.5 text-[11px] leading-5 text-[#4F5B62]">
         <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         প্রকৃত পেমেন্ট API এখনো নেই। উপরের সব মূল্য, ব্যবহারের সংখ্যা ও লেনদেন
-        ডেমো প্রিভিউয়ের জন্য।
+        প্রিভিউয়ের জন্য।
       </p>
     </div>
   )

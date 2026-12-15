@@ -26,7 +26,7 @@ export interface DemoExamRecord {
 export const DEMO_EXAMS: DemoExamRecord[] = [
   {
     id: 'demo-exam-1',
-    title: 'ডেমো পরীক্ষা: গণিত — সংখ্যা পদ্ধতি',
+    title: 'পরীক্ষা: গণিত — সংখ্যা পদ্ধতি',
     subjectName: 'Mathematics',
     subjectNameBn: 'গণিত',
     date: '2026-12-10',
@@ -40,7 +40,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
   },
   {
     id: 'demo-exam-2',
-    title: 'ডেমো পরীক্ষা: পদার্থবিজ্ঞান — গতি',
+    title: 'পরীক্ষা: পদার্থবিজ্ঞান — গতি',
     subjectName: 'Physics',
     subjectNameBn: 'পদার্থবিজ্ঞান',
     date: '2026-12-08',
@@ -54,7 +54,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
   },
   {
     id: 'demo-exam-3',
-    title: 'ডেমো পরীক্ষা: রসায়ন — পদার্থ ও তার অবস্থা',
+    title: 'পরীক্ষা: রসায়ন — পদার্থ ও তার অবস্থা',
     subjectName: 'Chemistry',
     subjectNameBn: 'রসায়ন',
     date: '2026-12-05',
@@ -68,7 +68,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
   },
   {
     id: 'demo-exam-4',
-    title: 'ডেমো পরীক্ষা: গণিত — বীজগণিতের ধারণা',
+    title: 'পরীক্ষা: গণিত — বীজগণিতের ধারণা',
     subjectName: 'Mathematics',
     subjectNameBn: 'গণিত',
     date: '2026-12-01',
@@ -82,7 +82,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
   },
   {
     id: 'demo-exam-5',
-    title: 'ডেমো পরীক্ষা: পদার্থবিজ্ঞান — ভৌত রাশি ও পরিমাপ',
+    title: 'পরীক্ষা: পদার্থবিজ্ঞান — ভৌত রাশি ও পরিমাপ',
     subjectName: 'Physics',
     subjectNameBn: 'পদার্থবিজ্ঞান',
     date: '2026-11-27',
@@ -96,7 +96,7 @@ export const DEMO_EXAMS: DemoExamRecord[] = [
   },
   {
     id: 'demo-exam-6',
-    title: 'ডেমো লিখিত পরীক্ষা: রসায়ন — পদার্থ ও তার অবস্থা',
+    title: 'লিখিত পরীক্ষা: রসায়ন — পদার্থ ও তার অবস্থা',
     subjectName: 'Chemistry',
     subjectNameBn: 'রসায়ন',
     date: '2026-12-12',
@@ -228,18 +228,18 @@ export interface DemoChapterStat {
   chapterName: string
   chapterNameBn: string
   subjectNameBn: string
-  /** Demo average percent for this chapter. */
+  /** average percent for this chapter. */
   percent: number
 }
 
 /** Fictional per-chapter demo performance, keyed to the demo chapter names. */
 export const DEMO_CHAPTER_STATS: DemoChapterStat[] = [
-  { chapterName: 'Demo: Number System', chapterNameBn: 'ডেমো: সংখ্যা পদ্ধতি', subjectNameBn: 'গণিত', percent: 80 },
-  { chapterName: 'Demo: Algebra Basics', chapterNameBn: 'ডেমো: বীজগণিতের ধারণা', subjectNameBn: 'গণিত', percent: 50 },
-  { chapterName: 'Demo: Physical Quantities and Measurement', chapterNameBn: 'ডেমো: ভৌত রাশি ও পরিমাপ', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 55 },
-  { chapterName: 'Demo: Motion', chapterNameBn: 'ডেমো: গতি', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 65 },
-  { chapterName: 'Demo: Matter and Its States', chapterNameBn: 'ডেমো: পদার্থ ও তার অবস্থা', subjectNameBn: 'রসায়ন', percent: 90 },
-  { chapterName: 'Demo: Atomic Structure', chapterNameBn: 'ডেমো: পরমাণুর গঠন', subjectNameBn: 'রসায়ন', percent: 85 },
+  { chapterName: 'Number System', chapterNameBn: ': সংখ্যা পদ্ধতি', subjectNameBn: 'গণিত', percent: 80 },
+  { chapterName: 'Algebra Basics', chapterNameBn: ': বীজগণিতের ধারণা', subjectNameBn: 'গণিত', percent: 50 },
+  { chapterName: 'Physical Quantities and Measurement', chapterNameBn: ': ভৌত রাশি ও পরিমাপ', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 55 },
+  { chapterName: 'Motion', chapterNameBn: ': গতি', subjectNameBn: 'পদার্থবিজ্ঞান', percent: 65 },
+  { chapterName: 'Matter and Its States', chapterNameBn: ': পদার্থ ও তার অবস্থা', subjectNameBn: 'রসায়ন', percent: 90 },
+  { chapterName: 'Atomic Structure', chapterNameBn: ': পরমাণুর গঠন', subjectNameBn: 'রসায়ন', percent: 85 },
 ]
 
 export const DEMO_INSIGHTS: string[] = [
