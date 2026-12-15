@@ -37,6 +37,7 @@ export interface PublicClass {
   nameBn: string;
   order: number;
   isActive: boolean;
+  description?: string;
 }
 
 export interface PublicCurriculumVersion {
@@ -46,6 +47,8 @@ export interface PublicCurriculumVersion {
   nameBn: string;
   order: number;
   isActive: boolean;
+  year?: number;
+  language?: 'bn' | 'en';
 }
 
 export interface PublicSubject {
@@ -55,6 +58,8 @@ export interface PublicSubject {
   nameBn: string;
   order: number;
   isActive: boolean;
+  description?: string;
+  icon?: string;
 }
 
 export interface PublicChapter {
@@ -64,6 +69,8 @@ export interface PublicChapter {
   nameBn: string;
   order: number;
   isActive: boolean;
+  chapterNumber?: number;
+  description?: string;
 }
 
 export interface PublicTopic {
@@ -103,6 +110,7 @@ function toPublicClass(doc: ClassDocument): PublicClass {
     nameBn: doc.nameBn,
     order: doc.order,
     isActive: doc.isActive,
+    ...(doc.description !== undefined ? { description: doc.description } : {}),
   };
 }
 
@@ -114,6 +122,8 @@ function toPublicVersion(doc: CurriculumVersionDocument): PublicCurriculumVersio
     nameBn: doc.nameBn,
     order: doc.order,
     isActive: doc.isActive,
+    ...(doc.year !== undefined ? { year: doc.year } : {}),
+    ...(doc.language !== undefined ? { language: doc.language } : {}),
   };
 }
 
@@ -125,6 +135,8 @@ function toPublicSubject(doc: SubjectDocument): PublicSubject {
     nameBn: doc.nameBn,
     order: doc.order,
     isActive: doc.isActive,
+    ...(doc.description !== undefined ? { description: doc.description } : {}),
+    ...(doc.icon !== undefined ? { icon: doc.icon } : {}),
   };
 }
 
@@ -136,6 +148,8 @@ function toPublicChapter(doc: ChapterDocument): PublicChapter {
     nameBn: doc.nameBn,
     order: doc.order,
     isActive: doc.isActive,
+    ...(doc.chapterNumber !== undefined ? { chapterNumber: doc.chapterNumber } : {}),
+    ...(doc.description !== undefined ? { description: doc.description } : {}),
   };
 }
 
@@ -291,7 +305,7 @@ export async function createClass(input: CreateClassInput): Promise<PublicClass>
     throw new CurriculumError(CLASS_NAME_TAKEN, 409);
   }
   try {
-    const doc = await Class.create({ name: input.name, nameBn: input.nameBn, order: input.order });
+    const doc = await Class.create({ name: input.name, nameBn: input.nameBn, order: input.order, description: input.description });
     return toPublicClass(doc);
   } catch (err) {
     if (isDuplicateKeyError(err)) {
@@ -317,6 +331,8 @@ export async function createCurriculumVersion(
       name: input.name,
       nameBn: input.nameBn,
       order: input.order,
+      year: input.year,
+      language: input.language,
     });
     return toPublicVersion(doc);
   } catch (err) {
@@ -342,6 +358,8 @@ export async function createSubject(input: CreateSubjectInput): Promise<PublicSu
       name: input.name,
       nameBn: input.nameBn,
       order: input.order,
+      description: input.description,
+      icon: input.icon,
     });
     return toPublicSubject(doc);
   } catch (err) {
@@ -366,6 +384,8 @@ export async function createChapter(input: CreateChapterInput): Promise<PublicCh
       name: input.name,
       nameBn: input.nameBn,
       order: input.order,
+      chapterNumber: input.chapterNumber,
+      description: input.description,
     });
     return toPublicChapter(doc);
   } catch (err) {
@@ -538,11 +558,19 @@ export async function updateTopic(id: string, patch: UpdateInput): Promise<Publi
 }
 
 function applyPatch(
-  doc: { name: string; nameBn: string; order: number; isActive: boolean },
+  doc: {
+    name: string; nameBn: string; order: number; isActive: boolean;
+    description?: string; icon?: string; chapterNumber?: number; year?: number; language?: 'bn' | 'en';
+  },
   patch: UpdateInput
 ): void {
   if (patch.name !== undefined) doc.name = patch.name;
   if (patch.nameBn !== undefined) doc.nameBn = patch.nameBn;
   if (patch.order !== undefined) doc.order = patch.order;
   if (patch.isActive !== undefined) doc.isActive = patch.isActive;
+  if (patch.description !== undefined) doc.description = patch.description;
+  if (patch.icon !== undefined) doc.icon = patch.icon;
+  if (patch.chapterNumber !== undefined) doc.chapterNumber = patch.chapterNumber;
+  if (patch.year !== undefined) doc.year = patch.year;
+  if (patch.language !== undefined) doc.language = patch.language;
 }

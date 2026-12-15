@@ -37,6 +37,7 @@ export function createAdminRouter(config: AppConfig): Router {
 
   // Users
   router.get('/users', ...staff, async (req, res, next) => { const q = parse(adminListQuerySchema, req.query, res); if (!q) return; await send(res, next, 200, () => svc.listUsers(q)); });
+  router.get('/users/:userId', ...staff, async (req, res, next) => { await send(res, next, 200, () => svc.getUserDetail(String(req.params.userId))); });
   router.patch('/users/:userId/status', ...staff, async (req, res, next) => { const b = parse(userStatusSchema, req.body, res); if (!b) return; await send(res, next, 200, () => svc.setUserActive(String(req.params.userId), b.isActive, actorOf(req))); });
 
   // Plans & payments (view/review only — no gateway activation)
@@ -44,6 +45,7 @@ export function createAdminRouter(config: AppConfig): Router {
   router.post('/plans', ...staff, async (req, res, next) => { const b = parse(planSchema, req.body, res); if (!b) return; await send(res, next, 201, () => svc.createPlan(b, actorOf(req))); });
   router.patch('/plans/:planId', ...staff, async (req, res, next) => { const b = parse(planSchema.partial(), req.body, res); if (!b) return; await send(res, next, 200, () => svc.updatePlan(String(req.params.planId), b, actorOf(req))); });
   router.get('/payments', ...staff, async (req, res, next) => { const q = parse(paymentListQuerySchema, req.query, res); if (!q) return; await send(res, next, 200, () => svc.listPayments(q)); });
+  router.get('/payments/:paymentId', ...staff, async (req, res, next) => { await send(res, next, 200, () => svc.getPaymentDetail(String(req.params.paymentId))); });
   router.post('/payments/:paymentId/refund-review', ...staff, async (req, res, next) => { await send(res, next, 200, () => svc.requestRefundReview(String(req.params.paymentId), actorOf(req))); });
 
   // Complaints
@@ -53,10 +55,13 @@ export function createAdminRouter(config: AppConfig): Router {
   // Resources / content / notifications
   router.get('/resources', ...staff, async (_req, res, next) => { await send(res, next, 200, () => svc.listResources()); });
   router.post('/resources', ...staff, async (req, res, next) => { const b = parse(resourceSchema, req.body, res); if (!b) return; await send(res, next, 201, () => svc.createResource(b, actorOf(req))); });
+  router.patch('/resources/:resourceId', ...staff, async (req, res, next) => { const b = parse(resourceSchema.partial(), req.body, res); if (!b) return; await send(res, next, 200, () => svc.updateResource(String(req.params.resourceId), b, actorOf(req))); });
   router.get('/content', ...staff, async (_req, res, next) => { await send(res, next, 200, () => svc.listContents()); });
   router.post('/content', ...staff, async (req, res, next) => { const b = parse(contentSchema, req.body, res); if (!b) return; await send(res, next, 201, () => svc.createContent(b, actorOf(req))); });
+  router.patch('/content/:contentId', ...staff, async (req, res, next) => { const b = parse(contentSchema.partial(), req.body, res); if (!b) return; await send(res, next, 200, () => svc.updateContent(String(req.params.contentId), b, actorOf(req))); });
   router.get('/notifications', ...staff, async (_req, res, next) => { await send(res, next, 200, () => svc.listNotifications()); });
   router.post('/notifications', ...staff, async (req, res, next) => { const b = parse(notificationSchema, req.body, res); if (!b) return; await send(res, next, 201, () => svc.createNotification(b, actorOf(req))); });
+  router.patch('/notifications/:notificationId', ...staff, async (req, res, next) => { const b = parse(notificationSchema.partial(), req.body, res); if (!b) return; await send(res, next, 200, () => svc.updateNotification(String(req.params.notificationId), b, actorOf(req))); });
 
   // Reports & audit
   router.get('/reports/summary', ...staff, async (_req, res, next) => { await send(res, next, 200, () => svc.reportsSummary()); });

@@ -80,11 +80,15 @@ export const subjectsListQuerySchema = z
   })
   .strict();
 
+const optionalText = (field: string) =>
+  z.string({ message: `${field} must be a string` }).trim().max(1000, `${field} is too long`).optional();
+
 export const createClassSchema = z
   .object({
     name: requiredName('name'),
     nameBn: requiredName('nameBn'),
     order: requiredOrder(),
+    description: optionalText('description'),
   })
   .strict();
 
@@ -94,6 +98,8 @@ export const createCurriculumVersionSchema = z
     name: requiredName('name'),
     nameBn: requiredName('nameBn'),
     order: requiredOrder(),
+    year: z.number({ message: 'year must be a number' }).int().min(2000).max(2100).optional(),
+    language: z.enum(['bn', 'en'], { message: 'language must be bn or en' }).optional(),
   })
   .strict();
 
@@ -103,6 +109,8 @@ export const createSubjectSchema = z
     name: requiredName('name'),
     nameBn: requiredName('nameBn'),
     order: requiredOrder(),
+    description: optionalText('description'),
+    icon: z.string({ message: 'icon must be a string' }).trim().max(500).optional(),
   })
   .strict();
 
@@ -112,6 +120,8 @@ export const createChapterSchema = z
     name: requiredName('name'),
     nameBn: requiredName('nameBn'),
     order: requiredOrder(),
+    chapterNumber: z.number({ message: 'chapterNumber must be a number' }).int().min(0).optional(),
+    description: optionalText('description'),
   })
   .strict();
 
@@ -131,6 +141,11 @@ export const updateSchema = z
     nameBn: optionalName('nameBn'),
     order: requiredOrder().optional(),
     isActive: z.boolean({ message: 'isActive must be a boolean' }).optional(),
+    description: optionalText('description'),
+    icon: z.string({ message: 'icon must be a string' }).trim().max(500).optional(),
+    chapterNumber: z.number({ message: 'chapterNumber must be a number' }).int().min(0).optional(),
+    year: z.number({ message: 'year must be a number' }).int().min(2000).max(2100).optional(),
+    language: z.enum(['bn', 'en'], { message: 'language must be bn or en' }).optional(),
   })
   .strict()
   .refine((obj) => Object.keys(obj).length > 0, {

@@ -5,6 +5,9 @@ import { Question } from '../questions/question.model';
 import { isEligibleForAiGrading } from '../questions/question.validation';
 import { Evaluation, canTransitionEvaluation, type EvaluationDocument, type EvaluationStatus } from './grading.model';
 import type { CreateEvaluationInput } from './grading.validation.types';
+import { User } from '../users/user.model';
+import { Exam } from '../exams/exam.model';
+import { Subject } from '../curriculum/subject.model';
 
 export function toPublicEvaluation(doc: EvaluationDocument) {
   return {
@@ -55,14 +58,47 @@ export async function createEvaluation(input: CreateEvaluationInput, actor: { ac
   return toPublicEvaluation(doc);
 }
 
-export async function listEvaluations(query: { page: number; limit: number; status?: string }): Promise<Paginated<ReturnType<typeof toPublicEvaluation>>> {
+/** Add human-readable names for admin display (student/exam/subject/question). */
+async function enrichEvaluations(docs: EvaluationDocument[]) {
+  const base = docs.map(toPublicEvaluation);
+  const studentIds = [...new Set(base.map((b) => b.studentId))];
+  const examIds = [...new Set(base.map((b) => b.examId).filter(Boolean))] as string[];
+  const questionIds = [...new Set(base.map((b) => b.questionId))];
+  const [users, exams, questions] = await Promise.all([
+    User.find({ _id: { $in: studentIds } }).select('name email').lean(),
+    examIds.length ? Exam.find({ _id: { $in: examIds } }).select('title').lean() : Promise.resolve([]),
+    Question.find({ _id: { $in: questionIds } }).select('text subject').lean(),
+  ]);
+  const subjectIds = [...new Set(questions.map((q) => String(q.subject)))];
+  const subjects = subjectIds.length ? await Subject.find({ _id: { $in: subjectIds } }).select('nameBn name').lean() : [];
+  const userById = new Map(users.map((u) => [String(u._id), (u as { name?: string }).name || (u as { email: string }).email]));
+  const examById = new Map(exams.map((e) => [String(e._id), e.title]));
+  const questionById = new Map(questions.map((q) => [String(q._id), q]));
+  const subjectById = new Map(subjects.map((s) => [String(s._id), s.nameBn || s.name]));
+  return base.map((b) => {
+    const q = questionById.get(b.questionId);
+    return {
+      ...b,
+      studentName: userById.get(b.studentId) ?? 'Unknown student',
+      examTitle: b.examId ? (examById.get(b.examId) ?? 'Unknown exam') : 'Written practice',
+      subjectName: q ? (subjectById.get(String(q.subject)) ?? 'Subject') : 'Subject',
+      questionText: q ? String(q.text) : '',
+    };
+  });
+}
+
+export async function listEvaluations(query: { page: number; limit: number; status?: string }) {
   const filter: Record<string, unknown> = {};
   if (query.status) filter.status = query.status;
   const docs = await Evaluation.find(filter).sort({ submittedAt: -1 }).lean();
-  return paginate(docs.map((d) => toPublicEvaluation(d as unknown as EvaluationDocument)), query.page, query.limit);
+  const enriched = await enrichEvaluations(docs.map((d) => d as unknown as EvaluationDocument));
+  return paginate(enriched, query.page, query.limit);
 }
 
-export async function getEvaluation(id: string) { return toPublicEvaluation(await getEvaluationDoc(id)); }
+export async function getEvaluation(id: string) {
+  const [enriched] = await enrichEvaluations([await getEvaluationDoc(id)]);
+  return enriched;
+}
 
 /** Run (or retry) AI grading. Original AI output is stored once created and never overwritten by reviewers. */
 export async function runGrading(id: string, config: AppConfig, actor: { actorId: string; actorEmail: string }) {

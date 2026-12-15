@@ -8,6 +8,8 @@ export interface ChapterDocument {
   nameBn: string;
   order: number;
   isActive: boolean;
+  chapterNumber?: number;
+  description?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +43,8 @@ const chapterSchema = new Schema<ChapterDocument>(
       required: true,
       default: true,
     },
+    chapterNumber: { type: Number, min: 0 },
+    description: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true }
 );

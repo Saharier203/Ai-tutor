@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { AppConfig } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { createAdminRouter } from './modules/admin/admin.routes';
+import { createComplaintRouter } from './modules/complaints/complaint.routes';
 import { createAiRouter } from './modules/ai/ai.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { createCurriculumRouter } from './modules/curriculum/curriculum.routes';
@@ -58,6 +59,7 @@ export function createApp(config: AppConfig): Express {
   app.use(`${API_PREFIX}/admin/gradings`, createGradingRouter(config));
   app.use(`${API_PREFIX}/admin/ai`, createAiRouter(config));
   app.use(`${API_PREFIX}/admin`, createAdminRouter(config));
+  app.use(`${API_PREFIX}/complaints`, createComplaintRouter(config));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

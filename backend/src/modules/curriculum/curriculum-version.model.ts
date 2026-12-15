@@ -8,6 +8,8 @@ export interface CurriculumVersionDocument {
   nameBn: string;
   order: number;
   isActive: boolean;
+  year?: number;
+  language?: 'bn' | 'en';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +43,8 @@ const curriculumVersionSchema = new Schema<CurriculumVersionDocument>(
       required: true,
       default: true,
     },
+    year: { type: Number, min: 2000, max: 2100 },
+    language: { type: String, enum: ['bn', 'en'] },
   },
   { timestamps: true }
 );

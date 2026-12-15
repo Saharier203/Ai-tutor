@@ -1,16 +1,32 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Archive, Copy, Download, Eye, Pencil, Plus, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { mutate, uid, useAdminState } from '../../services/adminDemoService'
+import { adminQuestionsApi } from '../../services/adminApi'
+import { ApiError } from '../../services/apiClient'
+import { loadAcademic, loadQuestion, loadQuestions, useRealAdmin, type AcademicSlice } from './adminData'
 import type { CreativePart, Difficulty, Question, QuestionStatus, QuestionType, RubricPoint } from '../../types/admin'
 import { Badge, btnDanger, btnPrimary, btnSecondary, btnSmall, Card, Confirm, DemoNotice, EmptyRow, Field, inputCls, Modal, PageHeader, Pagination, SearchBox, Select, statusTone, usePaged } from '../../components/admin/AdminUi'
-import { CascadeSelects, firstCascade, type CascadeValue } from './cascade'
+import { CascadeSelects, firstCascade, firstCascadeFrom, type CascadeValue } from './cascade'
 
 const typeLabels: Record<QuestionType, string> = { mcq: 'MCQ', short: 'Short Answer', creative: 'Creative (সৃজনশীল)', written: 'Written' }
 const statuses: QuestionStatus[] = ['draft', 'pending', 'approved', 'published', 'archived']
 
 export function QuestionsListPage() {
-  const s = useAdminState()
+  const { token, realAdmin } = useRealAdmin()
+  const demo = useAdminState()
+  const [apiSlice, setApiSlice] = useState<{ questions: Question[] } | null>(null)
+  const [academic, setAcademic] = useState<AcademicSlice | null>(null)
+  const [apiError, setApiError] = useState('')
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try {
+      const [qs, acad] = await Promise.all([loadQuestions(token), loadAcademic(token).catch(() => null)])
+      setApiSlice(qs); if (acad) setAcademic(acad); setApiError('')
+    } catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to load questions.') }
+  }, [token, realAdmin])
+  useEffect(() => { void load() }, [load])
+  const s = realAdmin && apiSlice ? { ...demo, questions: apiSlice.questions, classes: academic?.classes ?? demo.classes, curricula: academic?.curricula ?? demo.curricula, subjects: academic?.subjects ?? demo.subjects, chapters: academic?.chapters ?? demo.chapters, topics: academic?.topics ?? demo.topics } : demo
   const [q, setQ] = useState(''); const [typeF, setTypeF] = useState('all'); const [statusF, setStatusF] = useState('all'); const [diffF, setDiffF] = useState('all'); const [subjectF, setSubjectF] = useState(''); const [chapterF, setChapterF] = useState('')
   const [view, setView] = useState<Question | null>(null); const [confirmId, setConfirmId] = useState<string | null>(null); const [notice, setNotice] = useState('')
   const filtered = useMemo(() => s.questions.filter((x) => {
@@ -19,14 +35,36 @@ export function QuestionsListPage() {
   }), [s, q, typeF, statusF, diffF, subjectF, chapterF])
   const paged = usePaged(filtered, 8)
   const name = (id?: string) => s.subjects.find((x) => x.id === id)?.nameBn ?? s.chapters.find((c) => c.id === id)?.nameBn ?? s.classes.find((c) => c.id === id)?.name ?? '—'
-  function setStatus(id: string, status: QuestionStatus) { mutate(`Question ${status} (demo)`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } }); setNotice(`Demo: question marked ${status}.`) }
-  function duplicate(id: string) { mutate('Question duplicated (demo)', (d) => { const r = d.questions.find((x) => x.id === id); if (r) d.questions.unshift({ ...structuredClone(r), id: uid('q'), status: 'draft', text: `${r.text} (copy)`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }) }); setNotice('Demo: question duplicated as Draft.') }
-  function remove(id: string) { mutate('Question archived/deleted (demo)', (d) => { d.questions = d.questions.filter((x) => x.id !== id) }); setNotice('Demo: question removed from demo list.'); setConfirmId(null) }
+  async function setStatus(id: string, status: QuestionStatus) {
+    if (realAdmin && token) {
+      try { await adminQuestionsApi.setStatus(token, id, status); setNotice(`Question marked ${status}.`); void load() }
+      catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to update question status.') }
+      return
+    }
+    mutate(`Question ${status} (demo)`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } }); setNotice(`Demo: question marked ${status}.`)
+  }
+  async function duplicate(id: string) {
+    if (realAdmin && token) {
+      try { await adminQuestionsApi.duplicate(token, id); setNotice('Question duplicated as Draft.'); void load() }
+      catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to duplicate question.') }
+      return
+    }
+    mutate('Question duplicated (demo)', (d) => { const r = d.questions.find((x) => x.id === id); if (r) d.questions.unshift({ ...structuredClone(r), id: uid('q'), status: 'draft', text: `${r.text} (copy)`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }) }); setNotice('Demo: question duplicated as Draft.')
+  }
+  async function remove(id: string) {
+    if (realAdmin && token) {
+      try { await adminQuestionsApi.archive(token, id); setNotice('Question archived.'); setConfirmId(null); void load() }
+      catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to archive question.') }
+      return
+    }
+    mutate('Question archived/deleted (demo)', (d) => { d.questions = d.questions.filter((x) => x.id !== id) }); setNotice('Demo: question removed from demo list.'); setConfirmId(null)
+  }
   return (
     <div className="space-y-4">
       <PageHeader title="Question Bank" description="Create, import, approve and publish questions. Only approved questions may enter a published exam."
         action={<span className="flex flex-wrap gap-2"><Link to="/admin/questions/import" className={btnSecondary}><Upload className="h-4 w-4" /> Bulk Import</Link><Link to="/admin/questions/new" className={btnPrimary}><Plus className="h-4 w-4" /> Add Question</Link></span>} />
-      <DemoNotice />
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       {notice && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">{notice}</p>}
       <Card>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -61,7 +99,7 @@ export function QuestionsListPage() {
           </tbody></table></div>
         <Pagination page={paged.page} totalPages={paged.totalPages} onPage={paged.setPage} />
       </Card>
-      <Modal open={view !== null} title="Question preview (demo)" onClose={() => setView(null)} wide>
+      <Modal open={view !== null} title={realAdmin ? 'Question preview' : 'Question preview (demo)'} onClose={() => setView(null)} wide>
         {view && <div className="space-y-3 text-[13px] leading-6">
           <div className="flex flex-wrap gap-2"><Badge tone={statusTone(view.status)}>{view.status}</Badge><Badge>{typeLabels[view.type]}</Badge><Badge tone="slate">{view.difficulty} · {view.totalMarks} marks</Badge></div>
           {view.passage && <p className="rounded-lg bg-slate-50 p-3">{view.passage}</p>}
@@ -73,13 +111,18 @@ export function QuestionsListPage() {
           {view.explanation && <p className="text-slate-600"><strong>Explanation:</strong> {view.explanation}</p>}
         </div>}
       </Modal>
-      <Confirm open={confirmId !== null} message="Delete this question from the demo list? In production, referenced questions are archived rather than deleted." onCancel={() => setConfirmId(null)} onConfirm={() => confirmId && remove(confirmId)} confirmLabel="Delete (demo)" />
+      <Confirm open={confirmId !== null} message={realAdmin ? 'Archive this question? The backend has no hard delete for questions — it will be archived.' : 'Delete this question from the demo list? In production, referenced questions are archived rather than deleted.'} onCancel={() => setConfirmId(null)} onConfirm={() => { if (confirmId) void remove(confirmId) }} confirmLabel={realAdmin ? 'Delete' : 'Delete (demo)'} />
     </div>
   )
 }
 
 export function QuestionFormPage() {
   const { id } = useParams(); const navigate = useNavigate(); const s = useAdminState()
+  const { token, realAdmin } = useRealAdmin()
+  const [academic, setAcademic] = useState<AcademicSlice | null>(null)
+  const [apiError, setApiError] = useState('')
+  const cascadeInitRef = useRef(false)
+  const questionLoadedRef = useRef(false)
   const existing = id ? s.questions.find((x) => x.id === id) : undefined
   const [cascade, setCascade] = useState<CascadeValue>(() => existing ? { classId: existing.classId, curriculumVersionId: existing.curriculumVersionId, subjectId: existing.subjectId, chapterId: existing.chapterId, topicId: existing.topicId ?? '' } : firstCascade(s))
   const [type, setType] = useState<QuestionType>(existing?.type ?? 'mcq')
@@ -100,13 +143,44 @@ export function QuestionFormPage() {
   const [parts, setParts] = useState<CreativePart[]>(existing?.creativeParts ?? [{ key: 'ক', text: '', marks: 1, modelAnswer: '' }, { key: 'খ', text: '', marks: 2, modelAnswer: '' }, { key: 'গ', text: '', marks: 3, modelAnswer: '' }, { key: 'ঘ', text: '', marks: 4, modelAnswer: '' }])
   const [errors, setErrors] = useState<string[]>([])
 
+  useEffect(() => {
+    if (!realAdmin || !token) return
+    let cancelled = false
+    loadAcademic(token).then((a) => { if (!cancelled) { setAcademic(a); setApiError('') } }).catch((e) => { if (!cancelled) setApiError(e instanceof ApiError ? e.message : 'Failed to load academic data.') })
+    return () => { cancelled = true }
+  }, [realAdmin, token])
+
+  useEffect(() => {
+    if (!realAdmin || !academic || cascadeInitRef.current) return
+    cascadeInitRef.current = true
+    if (id || questionLoadedRef.current) return
+    setCascade((prev) => (prev.classId && academic.classes.some((c) => c.id === prev.classId) && (!prev.subjectId || academic.subjects.some((x) => x.id === prev.subjectId)) ? prev : firstCascadeFrom(academic)))
+  }, [realAdmin, academic, id])
+
+  useEffect(() => {
+    if (!realAdmin || !token || !id || questionLoadedRef.current) return
+    let cancelled = false
+    loadQuestion(token, id).then((q) => {
+      if (cancelled || questionLoadedRef.current) return
+      questionLoadedRef.current = true
+      setCascade({ classId: q.classId, curriculumVersionId: q.curriculumVersionId, subjectId: q.subjectId, chapterId: q.chapterId ?? '', topicId: q.topicId ?? '' })
+      setType(q.type); setStatus(q.status); setDifficulty(q.difficulty); setLanguage(q.language)
+      setText(q.text); setPassage(q.passage ?? ''); setMarks(String(q.totalMarks)); setExplanation(q.explanation ?? '')
+      setOptions(q.options ?? ['', '', '', '']); setCorrect(q.correctOptions ?? [0]); setMultiple(q.multipleSelect ?? false)
+      setModelAnswer(q.modelAnswer ?? ''); setCommonMistakes(q.commonMistakes ?? ''); setInstructions(q.evaluationInstructions ?? '')
+      setRubric(q.rubric ?? []); if (q.creativeParts?.length) setParts(q.creativeParts)
+      setApiError('')
+    }).catch((e) => { if (!cancelled) setApiError(e instanceof ApiError ? e.message : 'Failed to load question.') })
+    return () => { cancelled = true }
+  }, [realAdmin, token, id])
+
   function toggleCorrect(i: number) {
     if (multiple) setCorrect((c) => c.includes(i) ? c.filter((x) => x !== i) : [...c, i])
     else setCorrect([i])
   }
   function rubricTotal() { return rubric.reduce((a, r) => a + Number(r.marks || 0), 0) }
 
-  function save(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault()
     const errs: string[] = []
     if (!cascade.classId || !cascade.subjectId) errs.push('Class, curriculum and subject are required (use the dependent dropdowns).')
@@ -128,6 +202,36 @@ export function QuestionFormPage() {
       if (pt !== total) errs.push(`Creative subquestion marks (${pt}) must equal total marks (${total}).`)
     }
     setErrors(errs); if (errs.length) return
+    if (realAdmin && token) {
+      const rubricBody = type === 'written' ? rubric.map((r) => ({ text: r.text, marks: r.marks, alternative: r.alternative || undefined })) : undefined
+      try {
+        if (id) {
+          await adminQuestionsApi.update(token, id, {
+            status, text: text.trim(), difficulty, totalMarks: total, language, explanation: explanation || undefined,
+            ...(type === 'mcq' ? { options: options.filter((o) => o.trim()), correctOptions: correct, multipleSelect: multiple } : {}),
+            ...(type === 'creative' ? { passage: passage || undefined, creativeParts: parts } : {}),
+            ...(type === 'written' || type === 'short' ? { modelAnswer, commonMistakes: commonMistakes || undefined, evaluationInstructions: instructions || undefined } : {}),
+          })
+          if (type === 'written') await adminQuestionsApi.updateRubric(token, id, { modelAnswer, rubric: rubricBody, commonMistakes: commonMistakes || undefined, evaluationInstructions: instructions || undefined })
+        } else {
+          await adminQuestionsApi.create(token, {
+            type, status, classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId,
+            chapterId: cascade.chapterId || undefined, topicId: cascade.topicId || undefined,
+            text: text.trim(), difficulty, totalMarks: total, language, explanation: explanation || undefined,
+            options: type === 'mcq' ? options.filter((o) => o.trim()) : undefined,
+            correctOptions: type === 'mcq' ? correct : undefined,
+            multipleSelect: type === 'mcq' ? multiple : undefined,
+            passage: type === 'creative' ? passage || undefined : undefined,
+            creativeParts: type === 'creative' ? parts : undefined,
+            modelAnswer: type === 'written' || type === 'short' ? modelAnswer : undefined,
+            rubric: rubricBody,
+            commonMistakes: commonMistakes || undefined, evaluationInstructions: instructions || undefined,
+          })
+        }
+        navigate('/admin/questions')
+      } catch (err) { setErrors([err instanceof ApiError ? err.message : 'Failed to save question.']) }
+      return
+    }
     const payload: Question = {
       id: existing?.id ?? uid('q'), type, status, source: existing?.source ?? 'manual',
       classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId, chapterId: cascade.chapterId, topicId: cascade.topicId || undefined,
@@ -145,12 +249,13 @@ export function QuestionFormPage() {
   }
 
   return (
-    <form onSubmit={save} noValidate className="space-y-4">
-      <PageHeader title={existing ? 'Edit Question (demo)' : 'Create Question (demo)'} description="Fields change by question type. Written questions cannot be AI-graded until model answer + rubric are complete." action={<Link to="/admin/questions" className={btnSecondary}>← Back to Question Bank</Link>} />
-      <DemoNotice />
+    <form onSubmit={(e) => void save(e)} noValidate className="space-y-4">
+      <PageHeader title={id ? (realAdmin ? 'Edit Question' : 'Edit Question (demo)') : (realAdmin ? 'Create Question' : 'Create Question (demo)')} description="Fields change by question type. Written questions cannot be AI-graded until model answer + rubric are complete." action={<Link to="/admin/questions" className={btnSecondary}>← Back to Question Bank</Link>} />
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       {errors.length > 0 && <div role="alert" className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{errors.map((e) => <p key={e}>• {e}</p>)}</div>}
       <Card title="Academic placement & type">
-        <CascadeSelects value={cascade} onChange={setCascade} />
+        <CascadeSelects value={cascade} onChange={setCascade} data={realAdmin && academic ? academic : undefined} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Question type *"><Select label="Question type" value={type} onChange={(v) => setType(v as QuestionType)}>{Object.entries(typeLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field label="Difficulty"><Select label="Difficulty" value={difficulty} onChange={(v) => setDifficulty(v as Difficulty)}><option>easy</option><option>medium</option><option>hard</option></Select></Field>
@@ -206,7 +311,7 @@ export function QuestionFormPage() {
       </Card>
       <div className="flex flex-wrap justify-end gap-2">
         <Link to="/admin/questions" className={btnSecondary}>বাতিল</Link>
-        <button type="submit" className={btnPrimary}>Save question (demo)</button>
+        <button type="submit" className={btnPrimary}>{realAdmin ? 'Save question' : 'Save question (demo)'}</button>
       </div>
     </form>
   )
@@ -229,10 +334,25 @@ export function RubricEditor({ rubric, onChange }: { rubric: RubricPoint[]; onCh
   )
 }
 
-interface ImportRow { row: number; text: string; type: string; marks: string; errors: string[]; valid: boolean; removed?: boolean }
+interface ImportRow { row: number; text: string; type: string; marks: string; errors: string[]; valid: boolean; removed?: boolean; options?: string; correctOptions?: string }
 export function QuestionImportPage() {
   const s = useAdminState(); const navigate = useNavigate()
+  const { token, realAdmin } = useRealAdmin()
+  const [academic, setAcademic] = useState<AcademicSlice | null>(null)
+  const [apiError, setApiError] = useState('')
+  const cascadeInitRef = useRef(false)
   const [rows, setRows] = useState<ImportRow[]>([]); const [cascade, setCascade] = useState<CascadeValue>(() => firstCascade(s)); const [fileName, setFileName] = useState(''); const [done, setDone] = useState('')
+  useEffect(() => {
+    if (!realAdmin || !token) return
+    let cancelled = false
+    loadAcademic(token).then((a) => { if (!cancelled) { setAcademic(a); setApiError('') } }).catch((e) => { if (!cancelled) setApiError(e instanceof ApiError ? e.message : 'Failed to load academic data.') })
+    return () => { cancelled = true }
+  }, [realAdmin, token])
+  useEffect(() => {
+    if (!realAdmin || !academic || cascadeInitRef.current) return
+    cascadeInitRef.current = true
+    setCascade((prev) => (prev.classId && academic.classes.some((c) => c.id === prev.classId) && (!prev.subjectId || academic.subjects.some((x) => x.id === prev.subjectId)) ? prev : firstCascadeFrom(academic)))
+  }, [realAdmin, academic])
   function downloadTemplate() {
     const csv = 'type,text,totalMarks,difficulty,language,options,correctOptions,explanation\nmcq,"Demo: 2+2=?",1,easy,bn,"3|4|5|6",1,"4 is correct"\nwritten,"Demo: প্রমাণ করো…",5,medium,bn,,,,'
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'prostuti-question-template.csv'; a.click(); URL.revokeObjectURL(url)
@@ -248,7 +368,7 @@ export function QuestionImportPage() {
       if (!text) errors.push('Missing question text')
       if (!(Number(marks) > 0)) errors.push('Marks must be > 0')
       if (type === 'mcq' && get('options').split('|').filter(Boolean).length < 2) errors.push('MCQ needs ≥2 options separated by |')
-      return { row: idx + 2, text, type, marks, errors, valid: errors.length === 0 }
+      return { row: idx + 2, text, type, marks, errors, valid: errors.length === 0, options: get('options') || undefined, correctOptions: get('correctoptions') || undefined }
     })
   }
   async function handleFile(file: File) {
@@ -256,9 +376,18 @@ export function QuestionImportPage() {
     if (file.name.toLowerCase().endsWith('.xlsx')) { setRows([{ row: 0, text: '', type: '', marks: '', errors: ['Demo frontend cannot parse .xlsx — use CSV/JSON here; XLSX parsing is implemented server-side in Stage C. Nothing was imported.'], valid: false }]); return }
     const text = await file.text(); setRows(parseCsv(text))
   }
-  function confirmImport() {
+  async function confirmImport() {
     const valid = rows.filter((r) => r.valid && !r.removed)
     if (!valid.length) return
+    if (realAdmin && token) {
+      const importRows = valid.map((r) => ({ type: r.type, text: r.text, totalMarks: Number(r.marks || 1), difficulty: 'easy', language: 'bn', options: r.options || undefined, correctOptions: r.correctOptions ? Number(r.correctOptions) : undefined }))
+      try {
+        const res = (await adminQuestionsApi.bulkImport(token, { classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId, chapterId: cascade.chapterId || undefined, topicId: cascade.topicId || undefined, rows: importRows })) as { imported?: number; rejected?: number }
+        setApiError('')
+        setDone(`Import complete: ${res.imported ?? valid.length} question(s) imported as Draft. ${res.rejected ?? 0} row(s) were rejected by the server.`)
+      } catch (e) { setApiError(e instanceof ApiError ? e.message : 'Bulk import failed.') }
+      return
+    }
     mutate(`Bulk import ${valid.length} question(s) (demo)`, (d) => {
       valid.forEach((r) => d.questions.unshift({
         id: uid('q'), type: (['mcq', 'short', 'creative', 'written'].includes(r.type) ? r.type : 'mcq') as QuestionType, status: 'draft', source: 'import',
@@ -271,9 +400,10 @@ export function QuestionImportPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Bulk Question Import" description="PDF/Word files are source material for AI extraction (separate flow), not structured question files." action={<Link to="/admin/questions" className={btnSecondary}>← Question Bank</Link>} />
-      <DemoNotice>CSV/JSON are parsed and validated in the browser for this demo preview. XLSX is validated server-side in Stage C. Malformed rows are never silently imported.</DemoNotice>
+      {!realAdmin ? <DemoNotice>CSV/JSON are parsed and validated in the browser for this demo preview. XLSX is validated server-side in Stage C. Malformed rows are never silently imported.</DemoNotice> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server. CSV is parsed and validated in the browser, then imported via the API.</p>}
+      {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       <Card title="1 · Download template & choose placement">
-        <CascadeSelects value={cascade} onChange={setCascade} />
+        <CascadeSelects value={cascade} onChange={setCascade} data={realAdmin && academic ? academic : undefined} />
         <button type="button" onClick={downloadTemplate} className={`${btnSecondary} mt-3`}><Download className="h-4 w-4" /> Download sample CSV template</button>
       </Card>
       <Card title="2 · Upload file">
@@ -292,7 +422,7 @@ export function QuestionImportPage() {
                 <td className="py-2">{!r.removed && <button type="button" onClick={() => setRows(rows.map((x) => x.row === r.row ? { ...x, removed: true } : x))} className={btnDanger}>Remove row</button>}</td></tr>
             ))}</tbody></table></div>
           <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={confirmImport} disabled={!rows.some((r) => r.valid && !r.removed)} className={btnPrimary}>Confirm import (demo)</button>
+            <button type="button" onClick={() => void confirmImport()} disabled={!rows.some((r) => r.valid && !r.removed)} className={btnPrimary}>{realAdmin ? 'Confirm import' : 'Confirm import (demo)'}</button>
           </div>
         </Card>
       )}
@@ -302,21 +432,40 @@ export function QuestionImportPage() {
 }
 
 export function RubricsPage() {
-  const s = useAdminState(); const [notice, setNotice] = useState('')
+  const { token, realAdmin } = useRealAdmin()
+  const demo = useAdminState()
+  const [apiSlice, setApiSlice] = useState<{ questions: Question[] } | null>(null)
+  const [apiError, setApiError] = useState('')
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setApiSlice(await loadQuestions(token)); setApiError('') }
+    catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to load questions.') }
+  }, [token, realAdmin])
+  useEffect(() => { void load() }, [load])
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const [notice, setNotice] = useState('')
   const written = s.questions.filter((q) => q.type === 'written' || q.type === 'short')
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState<RubricPoint[]>([]); const [draftAnswer, setDraftAnswer] = useState(''); const [draftInstructions, setDraftInstructions] = useState('')
   function startEdit(q: Question) { setEditing(q.id); setDraft(q.rubric ? structuredClone(q.rubric) : []); setDraftAnswer(q.modelAnswer ?? ''); setDraftInstructions(q.evaluationInstructions ?? '') }
-  function save(q: Question) {
+  async function save(q: Question) {
     const total = draft.reduce((a, r) => a + Number(r.marks || 0), 0)
     if (q.type === 'written' && total !== q.totalMarks) { setNotice(`Rubric total (${total}) must equal maximum marks (${q.totalMarks}). Fix before saving.`); return }
+    if (realAdmin && token) {
+      try {
+        await adminQuestionsApi.updateRubric(token, q.id, { modelAnswer: draftAnswer, rubric: draft.map((r) => ({ text: r.text, marks: r.marks, alternative: r.alternative || undefined })), evaluationInstructions: draftInstructions || undefined })
+        setNotice('Rubric saved. In production a version snapshot is kept per exam attempt.'); setEditing(null); void load()
+      } catch (e) { setApiError(e instanceof ApiError ? e.message : 'Failed to save rubric.') }
+      return
+    }
     mutate('Rubric updated (demo)', (d) => { const r = d.questions.find((x) => x.id === q.id); if (r) { r.rubric = draft; r.modelAnswer = draftAnswer; r.evaluationInstructions = draftInstructions; r.updatedAt = new Date().toISOString() } })
     setNotice('Demo: rubric saved. In production a version snapshot is kept per exam attempt.'); setEditing(null)
   }
   return (
     <div className="space-y-4">
       <PageHeader title="Model Answers & Marking Rubrics" description="Written questions need a model answer + rubric before AI grading is enabled. Editing a rubric never overwrites the original AI grading record." />
-      <DemoNotice />
+      {!realAdmin ? <DemoNotice /> : <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data from the server.</p>}
+      {apiError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{apiError}</div>}
       {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         {written.map((q) => (
@@ -327,7 +476,7 @@ export function RubricsPage() {
                 <Field label="Model answer"><textarea rows={3} className={inputCls} value={draftAnswer} onChange={(e) => setDraftAnswer(e.target.value)} /></Field>
                 <Field label="Evaluation instructions"><textarea rows={2} className={inputCls} value={draftInstructions} onChange={(e) => setDraftInstructions(e.target.value)} /></Field>
                 <Field label={`Rubric points (must total ${q.totalMarks})`}><RubricEditor rubric={draft} onChange={setDraft} /></Field>
-                <div className="flex gap-2"><button type="button" onClick={() => save(q)} className={btnPrimary}>Save rubric (demo)</button><button type="button" onClick={() => setEditing(null)} className={btnSecondary}>Cancel</button></div>
+                <div className="flex gap-2"><button type="button" onClick={() => void save(q)} className={btnPrimary}>{realAdmin ? 'Save rubric' : 'Save rubric (demo)'}</button><button type="button" onClick={() => setEditing(null)} className={btnSecondary}>Cancel</button></div>
               </div>
             ) : (
               <div className="mt-2 space-y-2 text-[13px] text-slate-600">

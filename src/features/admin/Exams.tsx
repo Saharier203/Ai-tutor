@@ -1,18 +1,38 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Eye, Pencil, Plus } from 'lucide-react'
 import { mutate, uid, useAdminState } from '../../services/adminDemoService'
-import type { Difficulty, ExamStatus, QuestionType } from '../../types/admin'
+import type { AdminState, Difficulty, Exam, ExamStatus, QuestionType } from '../../types/admin'
 import { Badge, btnPrimary, btnSecondary, btnSmall, Card, DemoNotice, EmptyRow, Field, inputCls, PageHeader, Pagination, SearchBox, Select, statusTone, usePaged } from '../../components/admin/AdminUi'
-import { CascadeSelects, firstCascade, type CascadeValue } from './cascade'
+import { CascadeSelects, firstCascade, firstCascadeFrom, type CascadeValue } from './cascade'
+import { loadAcademic, loadExams, loadQuestions, mapExam, useRealAdmin, type AcademicSlice } from './adminData'
+import { adminExamsApi } from '../../services/adminApi'
+import { ApiError } from '../../services/apiClient'
+
+const errMsg = (err: unknown) => (err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Request failed')
+function LiveNote() { return <p role="note" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data — showing records from the backend API.</p> }
+function ApiErrorBanner({ message }: { message: string }) { return message ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{message}</p> : null }
 
 const examStatuses: ExamStatus[] = ['draft', 'published', 'scheduled', 'closed', 'archived']
 
 export function ExamsListPage() {
-  const s = useAdminState(); const [q, setQ] = useState(''); const [statusF, setStatusF] = useState('all'); const [notice, setNotice] = useState('')
+  const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'exams'> | null>(null); const [apiError, setApiError] = useState('')
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const [q, setQ] = useState(''); const [statusF, setStatusF] = useState('all'); const [notice, setNotice] = useState('')
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setApiSlice(await loadExams(token)); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
   const filtered = useMemo(() => s.exams.filter((e) => (!q || e.title.toLowerCase().includes(q.toLowerCase())) && (statusF === 'all' || e.status === statusF)), [s, q, statusF])
   const paged = usePaged(filtered, 8)
-  function setStatus(id: string, status: ExamStatus) {
+  async function setStatus(id: string, status: ExamStatus) {
+    if (realAdmin && token) {
+      // Real mode: questions slice is not loaded here, so rely on the server's 422 message via catch -> notice.
+      try { await adminExamsApi.setStatus(token, id, status); setNotice(`Exam marked ${status}.`); void load() } catch (err) { setNotice(errMsg(err)) }
+      return
+    }
     const exam = s.exams.find((e) => e.id === id)
     if (status === 'published' && exam) {
       const bad = exam.questionIds.filter((qid) => s.questions.find((x) => x.id === qid)?.status !== 'published' && s.questions.find((x) => x.id === qid)?.status !== 'approved')
@@ -24,7 +44,8 @@ export function ExamsListPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Exam Management" description="Create, preview and publish exams. Published exams are locked against silent edits in the backend stage." action={<Link to="/admin/exams/new" className={btnPrimary}><Plus className="h-4 w-4" /> Create Exam</Link>} />
-      <DemoNotice />
+      {realAdmin ? <LiveNote /> : <DemoNotice />}
+      <ApiErrorBanner message={apiError} />
       {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
       <Card>
         <div className="mb-3 flex flex-wrap gap-2"><SearchBox value={q} onChange={setQ} placeholder="Search exams…" />
@@ -55,10 +76,13 @@ export function ExamsListPage() {
 const steps = ['Basic', 'Syllabus', 'Questions', 'Settings', 'Preview & Publish']
 
 export function ExamFormPage() {
-  const { id } = useParams(); const navigate = useNavigate(); const s = useAdminState()
+  const { id } = useParams(); const navigate = useNavigate(); const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'questions' | 'classes' | 'curricula' | 'subjects' | 'chapters' | 'topics'> | null>(null)
+  const [academic, setAcademic] = useState<AcademicSlice | null>(null); const [apiError, setApiError] = useState('')
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
   const existing = id ? s.exams.find((e) => e.id === id) : undefined
   const [step, setStep] = useState(0)
-  const [cascade, setCascade] = useState<CascadeValue>(() => existing ? { classId: existing.classId, curriculumVersionId: existing.curriculumVersionId, subjectId: existing.subjectId, chapterId: existing.chapterIds[0] ?? '', topicId: '' } : firstCascade(s))
+  const [cascade, setCascade] = useState<CascadeValue>(() => existing ? { classId: existing.classId, curriculumVersionId: existing.curriculumVersionId, subjectId: existing.subjectId, chapterId: existing.chapterIds[0] ?? '', topicId: '' } : firstCascade(demo))
   const [title, setTitle] = useState(existing?.title ?? ''); const [description, setDescription] = useState(existing?.description ?? '')
   const [chapterIds, setChapterIds] = useState<string[]>(existing?.chapterIds ?? []); const [topicIds, setTopicIds] = useState<string[]>(existing?.topicIds ?? [])
   const [types, setTypes] = useState<QuestionType[]>(existing?.questionTypes ?? ['mcq'])
@@ -71,6 +95,38 @@ export function ExamFormPage() {
   const [randQ, setRandQ] = useState(existing?.randomizeQuestions ?? true); const [randO, setRandO] = useState(existing?.randomizeOptions ?? true); const [showExp, setShowExp] = useState(existing?.showExplanations ?? true)
   const [status, setStatus] = useState<ExamStatus>(existing?.status ?? 'draft')
   const [errors, setErrors] = useState<string[]>([])
+
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try {
+      const [ac, qs] = await Promise.all([loadAcademic(token), loadQuestions(token)])
+      setAcademic(ac); setApiSlice({ questions: qs.questions, classes: ac.classes, curricula: ac.curricula, subjects: ac.subjects, chapters: ac.chapters, topics: ac.topics }); setApiError('')
+    } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
+
+  const cascadeInitRef = useRef(false)
+  useEffect(() => {
+    if (realAdmin && academic && !id && !cascadeInitRef.current) { cascadeInitRef.current = true; setCascade(firstCascadeFrom(academic)) }
+  }, [realAdmin, academic, id])
+
+  const examInitRef = useRef(false)
+  useEffect(() => {
+    if (!realAdmin || !token || !id || examInitRef.current) return
+    examInitRef.current = true
+    void (async () => {
+      try {
+        const m = mapExam((await adminExamsApi.preview(token, id)) as unknown as Parameters<typeof mapExam>[0])
+        setCascade({ classId: m.classId, curriculumVersionId: m.curriculumVersionId, subjectId: m.subjectId, chapterId: m.chapterIds[0] ?? '', topicId: '' })
+        setTitle(m.title); setDescription(m.description ?? ''); setChapterIds(m.chapterIds); setTopicIds(m.topicIds)
+        setTypes(m.questionTypes?.length ? m.questionTypes : ['mcq']); setQuestionIds(m.questionIds); setAutoSelect(m.autoSelect)
+        setDiffDist(m.difficultyDistribution ?? { easy: 40, medium: 40, hard: 20 })
+        setTotalMarks(String(m.totalMarks)); setDuration(String(m.durationMinutes))
+        setStartAt(m.startAt ? m.startAt.slice(0, 16) : ''); setEndAt(m.endAt ? m.endAt.slice(0, 16) : '')
+        setAttemptLimit(String(m.attemptLimit)); setRandQ(m.randomizeQuestions); setRandO(m.randomizeOptions); setShowExp(m.showExplanations); setStatus(m.status)
+      } catch (err) { examInitRef.current = false; setApiError(errMsg(err)) }
+    })()
+  }, [realAdmin, token, id])
 
   const eligible = s.questions.filter((q) => ['approved', 'published'].includes(q.status) && (!cascade.subjectId || q.subjectId === cascade.subjectId))
   const chapterOptions = s.chapters.filter((c) => !cascade.subjectId || c.subjectId === cascade.subjectId)
@@ -88,10 +144,26 @@ export function ExamFormPage() {
     }
     return errs
   }
-  function save(e?: FormEvent) { e?.preventDefault(); const errs = validate(status === 'published'); setErrors(errs); if (errs.length) return
+  async function save(e?: FormEvent) { e?.preventDefault(); const errs = validate(status === 'published'); setErrors(errs); if (errs.length) return
+    if (realAdmin && token) {
+      const body = {
+        title: title.trim(), description: description || undefined, status,
+        classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId,
+        chapterIds, topicIds, questionTypes: types, questionIds, autoSelect, difficultyDistribution: diffDist,
+        totalMarks: Number(totalMarks || 0), durationMinutes: Number(duration || 0), questionCount: questionIds.length || 10,
+        startAt: startAt || undefined, endAt: endAt || undefined, attemptLimit: Number(attemptLimit || 1),
+        randomizeQuestions: randQ, randomizeOptions: randO, showExplanations: showExp,
+      }
+      try {
+        // PATCH schema: published exams reject question changes with 409 — surfaced via setErrors below.
+        if (id) await adminExamsApi.update(token, id, body); else await adminExamsApi.create(token, body)
+        navigate('/admin/exams')
+      } catch (err) { setErrors([errMsg(err)]) }
+      return
+    }
     mutate(existing ? 'Exam updated (demo)' : 'Exam created (demo)', (d) => {
       const payload = {
-        id: existing?.id ?? uid('ex'), title: title.trim(), description: description || undefined, status,
+        id: existing?.id ?? id ?? uid('ex'), title: title.trim(), description: description || undefined, status,
         classId: cascade.classId, curriculumVersionId: cascade.curriculumVersionId, subjectId: cascade.subjectId,
         chapterIds, topicIds, questionTypes: types, questionIds, autoSelect, difficultyDistribution: diffDist,
         totalMarks: Number(totalMarks || 0), durationMinutes: Number(duration || 0), questionCount: questionIds.length || 10,
@@ -105,8 +177,9 @@ export function ExamFormPage() {
 
   return (
     <form onSubmit={save} className="space-y-4" noValidate>
-      <PageHeader title={existing ? 'Edit Exam (demo)' : 'Create Exam (demo)'} description="Wizard: Basic → Syllabus → Questions → Settings → Preview & Publish." action={<Link to="/admin/exams" className={btnSecondary}>← Exams</Link>} />
-      <DemoNotice />
+      <PageHeader title={`${id ? 'Edit Exam' : 'Create Exam'}${realAdmin ? '' : ' (demo)'}`} description="Wizard: Basic → Syllabus → Questions → Settings → Preview & Publish." action={<Link to="/admin/exams" className={btnSecondary}>← Exams</Link>} />
+      {realAdmin ? <LiveNote /> : <DemoNotice />}
+      <ApiErrorBanner message={apiError} />
       {errors.length > 0 && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{errors.map((x) => <p key={x}>• {x}</p>)}</div>}
       <ol className="flex flex-wrap gap-1" aria-label="Exam wizard steps">{steps.map((label, i) => (
         <li key={label}><button type="button" onClick={() => setStep(i)} aria-current={step === i ? 'step' : undefined} className={`rounded-lg px-3 py-2 text-[12px] font-semibold ${step === i ? 'bg-[#0B2B3A] text-white' : 'border border-slate-300 bg-white text-slate-600'}`}>{i + 1}. {label}</button></li>
@@ -115,7 +188,7 @@ export function ExamFormPage() {
       {step === 0 && <Card title="Step 1 — Basic information"><div className="space-y-3">
         <Field label="Exam title *"><input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. বীজগণিত মডেল টেস্ট ০১" /></Field>
         <Field label="Description"><textarea rows={2} className={inputCls} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <CascadeSelects value={cascade} onChange={setCascade} includeTopic={false} />
+        <CascadeSelects value={cascade} onChange={setCascade} includeTopic={false} data={academic ?? undefined} />
       </div></Card>}
 
       {step === 1 && <Card title="Step 2 — Syllabus"><div className="space-y-3">
@@ -166,19 +239,31 @@ export function ExamFormPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" disabled={step === 0} onClick={() => setStep(Math.max(0, step - 1))} className={`${btnSecondary} disabled:opacity-40`}>← Previous</button>
         <span className="text-[12px] text-slate-400">Step {step + 1} of {steps.length}</span>
-        {step < 4 ? <button type="button" onClick={() => setStep(step + 1)} className={btnPrimary}>Next →</button> : <button type="submit" className={btnPrimary}>Save exam (demo)</button>}
+        {step < 4 ? <button type="button" onClick={() => setStep(step + 1)} className={btnPrimary}>Next →</button> : <button type="submit" className={btnPrimary}>{realAdmin ? 'Save exam' : 'Save exam (demo)'}</button>}
       </div>
     </form>
   )
 }
 
 export function ExamPreviewPage() {
-  const { id } = useParams(); const s = useAdminState(); const exam = s.exams.find((e) => e.id === id)
-  if (!exam) return <Card><p className="text-[13px] text-slate-500">Exam not found in demo data. <Link className="text-sky-700 underline" to="/admin/exams">Back to exams</Link></p></Card>
+  const { id } = useParams(); const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'questions'> | null>(null); const [apiError, setApiError] = useState(''); const [liveExam, setLiveExam] = useState<Exam | null>(null)
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const load = useCallback(async () => {
+    if (!realAdmin || !token || !id) return
+    try {
+      const [raw, qs] = await Promise.all([adminExamsApi.preview(token, id), loadQuestions(token)])
+      setLiveExam(mapExam(raw as unknown as Parameters<typeof mapExam>[0])); setApiSlice({ questions: qs.questions }); setApiError('')
+    } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token, id])
+  useEffect(() => { void load() }, [load])
+  const exam = liveExam ?? s.exams.find((e) => e.id === id)
+  if (!exam) return <Card><ApiErrorBanner message={apiError} /><p className="text-[13px] text-slate-500">Exam not found{realAdmin ? '' : ' in demo data'}. <Link className="text-sky-700 underline" to="/admin/exams">Back to exams</Link></p></Card>
   return (
     <div className="space-y-4">
-      <PageHeader title={exam.title} description="Student-facing preview (demo)" action={<span className="flex gap-2"><Link to={`/admin/exams/${exam.id}/edit`} className={btnSecondary}>Edit</Link><Link to="/admin/exams" className={btnSecondary}>← All exams</Link></span>} />
-      <DemoNotice />
+      <PageHeader title={exam.title} description={realAdmin ? 'Student-facing preview' : 'Student-facing preview (demo)'} action={<span className="flex gap-2"><Link to={`/admin/exams/${exam.id}/edit`} className={btnSecondary}>Edit</Link><Link to="/admin/exams" className={btnSecondary}>← All exams</Link></span>} />
+      {realAdmin ? <LiveNote /> : <DemoNotice />}
+      <ApiErrorBanner message={apiError} />
       <Card title={`Status: ${exam.status} · ${exam.totalMarks} marks · ${exam.durationMinutes} minutes · ${exam.attempts} attempts`}>
         <div className="space-y-3">{exam.questionIds.map((qid, i) => { const q = s.questions.find((x) => x.id === qid); if (!q) return null; return (
           <div key={qid} className="rounded-xl border border-slate-100 p-3 text-[13px]"><p className="font-semibold">Q{i + 1}. {q.text}</p>

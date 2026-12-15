@@ -4,8 +4,25 @@ import { Field, inputCls, Select } from '../../components/admin/AdminUi'
 export interface CascadeValue { classId: string; curriculumVersionId: string; subjectId: string; chapterId: string; topicId: string }
 export const emptyCascade: CascadeValue = { classId: '', curriculumVersionId: '', subjectId: '', chapterId: '', topicId: '' }
 
-export function CascadeSelects({ value, onChange, includeTopic = true }: { value: CascadeValue; onChange: (v: CascadeValue) => void; includeTopic?: boolean }) {
-  const s = useAdminState()
+export interface CascadeData {
+  classes: { id: string; name: string; nameBn: string; isActive: boolean }[]
+  curricula: { id: string; classId: string; name: string; year: number; language: string }[]
+  subjects: { id: string; classId?: string; curriculumVersionId: string; name: string; nameBn: string }[]
+  chapters: { id: string; subjectId: string; name: string; nameBn: string; chapterNumber: number }[]
+  topics: { id: string; chapterId: string; name: string; nameBn: string }[]
+}
+
+export function firstCascadeFrom(s: CascadeData): CascadeValue {
+  const classId = s.classes.find((c) => c.isActive)?.id ?? s.classes[0]?.id ?? ''
+  const cur = s.curricula.find((c) => c.classId === classId)
+  const sub = cur ? s.subjects.find((x) => x.curriculumVersionId === cur.id) : undefined
+  const ch = sub ? s.chapters.find((c) => c.subjectId === sub.id) : undefined
+  return { classId, curriculumVersionId: cur?.id ?? '', subjectId: sub?.id ?? '', chapterId: ch?.id ?? '', topicId: '' }
+}
+
+export function CascadeSelects({ value, onChange, includeTopic = true, data }: { value: CascadeValue; onChange: (v: CascadeValue) => void; includeTopic?: boolean; data?: CascadeData }) {
+  const demo = useAdminState()
+  const s = data ?? demo
   const curricula = s.curricula.filter((c) => !value.classId || c.classId === value.classId)
   const subjects = s.subjects.filter((x) => (!value.classId || x.classId === value.classId) && (!value.curriculumVersionId || x.curriculumVersionId === value.curriculumVersionId))
   const chapters = s.chapters.filter((c) => !value.subjectId || c.subjectId === value.subjectId)

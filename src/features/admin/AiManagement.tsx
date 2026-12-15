@@ -1,19 +1,32 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Bot, Loader2, RefreshCw, Sparkles } from 'lucide-react'
 import { mutate, uid, useAdminState } from '../../services/adminDemoService'
-import type { QuestionType } from '../../types/admin'
+import type { AdminState, GradingItem, QuestionType } from '../../types/admin'
 import { Badge, BarList, btnPrimary, btnSecondary, btnSmall, Card, DemoNotice, EmptyRow, Field, inputCls, PageHeader, SearchBox, Select, statusTone } from '../../components/admin/AdminUi'
-import { CascadeSelects, firstCascade, type CascadeValue } from './cascade'
-import { useAuth } from '../../app/AuthProvider'
-import { adminAiApi } from '../../services/adminApi'
+import { CascadeSelects, firstCascade, firstCascadeFrom, type CascadeValue } from './cascade'
+import { loadAcademic, loadAiUsage, loadGrading, loadGradings, loadQuestions, useRealAdmin, type AcademicSlice } from './adminData'
+import { adminAiApi, adminGradingsApi, adminQuestionsApi } from '../../services/adminApi'
 import { ApiError } from '../../services/apiClient'
+
+const errMsg = (err: unknown) => (err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Request failed')
+function LiveNote() { return <p role="note" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Live data — showing records from the backend API.</p> }
+function ApiErrorBanner({ message }: { message: string }) { return message ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">{message}</p> : null }
 
 export function AiGeneratePage() {
   const s = useAdminState()
-  const { token, user } = useAuth()
-  const realAdmin = Boolean(token && user && (user.role === 'admin' || user.role === 'staff'))
+  const { token, realAdmin } = useRealAdmin()
+  const [academic, setAcademic] = useState<AcademicSlice | null>(null); const [apiError, setApiError] = useState('')
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setAcademic(await loadAcademic(token)); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
   const [cascade, setCascade] = useState<CascadeValue>(() => firstCascade(s))
+  const cascadeInitRef = useRef(false)
+  useEffect(() => {
+    if (realAdmin && academic && !cascadeInitRef.current) { cascadeInitRef.current = true; setCascade(firstCascadeFrom(academic)) }
+  }, [realAdmin, academic])
   const [type, setType] = useState<QuestionType>('mcq'); const [count, setCount] = useState('3'); const [language, setLanguage] = useState('bn')
   const [instructions, setInstructions] = useState(''); const [sourceName, setSourceName] = useState('')
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('')
@@ -59,9 +72,10 @@ export function AiGeneratePage() {
     <div className="space-y-4">
       <PageHeader title="AI Question Generation (Demo Simulation)" description="Simulated responses only. AI-generated questions stay unpublished until a staff member approves them." />
       <DemoNotice>{realAdmin ? 'Signed in as staff/admin: "Generate" calls the real backend AI service (POST /admin/ai/generate). With no provider key configured on the server it returns 503 and creates nothing.' : 'Demo simulation (no real admin session). Signed-in staff/admin users call the real backend AI service instead.'}</DemoNotice>
+      <ApiErrorBanner message={apiError} />
       <Card title="Generation request">
         <form onSubmit={generate} className="space-y-3">
-          <CascadeSelects value={cascade} onChange={setCascade} />
+          <CascadeSelects value={cascade} onChange={setCascade} data={academic ?? undefined} />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Question type"><Select label="Question type" value={type} onChange={(v) => setType(v as QuestionType)}><option value="mcq">MCQ</option><option value="short">Short Answer</option><option value="creative">Creative (সৃজনশীল)</option><option value="written">Written</option></Select></Field>
             <Field label="Number of questions (1–10 demo)"><input type="number" min="1" max="10" className={inputCls} value={count} onChange={(e) => setCount(e.target.value)} /></Field>
@@ -80,13 +94,29 @@ export function AiGeneratePage() {
 }
 
 export function AiApprovalPage() {
-  const s = useAdminState(); const [query, setQuery] = useState('')
+  const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'questions'> | null>(null); const [apiError, setApiError] = useState(''); const [notice, setNotice] = useState('')
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setApiSlice(await loadQuestions(token)); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
+  const [query, setQuery] = useState('')
   const pending = s.questions.filter((q) => query === '' || q.text.toLowerCase().includes(query.toLowerCase()))
-  function act(id: string, status: 'approved' | 'archived') { mutate(`AI question ${status} (demo)`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } }) }
+  async function act(id: string, status: 'approved' | 'archived') {
+    if (realAdmin && token) {
+      try { await adminQuestionsApi.setStatus(token, id, status); setNotice(`Question ${status}.`); void load() } catch (err) { setNotice(errMsg(err)) }
+      return
+    }
+    mutate(`AI question ${status} (demo)`, (d) => { const r = d.questions.find((x) => x.id === id); if (r) { r.status = status; r.updatedAt = new Date().toISOString() } })
+  }
   return (
     <div className="space-y-4">
       <PageHeader title="Question Approval" description="Review AI-generated (demo) and other pending questions. Approve, reject, or edit before they reach the Question Bank as published." />
-      <DemoNotice>AI-generated questions must remain unpublished until an authorized staff member approves them.</DemoNotice>
+      {realAdmin ? <LiveNote /> : <DemoNotice>AI-generated questions must remain unpublished until an authorized staff member approves them.</DemoNotice>}
+      <ApiErrorBanner message={apiError} />
+      {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
       <Card>
         <div className="mb-3"><SearchBox value={query} onChange={setQuery} placeholder="Search pending questions…" /></div>
         <div className="space-y-3">{pending.map((q) => (
@@ -97,8 +127,8 @@ export function AiApprovalPage() {
             {q.modelAnswer && <p className="mt-1 text-[13px] text-slate-600"><strong>Model answer:</strong> {q.modelAnswer}</p>}
             <div className="mt-2 flex flex-wrap gap-2">
               <Link to={`/admin/questions/${q.id}/edit`} className={btnSecondary}>Edit</Link>
-              <button type="button" onClick={() => act(q.id, 'approved')} className={btnPrimary}>Approve (demo)</button>
-              <button type="button" onClick={() => act(q.id, 'archived')} className="inline-flex items-center rounded-lg border border-rose-300 px-3 py-2 text-[13px] font-semibold text-rose-700 hover:bg-rose-50">Reject / Archive</button>
+              <button type="button" onClick={() => void act(q.id, 'approved')} className={btnPrimary}>{realAdmin ? 'Approve' : 'Approve (demo)'}</button>
+              <button type="button" onClick={() => void act(q.id, 'archived')} className="inline-flex items-center rounded-lg border border-rose-300 px-3 py-2 text-[13px] font-semibold text-rose-700 hover:bg-rose-50">Reject / Archive</button>
             </div>
           </div>
         ))}{pending.length === 0 && <p className="text-[13px] text-slate-400">No questions match.</p>}</div>
@@ -108,12 +138,21 @@ export function AiApprovalPage() {
 }
 
 export function GradingQueuePage() {
-  const s = useAdminState(); const [statusF, setStatusF] = useState('all'); const [query, setQuery] = useState('')
+  const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'gradings'> | null>(null); const [apiError, setApiError] = useState('')
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setApiSlice(await loadGradings(token)); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
+  const [statusF, setStatusF] = useState('all'); const [query, setQuery] = useState('')
   const items = s.gradings.filter((g) => (statusF === 'all' || g.status === statusF) && (!query || g.studentName.toLowerCase().includes(query.toLowerCase()) || g.examTitle.toLowerCase().includes(query.toLowerCase())))
   return (
     <div className="space-y-4">
       <PageHeader title="Grading Queue — Manual Review" description="AI evaluations needing review, retries, or resubmission. Original AI results and reviewer changes stay separate in the backend design." />
-      <DemoNotice>Simulated grading data only — no real Claude evaluation runs in this stage.</DemoNotice>
+      {realAdmin ? <LiveNote /> : <DemoNotice>Simulated grading data only — no real Claude evaluation runs in this stage.</DemoNotice>}
+      <ApiErrorBanner message={apiError} />
       <Card>
         <div className="mb-3 flex flex-wrap gap-2"><SearchBox value={query} onChange={setQuery} placeholder="Search student / exam…" />
           <div className="w-44"><Select label="Grading status filter" value={statusF} onChange={setStatusF}><option value="all">All statuses</option>{['queued', 'processing', 'completed', 'failed', 'needs_review', 'needs_resubmission'].map((x) => <option key={x}>{x}</option>)}</Select></div></div>
@@ -133,20 +172,62 @@ export function GradingQueuePage() {
 }
 
 export function GradingDetailPage() {
-  const { id } = useParams(); const s = useAdminState(); const g = s.gradings.find((x) => x.id === id)
+  const { id } = useParams(); const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'gradings'> | null>(null); const [apiError, setApiError] = useState(''); const [liveItem, setLiveItem] = useState<GradingItem | null>(null)
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
   const [marks, setMarks] = useState(''); const [feedback, setFeedback] = useState(''); const [notice, setNotice] = useState('')
-  if (!g) return <Card><p className="text-[13px] text-slate-500">Grading item not found (demo). <Link className="text-sky-700 underline" to="/admin/ai/grading">Back to queue</Link></p></Card>
+  const load = useCallback(async () => {
+    if (!realAdmin || !token || !id) return
+    try { const item = await loadGrading(token, id); setLiveItem(item); setApiSlice({ gradings: [item] }); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token, id])
+  useEffect(() => { void load() }, [load])
+  const g = liveItem ?? s.gradings.find((x) => x.id === id)
+  if (!g) return <Card><ApiErrorBanner message={apiError} /><p className="text-[13px] text-slate-500">Grading item not found{realAdmin ? '' : ' (demo)'}. <Link className="text-sky-700 underline" to="/admin/ai/grading">Back to queue</Link></p></Card>
   const question = s.questions.find((q) => q.text === g.questionText) ?? s.questions.find((q) => q.type === 'written')
-  function auto() { if (!g) return; const awarded = marks === '' ? (g.aiResult?.awardedMarks ?? 0) : Number(marks)
+  async function auto() { if (!g) return; const awarded = marks === '' ? (g.aiResult?.awardedMarks ?? 0) : Number(marks)
     if (!(awarded >= 0) || awarded > g.maxMarks) { setNotice(`Marks must be between 0 and ${g.maxMarks}.`); return }
+    if (realAdmin && token) {
+      try {
+        if (marks !== '' || feedback) await adminGradingsApi.manualReview(token, g.id, { awardedMarks: awarded, feedback: feedback || 'Reviewed by admin' })
+        else await adminGradingsApi.approve(token, g.id)
+        setNotice('Review saved.')
+      } catch (err) { setNotice(errMsg(err)) }
+      await load(); return
+    }
     mutate('Manual review saved (demo)', (d) => { const r = d.gradings.find((x) => x.id === g.id); if (r) { r.review = { awardedMarks: awarded, feedback: feedback || 'Demo reviewer feedback', reviewer: 'Demo Admin', at: new Date().toISOString() }; r.status = 'completed' } })
     setNotice('Demo: manual review saved as a SEPARATE record — original AI result preserved below.') }
   const gradingId = g.id
   function setStatus(status: NonNullable<typeof g>['status'], msg: string) { mutate(msg, (d) => { const r = d.gradings.find((x) => x.id === gradingId); if (r) r.status = status }); setNotice(`Demo: ${msg}`) }
+  async function requestResubmission() {
+    if (realAdmin && token) {
+      try { await adminGradingsApi.requestResubmission(token, gradingId); setNotice('Resubmission requested.') } catch (err) { setNotice(errMsg(err)) }
+      await load(); return
+    }
+    setStatus('needs_resubmission', 'Resubmission requested (demo)')
+  }
+  async function retry() {
+    if (realAdmin && token) {
+      // Retry may return 503 if the AI provider is unconfigured — show the message, then reload.
+      let msg = 'Evaluation retry queued.'
+      try { await adminGradingsApi.retry(token, gradingId) } catch (err) { msg = errMsg(err) }
+      setNotice(msg); await load(); return
+    }
+    setStatus('queued', 'Evaluation retry queued (demo)')
+  }
+  async function rejectEvaluation() {
+    if (realAdmin && token) {
+      // Real-mode Reject: no dedicated reject endpoint — record a manual review keeping the AI marks
+      // and flagging that the evaluation needs a manual recheck.
+      try { await adminGradingsApi.manualReview(token, gradingId, { awardedMarks: g?.aiResult?.awardedMarks ?? 0, feedback: 'Evaluation rejected by reviewer — needs manual recheck' }); setNotice('Evaluation rejected — recorded for manual recheck.') } catch (err) { setNotice(errMsg(err)) }
+      await load(); return
+    }
+    setStatus('needs_review', 'Evaluation rejected → needs review (demo)')
+  }
   return (
     <div className="space-y-4">
       <PageHeader title={`Review: ${g.studentName}`} description={`${g.examTitle} · ${g.subjectName}`} action={<Link to="/admin/ai/grading" className={btnSecondary}>← Grading Queue</Link>} />
-      <DemoNotice />
+      {realAdmin ? <LiveNote /> : <DemoNotice />}
+      <ApiErrorBanner message={apiError} />
       {notice && <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">{notice}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Question, model answer & rubric (demo)">
@@ -175,10 +256,10 @@ export function GradingDetailPage() {
           <Field label="Reviewer feedback"><input className={inputCls} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Why these marks?" /></Field>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={auto} className={btnPrimary}>Approve AI / Save manual review</button>
-          <button type="button" onClick={() => setStatus('needs_resubmission', 'Resubmission requested (demo)')} className={btnSecondary}>Request clearer image</button>
-          <button type="button" onClick={() => setStatus('queued', 'Evaluation retry queued (demo)')} className={btnSecondary}><RefreshCw className="h-4 w-4" /> Retry failed evaluation</button>
-          <button type="button" onClick={() => setStatus('needs_review', 'Evaluation rejected → needs review (demo)')} className="inline-flex items-center rounded-lg border border-rose-300 px-3 py-2 text-[13px] font-semibold text-rose-700 hover:bg-rose-50">Reject evaluation</button>
+          <button type="button" onClick={() => void auto()} className={btnPrimary}>Approve AI / Save manual review</button>
+          <button type="button" onClick={() => void requestResubmission()} className={btnSecondary}>Request clearer image</button>
+          <button type="button" onClick={() => void retry()} className={btnSecondary}><RefreshCw className="h-4 w-4" /> Retry failed evaluation</button>
+          <button type="button" onClick={() => void rejectEvaluation()} className="inline-flex items-center rounded-lg border border-rose-300 px-3 py-2 text-[13px] font-semibold text-rose-700 hover:bg-rose-50">Reject evaluation</button>
         </div>
         <p className="mt-2 text-[12px] text-slate-400">A corrected result becomes the student-visible result only after backend validation in Stage C.</p>
       </Card>
@@ -187,18 +268,31 @@ export function GradingDetailPage() {
 }
 
 export function AiUsagePage() {
-  const s = useAdminState(); const [featureF, setFeatureF] = useState('all'); const [from, setFrom] = useState(''); const [to, setTo] = useState('')
+  const demo = useAdminState(); const { token, realAdmin } = useRealAdmin()
+  const [apiSlice, setApiSlice] = useState<Pick<AdminState, 'aiUsage'> | null>(null); const [apiError, setApiError] = useState('')
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const load = useCallback(async () => {
+    if (!realAdmin || !token) return
+    try { setApiSlice(await loadAiUsage(token)); setApiError('') } catch (err) { setApiError(errMsg(err)) }
+  }, [realAdmin, token])
+  useEffect(() => { void load() }, [load])
+  const [featureF, setFeatureF] = useState('all'); const [from, setFrom] = useState(''); const [to, setTo] = useState('')
   const rows = s.aiUsage.filter((u) => (featureF === 'all' || u.feature === featureF) && (!from || u.date >= from) && (!to || u.date <= to))
   const total = rows.reduce((a, u) => ({ req: a.req + u.requests, ok: a.ok + u.succeeded, fail: a.fail + u.failed, inp: a.inp + u.inputTokens, out: a.out + u.outputTokens, cost: a.cost + u.costUsd, lat: a.lat + u.latencyMs }), { req: 0, ok: 0, fail: 0, inp: 0, out: 0, cost: 0, lat: 0 })
-  const cards = [
+  const cards = (realAdmin ? [
+    ['Total AI requests', total.req], ['Successful', total.ok], ['Failed', total.fail],
+    ['Input tokens', total.inp.toLocaleString()], ['Output tokens', total.out.toLocaleString()],
+    ['Estimated cost', `$${total.cost.toFixed(2)}`], ['Avg latency', rows.length ? `${Math.round(total.lat / rows.length)} ms` : '—'], ['Model', 'Live AiUsage records'],
+  ] : [
     ['Total AI requests (demo)', total.req], ['Successful (demo)', total.ok], ['Failed (demo)', total.fail],
     ['Input tokens (demo)', total.inp.toLocaleString()], ['Output tokens (demo)', total.out.toLocaleString()],
     ['Estimated cost (demo)', `$${total.cost.toFixed(2)}`], ['Avg latency (demo)', rows.length ? `${Math.round(total.lat / rows.length)} ms` : '—'], ['Model (demo)', 'demo-model (not connected)'],
-  ] as const
+  ]) as [string, string | number][]
   return (
     <div className="space-y-4">
-      <PageHeader title="AI Usage & Costs" description="All figures are labelled sample data. No real Claude usage is recorded in this stage." />
-      <DemoNotice>Claude is NOT connected in Stage B. Token/cost fields shown here mirror the Stage C AiUsageRecord design.</DemoNotice>
+      <PageHeader title="AI Usage & Costs" description={realAdmin ? 'Live AiUsage records from the backend.' : 'All figures are labelled sample data. No real Claude usage is recorded in this stage.'} />
+      {realAdmin ? <LiveNote /> : <DemoNotice>Claude is NOT connected in Stage B. Token/cost fields shown here mirror the Stage C AiUsageRecord design.</DemoNotice>}
+      <ApiErrorBanner message={apiError} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{cards.map(([k, v]) => <div key={k} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-[18px] font-bold">{v}</p><p className="text-[11px] text-slate-500">{k}</p></div>)}</div>
       <Card>
         <div className="mb-3 flex flex-wrap gap-2">

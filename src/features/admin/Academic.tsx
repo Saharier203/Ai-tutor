@@ -1,7 +1,8 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Pencil, Plus, Power } from 'lucide-react'
 import { mutate, uid, useAdminState } from '../../services/adminDemoService'
+import { curriculumAdmin, loadAcademic, useRealAdmin } from './adminData'
 import { Badge, btnPrimary, btnSecondary, btnSmall, Card, Confirm, DemoNotice, EmptyRow, Field, inputCls, Modal, PageHeader, Pagination, SearchBox, Select, statusTone, usePaged } from '../../components/admin/AdminUi'
 
 type Tab = 'classes' | 'curricula' | 'subjects' | 'chapters' | 'topics'
@@ -9,10 +10,23 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'classes', label: 'Classes' }, { id: 'curricula', label: 'Curriculum Versions' }, { id: 'subjects', label: 'Subjects' }, { id: 'chapters', label: 'Chapters' }, { id: 'topics', label: 'Topics' },
 ]
 
+type Slice = Awaited<ReturnType<typeof loadAcademic>>
+
 export default function AcademicPage() {
   const [params, setParams] = useSearchParams()
   const tab = (tabs.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'classes') as Tab
-  const s = useAdminState()
+  const { token, realAdmin } = useRealAdmin()
+  const demo = useAdminState()
+  const [apiSlice, setApiSlice] = useState<Slice | null>(null)
+  const [apiError, setApiError] = useState('')
+  const [notice, setNotice] = useState('')
+  const load = useCallback(async () => {
+    if (!token || !realAdmin) return
+    try { setApiSlice(await loadAcademic(token)); setApiError('') } catch (e) { setApiError(e instanceof Error ? e.message : 'Failed to load from server') }
+  }, [token, realAdmin])
+  useEffect(() => { void load() }, [load])
+  const s = realAdmin && apiSlice ? { ...demo, ...apiSlice } : demo
+  const isLive = realAdmin && apiSlice !== null
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [classFilter, setClassFilter] = useState('')
@@ -46,11 +60,45 @@ export default function AcademicPage() {
     setForm(Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, String(v ?? '')])))
     setModal(id)
   }
-  function save(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault()
     if (!form.name?.trim()) { setFormError('English name is required.'); return }
     const editing = modal !== 'new' && modal !== null
     const base = { name: form.name.trim(), nameBn: form.nameBn?.trim() || form.name.trim(), order: Number(form.order || 1) }
+    if (realAdmin && token) {
+      const t = token
+      const id = editing ? String(modal) : ''
+      try {
+        if (tab === 'classes') {
+          const body = { ...base, ...(form.description ? { description: form.description } : {}) }
+          if (editing) await curriculumAdmin.updateClass(t, id, { ...body, ...(form.isActive !== undefined && form.isActive !== '' ? { isActive: form.isActive === 'true' } : {}) })
+          else await curriculumAdmin.createClass(t, body)
+        } else if (tab === 'curricula') {
+          const payload = { ...base, classId: form.classId, year: Number(form.year || 2026), language: (form.language === 'en' ? 'en' : 'bn') as 'bn' | 'en' }
+          if (editing) await curriculumAdmin.updateVersion(t, id, { name: payload.name, nameBn: payload.nameBn, order: payload.order, year: payload.year, language: payload.language })
+          else await curriculumAdmin.createVersion(t, payload)
+        } else if (tab === 'subjects') {
+          const payload = { ...base, curriculumVersionId: form.curriculumVersionId, ...(form.description ? { description: form.description } : {}), ...(form.icon ? { icon: form.icon } : {}) }
+          if (editing) await curriculumAdmin.updateSubject(t, id, payload)
+          else await curriculumAdmin.createSubject(t, payload)
+        } else if (tab === 'chapters') {
+          const payload = { ...base, subjectId: form.subjectId, chapterNumber: Number(form.chapterNumber || base.order), ...(form.description ? { description: form.description } : {}) }
+          if (editing) await curriculumAdmin.updateChapter(t, id, payload)
+          else await curriculumAdmin.createChapter(t, payload)
+        } else {
+          const payload = { ...base, chapterId: form.chapterId }
+          if (editing) await curriculumAdmin.updateTopic(t, id, payload)
+          else await curriculumAdmin.createTopic(t, payload)
+        }
+        setNotice(`${tab} ${editing ? 'updated' : 'created'} successfully`)
+        setFormError('')
+        setModal(null)
+        void load()
+      } catch (err) {
+        setFormError(err instanceof Error ? err.message : 'Failed to save to server')
+      }
+      return
+    }
     mutate(`${tab} ${editing ? 'updated' : 'created'} (demo)`, (d) => {
       if (tab === 'classes') {
         if (editing) { const r = d.classes.find((x) => x.id === modal); if (r) Object.assign(r, base, { description: form.description || undefined }) }
@@ -76,14 +124,56 @@ export default function AcademicPage() {
     })
     setModal(null)
   }
-  function toggleActive(id: string) {
+  function updateFor(tk: string, id: string, body: unknown): Promise<unknown> {
+    if (tab === 'classes') return curriculumAdmin.updateClass(tk, id, body)
+    if (tab === 'curricula') return curriculumAdmin.updateVersion(tk, id, body)
+    if (tab === 'subjects') return curriculumAdmin.updateSubject(tk, id, body)
+    if (tab === 'chapters') return curriculumAdmin.updateChapter(tk, id, body)
+    return curriculumAdmin.updateTopic(tk, id, body)
+  }
+  async function toggleActive(id: string) {
+    if (realAdmin && token) {
+      const t = token
+      const list = (s as unknown as Record<Tab, { id: string; isActive: boolean }[]>)[tab]
+      const r = list.find((x) => x.id === id)
+      if (!r) { setConfirmId(null); return }
+      const next = !r.isActive
+      try {
+        await updateFor(t, id, { isActive: next })
+        setNotice(`${tab} ${next ? 'activated' : 'deactivated'} successfully`)
+        setApiError('')
+        setConfirmId(null)
+        void load()
+      } catch (err) {
+        setApiError(err instanceof Error ? err.message : 'Failed to update on server')
+        setConfirmId(null)
+      }
+      return
+    }
     mutate(`${tab} active toggled (demo)`, (d) => {
       const list = (d as unknown as Record<Tab, { id: string; isActive: boolean }[]>)[tab]
       const r = list.find((x) => x.id === id); if (r) r.isActive = !r.isActive
     })
     setConfirmId(null)
   }
-  function move(id: string, dir: 1 | -1) {
+  async function move(id: string, dir: 1 | -1) {
+    if (realAdmin && token) {
+      const t = token
+      const list = [...(s as unknown as Record<Tab, { id: string; order: number }[]>)[tab]].sort((a, b) => a.order - b.order)
+      const i = list.findIndex((x) => x.id === id); const j = i + dir
+      if (i < 0 || j < 0 || j >= list.length) return
+      const a = list[i]; const b = list[j]
+      try {
+        await updateFor(t, a.id, { order: b.order })
+        await updateFor(t, b.id, { order: a.order })
+        setNotice(`${tab} reordered successfully`)
+        setApiError('')
+        void load()
+      } catch (err) {
+        setApiError(err instanceof Error ? err.message : 'Failed to reorder on server')
+      }
+      return
+    }
     mutate(`${tab} reordered (demo)`, (d) => {
       const list = (d as unknown as Record<Tab, { id: string; order: number }[]>)[tab]
       const i = list.findIndex((x) => x.id === id); const j = i + dir
@@ -118,7 +208,9 @@ export default function AcademicPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Academic Management" description="Class → Curriculum Version → Subject → Chapter → Topic. Dependent dropdowns filter each level." action={<button type="button" onClick={openNew} className={btnPrimary}><Plus className="h-4 w-4" /> Add {tabs.find((t) => t.id === tab)?.label.replace(/s$/, '')}</button>} />
-      <DemoNotice>Demo changes are kept only in this browser session and reset on reload. Backend APIs (Stage C) will persist them.</DemoNotice>
+      {apiError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] leading-5 text-rose-800">{apiError}</p>}
+      {notice && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-[12px] leading-5 text-sky-900">{notice}</p>}
+      {isLive ? <p role="note" className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-[12px] leading-5 text-sky-900"><strong>Live data</strong> — connected to the server. Changes here are saved via the backend APIs.</p> : !realAdmin ? <DemoNotice>Demo changes are kept only in this browser session and reset on reload. Backend APIs (Stage C) will persist them.</DemoNotice> : null}
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="Academic sections">
         {tabs.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-2 text-[13px] font-semibold ${tab === t.id ? 'bg-[#0B2B3A] text-white' : 'border border-slate-300 bg-white text-slate-600'}`}>{t.label}</button>)}
       </div>
@@ -162,7 +254,7 @@ export default function AcademicPage() {
         <Pagination page={paged.page} totalPages={paged.totalPages} onPage={paged.setPage} />
       </Card>
 
-      <Modal open={modal !== null} title={`${modal === 'new' ? 'Add' : 'Edit'} ${tab.replace(/s$/, '')} (demo)`} onClose={() => setModal(null)}>
+      <Modal open={modal !== null} title={`${modal === 'new' ? 'Add' : 'Edit'} ${tab.replace(/s$/, '')}${isLive ? '' : ' (demo)'}`} onClose={() => setModal(null)}>
         <form onSubmit={save} className="space-y-3" noValidate>
           {formError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{formError}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -204,11 +296,11 @@ export default function AcademicPage() {
           {tab === 'chapters' && <p className="text-[11px] text-slate-400">Topics are managed under the Topics tab after creating the chapter. Reorder with ↑ ↓ in the list.</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => setModal(null)} className={btnSecondary}>বাতিল</button>
-            <button type="submit" className={btnPrimary}>সংরক্ষণ করুন (demo)</button>
+            <button type="submit" className={btnPrimary}>{isLive ? 'সংরক্ষণ করুন' : 'সংরক্ষণ করুন (demo)'}</button>
           </div>
         </form>
       </Modal>
-      <Confirm open={confirmId !== null} message="Records already referenced by questions/exams will only be deactivated (never hard-deleted) in the backend stage. Continue in demo?" onCancel={() => setConfirmId(null)} onConfirm={() => confirmId && toggleActive(confirmId)} confirmLabel="Toggle active" />
+      <Confirm open={confirmId !== null} message={isLive ? 'Records already referenced by questions/exams will only be deactivated (never hard-deleted). Continue?' : 'Records already referenced by questions/exams will only be deactivated (never hard-deleted) in the backend stage. Continue in demo?'} onCancel={() => setConfirmId(null)} onConfirm={() => confirmId && void toggleActive(confirmId)} confirmLabel="Toggle active" />
     </div>
   )
 }

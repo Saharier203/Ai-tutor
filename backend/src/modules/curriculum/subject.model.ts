@@ -8,6 +8,8 @@ export interface SubjectDocument {
   nameBn: string;
   order: number;
   isActive: boolean;
+  description?: string;
+  icon?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +43,8 @@ const subjectSchema = new Schema<SubjectDocument>(
       required: true,
       default: true,
     },
+    description: { type: String, trim: true, maxlength: 1000 },
+    icon: { type: String, trim: true, maxlength: 500 },
   },
   { timestamps: true }
 );

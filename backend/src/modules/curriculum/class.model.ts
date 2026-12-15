@@ -7,6 +7,7 @@ export interface ClassDocument {
   nameBn: string;
   order: number;
   isActive: boolean;
+  description?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +36,7 @@ const classSchema = new Schema<ClassDocument>(
       required: true,
       default: true,
     },
+    description: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true }
 );
