@@ -79,7 +79,7 @@ export function AiGeneratePage() {
   return (
     <div className="space-y-4">
       <PageHeader title='AI Question Generation' description="Placement (class/curriculum/subject) is optional — the server derives class + curriculum from the subject. AI-generated questions stay unpublished until a staff member approves them." />
-      <DemoNotice>{realAdmin ? 'Signed in as staff/admin: "Generate" calls the real backend AI service (POST /admin/ai/generate). With no provider key configured on the server it returns 503 and creates nothing.' : 'Demo simulation (no real admin session). Signed-in staff/admin users call the real backend AI service instead.'}</DemoNotice>
+      <DemoNotice>{realAdmin ? 'Signed in as staff/admin: "Generate" calls the real backend AI service (POST /admin/ai/generate). With no provider key configured on the server it returns 503 and creates nothing.' : 'Sign in with a staff/admin account to generate questions with the AI service.'}</DemoNotice>
       <ApiErrorBanner message={apiError} />
       <Card title="Generation request">
         <form onSubmit={generate} className="space-y-3">
