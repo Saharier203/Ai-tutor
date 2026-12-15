@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
+  AlertTriangle,
   Camera,
+  Check,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Lightbulb,
   Loader2,
+  NotebookPen,
   RotateCw,
   Send,
+  Sparkles,
+  Target,
   Upload,
   X,
-  XCircle,
 } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
+import { ScoreBar } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { DEMO_EXAM_CATALOG } from '../../mocks/demoQuestionBank'
 
@@ -194,6 +200,23 @@ export default function WrittenExamDemoPage() {
     (sum, images) => sum + images.length,
     0,
   )
+  const flowSteps = [
+    {
+      label: 'উত্তর লিখুন',
+      icon: NotebookPen,
+      state: uploadedCount > 0 || phase !== 'answering' ? 'done' : 'active',
+    },
+    {
+      label: 'ছবি দিন',
+      icon: Camera,
+      state: phase !== 'answering' ? 'done' : uploadedCount > 0 ? 'active' : 'upcoming',
+    },
+    {
+      label: 'মূল্যায়ন',
+      icon: Sparkles,
+      state: phase === 'completed' ? 'done' : phase === 'processing' ? 'active' : 'upcoming',
+    },
+  ] as const
 
   function handleFiles(questionId: string, fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
@@ -252,11 +275,49 @@ export default function WrittenExamDemoPage() {
           প্রশ্ন দেখে খাতায় লিখুন, ছবি তুলুন বা আপলোড করুন, প্রিভিউ ঘুরিয়ে দেখে
           জমা দিন। মূল্যায়ন ও AI মতামত এখানে দেখানো হবে।
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE3E8] bg-white px-3 py-1.5 text-[12px] font-semibold tabular-nums text-[#005A7C]">
+            <ClipboardList className="h-3.5 w-3.5" /> প্রশ্ন: {questions.length}টি
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE3E8] bg-white px-3 py-1.5 text-[12px] font-semibold tabular-nums text-[#005A7C]">
+            <Target className="h-3.5 w-3.5" /> সর্বোচ্চ নম্বর: {totalMarks}
+          </span>
+        </div>
       </div>
 
       <DemoPreviewBanner />
 
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+        <ol className="mb-5 flex items-center gap-2 sm:gap-3" aria-label="পরীক্ষার ধাপ">
+          {flowSteps.map((step, stepIndex) => (
+            <li key={step.label} className="flex flex-1 items-center gap-2 sm:gap-3" aria-current={step.state === 'active' ? 'step' : undefined}>
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ${
+                  step.state === 'done'
+                    ? 'bg-[#005A7C] text-white ring-[#005A7C]'
+                    : step.state === 'active'
+                      ? 'bg-[#EFF7FC] text-[#08749D] ring-[#08749D]'
+                      : 'bg-white text-[#6B7A85] ring-[#DCE3E8]'
+                }`}
+              >
+                {step.state === 'done' ? <Check className="h-4 w-4" /> : <step.icon className="h-4 w-4" />}
+              </span>
+              <span
+                className={`whitespace-nowrap text-[13px] font-semibold ${
+                  step.state === 'upcoming' ? 'text-[#6B7A85]' : 'text-[#181C1F]'
+                }`}
+              >
+                {step.label}
+              </span>
+              <span className="sr-only tabular-nums">
+                {step.state === 'done' ? 'সম্পন্ন' : step.state === 'active' ? 'চলছে' : 'বাকি'}
+              </span>
+              {stepIndex < flowSteps.length - 1 && (
+                <span className={`h-px flex-1 ${step.state === 'done' ? 'bg-[#08749D]' : 'bg-[#DCE3E8]'}`} aria-hidden="true" />
+              )}
+            </li>
+          ))}
+        </ol>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-semibold text-[#181C1F]">বিষয়</span>
@@ -303,7 +364,7 @@ export default function WrittenExamDemoPage() {
       <section aria-label="মূল্যায়ন অবস্থা" className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]">
           মূল্যায়ন অবস্থা
-          <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+          <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] font-bold text-[#B7791F] ring-1 ring-[#E8D9AE]">
             নমুনা অবস্থাসমূহ
           </span>
         </h2>
@@ -322,7 +383,7 @@ export default function WrittenExamDemoPage() {
             </span>
           )}
           {phase === 'processing' && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-1.5 font-semibold text-[#7A5B00]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF3DE] px-3 py-1.5 font-semibold text-[#B7791F] ring-1 ring-[#E8D9AE]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> প্রক্রিয়াকরণ চলছে…
             </span>
           )}
@@ -347,7 +408,7 @@ export default function WrittenExamDemoPage() {
                 <h2 className="text-[16px] font-bold text-[#181C1F]">
                   প্রশ্ন {questionIndex + 1}: {question.text}
                 </h2>
-                <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
+                <span className="rounded-full bg-[#EFF7FC] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#005A7C] ring-1 ring-[#DCE3E8]">
                   {question.marks} নম্বর
                 </span>
               </div>
@@ -446,11 +507,13 @@ export default function WrittenExamDemoPage() {
               {phase === 'completed' && evaluation && (
                 <div className="mt-4 space-y-3 border-t border-[#EEF1F4] pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[15px] font-bold text-[#181C1F]">
-                      পাওয়া নম্বর: {evaluation.awarded}/{question.marks}
+                    <p className="flex flex-wrap items-baseline gap-1.5 text-[13px] font-semibold text-[#4F5B62]">
+                      পাওয়া নম্বর:
+                      <span className="text-[24px] font-bold leading-8 tabular-nums text-[#181C1F]">{evaluation.awarded}</span>
+                      <span className="text-[18px] font-semibold tabular-nums text-[#6B7A85]">/{question.marks}</span>
                     </p>
                     {evaluation.reviewStatus === 'needs-review' ? (
-                      <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+                      <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] font-bold text-[#B7791F] ring-1 ring-[#E8D9AE]">
                         শিক্ষকের পর্যালোচনা প্রয়োজন
                       </span>
                     ) : (
@@ -460,15 +523,12 @@ export default function WrittenExamDemoPage() {
                     )}
                   </div>
                   <div>
-                    <div className="flex items-center justify-between text-[12px] text-[#4F5B62]">
-                      <span>AI আত্মবিশ্বাস</span>
-                      <span className="font-semibold">{evaluation.confidence}%</span>
+                    <div className="flex items-baseline justify-between text-[12px] text-[#4F5B62]">
+                      <span className="font-semibold">AI আত্মবিশ্বাস</span>
+                      <span className="text-[18px] font-bold tabular-nums text-[#181C1F]">{evaluation.confidence}%</span>
                     </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#EEF1F4]">
-                      <div
-                        className="h-full rounded-full bg-[#08749D]"
-                        style={{ width: `${evaluation.confidence}%` }}
-                      />
+                    <div className="mt-1.5">
+                      <ScoreBar percent={evaluation.confidence} />
                     </div>
                   </div>
                   <div className="rounded-lg border border-[#EEF1F4] bg-[#F7F9FD] px-3 py-2.5">
@@ -480,8 +540,8 @@ export default function WrittenExamDemoPage() {
                   {evaluation.mistakes.length > 0 ? (
                     <ul className="space-y-1">
                       {evaluation.mistakes.map((mistake) => (
-                        <li key={mistake} className="flex items-start gap-1.5 text-[13px] leading-6 text-[#8D2F46]">
-                          <XCircle className="mt-1 h-3.5 w-3.5 shrink-0" />
+                        <li key={mistake} className="flex items-start gap-1.5 text-[13px] leading-6 text-[#181C1F]">
+                          <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-[#B7791F]" />
                           {mistake}
                         </li>
                       ))}
@@ -532,8 +592,10 @@ export default function WrittenExamDemoPage() {
 
       {phase === 'completed' && (
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <p className="text-[14px] font-bold text-[#181C1F]">
-            মোট: {awardedTotal}/{totalMarks} নম্বর
+          <p className="flex flex-wrap items-baseline gap-1.5 text-[13px] font-semibold text-[#4F5B62]">
+            মোট:
+            <span className="text-[26px] font-bold leading-9 tabular-nums text-[#181C1F]">{awardedTotal}</span>
+            <span className="text-[18px] font-semibold tabular-nums text-[#6B7A85]">/{totalMarks} নম্বর</span>
           </p>
           <p className="mt-1 text-[12px] leading-5 text-[#4F5B62]">
             এই নম্বর ও মতামত কোথাও সংরক্ষিত হয়নি।

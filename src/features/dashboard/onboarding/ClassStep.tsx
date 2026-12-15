@@ -1,4 +1,4 @@
-import { Loader2, RotateCw } from 'lucide-react'
+import { BookOpen, GraduationCap, Loader2, RotateCw } from 'lucide-react'
 import type { ClassRecord, CurriculumVersionRecord } from '../../../types/profile'
 import type { OnboardingErrors } from '../../../types/onboarding'
 import ChoiceCard from './ChoiceCard'
@@ -69,6 +69,7 @@ export default function ClassStep({
                 type="radio"
                 label={option.nameBn || option.name}
                 meta={option.name}
+                icon={GraduationCap}
                 selected={classId === option.id}
                 onChange={() => onClassChange(option.id)}
               />
@@ -119,6 +120,7 @@ export default function ClassStep({
                   type="radio"
                   label={option.nameBn || option.name}
                   description={option.name}
+                  icon={BookOpen}
                   selected={curriculumVersionId === option.id}
                   onChange={() => onVersionChange(option.id)}
                 />

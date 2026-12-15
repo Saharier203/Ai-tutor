@@ -1,8 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Clock, Loader2, Pencil, UserRound } from 'lucide-react'
+import {
+  Award,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  GraduationCap,
+  Loader2,
+  Mail,
+  Pencil,
+  Target,
+  Timer,
+  UserRound,
+} from 'lucide-react'
 import FormAlert from '../../components/FormAlert'
 import FormField from '../../components/FormField'
+import { StatCard } from '../../components/studentViz'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { getAuthErrorMessage } from '../auth/authMessages'
@@ -14,15 +27,6 @@ import {
 } from '../../mocks/onboardingOptions'
 import { listClasses, listCurriculumVersions } from '../../services/curriculumService'
 import { formatBanglaDate } from '../../utils/date'
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 border-b border-[#EEF1F4] py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between">
-      <dt className="text-[13px] text-[#4F5B62]">{label}</dt>
-      <dd className="text-[13px] font-semibold text-[#181C1F]">{value}</dd>
-    </div>
-  )
-}
 
 export default function ProfilePage() {
   usePageTitle('প্রোফাইল | প্রস্তুতি')
@@ -121,6 +125,30 @@ export default function ProfilePage() {
   }
 
   const goals = getGoalOptions(user.onboarding.goalIds)
+  const initial = user.name.trim().charAt(0).toUpperCase() || 'শ'
+  const classValue =
+    classLabel ||
+    (labelsLoading ? 'লোড হচ্ছে...' : user.onboarding.classId ? 'পাওয়া যায়নি' : 'নির্ধারণ করা হয়নি')
+  const versionValue =
+    versionLabel ||
+    (labelsLoading
+      ? 'লোড হচ্ছে...'
+      : user.onboarding.curriculumVersionId
+        ? 'পাওয়া যায়নি'
+        : 'নির্ধারণ করা হয়নি')
+  const dailyValue = user.onboarding.dailyMinutes
+    ? getDailyStudyLabel(user.onboarding.dailyMinutes)
+    : 'নির্ধারিত হয়নি'
+  const gpaValue = user.onboarding.targetGpa
+    ? getTargetGpaLabel(user.onboarding.targetGpa)
+    : 'নির্ধারিত হয়নি'
+  const examValue = user.onboarding.examName
+    ? `${user.onboarding.examName} ${user.onboarding.examYear ?? ''}`.trim()
+    : 'নির্ধারিত হয়নি'
+  const examDateValue = user.onboarding.examDate
+    ? formatBanglaDate(user.onboarding.examDate)
+    : 'তারিখ দেওয়া হয়নি'
+  const joinedValue = user.createdAt ? formatBanglaDate(user.createdAt.slice(0, 10)) : '—'
 
   return (
     <div className="space-y-5">
@@ -134,10 +162,53 @@ export default function ProfilePage() {
         </p>
       </div>
 
+      <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <span
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#005A7C] text-[20px] font-bold text-white"
+            aria-hidden="true"
+          >
+            {initial}
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-[20px] font-bold leading-7 text-[#181C1F]">{user.name}</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#4F5B62]">
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[#08749D]" />
+              <span className="truncate">{user.email}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C] ring-1 ring-[#DCE3E8]">
+                {user.role === 'student' ? 'শিক্ষার্থী' : user.role}
+              </span>
+              <span
+                className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ring-[#DCE3E8] ${
+                  user.onboarding.completed
+                    ? 'bg-[#EFFAF6] text-[#157363]'
+                    : 'bg-[#FDF6E3] text-[#B7791F]'
+                }`}
+              >
+                {user.onboarding.completed ? (
+                  <CheckCircle2 className="h-3 w-3" />
+                ) : (
+                  <Timer className="h-3 w-3" />
+                )}
+                অনবোর্ডিং {user.onboarding.completed ? 'সম্পন্ন' : 'অসম্পূর্ণ'}
+              </span>
+              <span className="flex items-center gap-1 text-[11px] text-[#6B7A85]">
+                <CalendarDays className="h-3 w-3 text-[#08749D]" />
+                যোগদান: {joinedValue}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <UserRound className="h-5 w-5 text-[#08749D]" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+              <UserRound className="h-4.5 w-4.5" />
+            </span>
             <h2 className="text-[18px] font-bold text-[#181C1F]">নাম সম্পাদনা</h2>
           </div>
 
@@ -166,70 +237,39 @@ export default function ProfilePage() {
         </section>
 
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <h2 className="text-[18px] font-bold text-[#181C1F]">অ্যাকাউন্ট ও অনবোর্ডিং</h2>
-          <dl className="mt-3">
-            <DetailRow label="ইমেইল" value={user.email} />
-            <DetailRow label="ভূমিকা" value={user.role === 'student' ? 'শিক্ষার্থী' : user.role} />
-            <DetailRow
-              label="শ্রেণি"
-              value={
-                classLabel ||
-                (labelsLoading
-                  ? 'লোড হচ্ছে...'
-                  : user.onboarding.classId
-                    ? 'পাওয়া যায়নি'
-                    : 'নির্ধারণ করা হয়নি')
-              }
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+              <GraduationCap className="h-4.5 w-4.5" />
+            </span>
+            <h2 className="text-[18px] font-bold text-[#181C1F]">অ্যাকাউন্ট ও অনবোর্ডিং</h2>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <StatCard icon={Mail} label="ইমেইল" value={user.email} />
+            <StatCard
+              icon={UserRound}
+              label="ভূমিকা"
+              value={user.role === 'student' ? 'শিক্ষার্থী' : user.role}
             />
-            <DetailRow
-              label="শিক্ষাক্রম"
-              value={
-                versionLabel ||
-                (labelsLoading
-                  ? 'লোড হচ্ছে...'
-                  : user.onboarding.curriculumVersionId
-                    ? 'পাওয়া যায়নি'
-                    : 'নির্ধারণ করা হয়নি')
-              }
+            <StatCard icon={GraduationCap} label="শ্রেণি" value={classValue} />
+            <StatCard icon={BookOpen} label="শিক্ষাক্রম" value={versionValue} />
+            <StatCard icon={Timer} label="দৈনিক পড়ার সময়" value={dailyValue} />
+            <StatCard icon={Award} label="লক্ষ্য জিপিএ" value={gpaValue} />
+            <StatCard icon={Target} label="লক্ষ্য পরীক্ষা" value={examValue} />
+            <StatCard icon={CalendarDays} label="পরীক্ষার তারিখ" value={examDateValue} />
+            <StatCard icon={CalendarDays} label="যোগদানের তারিখ" value={joinedValue} />
+            <StatCard
+              icon={CheckCircle2}
+              label="অনবোর্ডিং"
+              value={user.onboarding.completed ? 'সম্পন্ন' : 'অসম্পূর্ণ'}
             />
-            <DetailRow
-              label="দৈনিক পড়ার সময়"
-              value={
-                user.onboarding.dailyMinutes
-                  ? getDailyStudyLabel(user.onboarding.dailyMinutes)
-                  : 'নির্ধারিত হয়নি'
-              }
-            />
-            <DetailRow
-              label="লক্ষ্য জিপিএ"
-              value={
-                user.onboarding.targetGpa
-                  ? getTargetGpaLabel(user.onboarding.targetGpa)
-                  : 'নির্ধারিত হয়নি'
-              }
-            />
-            <DetailRow
-              label="লক্ষ্য পরীক্ষা"
-              value={
-                user.onboarding.examName
-                  ? `${user.onboarding.examName} ${user.onboarding.examYear ?? ''}`
-                  : 'নির্ধারিত হয়নি'
-              }
-            />
-            <DetailRow
-              label="পরীক্ষার তারিখ"
-              value={
-                user.onboarding.examDate
-                  ? formatBanglaDate(user.onboarding.examDate)
-                  : 'তারিখ দেওয়া হয়নি'
-              }
-            />
-            <DetailRow label="অনবোর্ডিং" value={user.onboarding.completed ? 'সম্পন্ন' : 'অসম্পূর্ণ'} />
-          </dl>
+          </div>
 
           {goals.length > 0 && (
-            <div className="mt-4">
-              <p className="text-[12px] font-medium text-[#4F5B62]">শেখার লক্ষ্য</p>
+            <div className="mt-5">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#4F5B62]">
+                <Target className="h-3.5 w-3.5 text-[#08749D]" />
+                শেখার লক্ষ্য
+              </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {goals.map((goal) => (
                   <span
@@ -265,8 +305,10 @@ export default function ProfilePage() {
       </div>
 
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-[#08749D]" />
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Timer className="h-4.5 w-4.5" />
+          </span>
           <h2 className="text-[18px] font-bold text-[#181C1F]">দৈনিক পড়ার লক্ষ্য</h2>
         </div>
         <form onSubmit={handleDailySubmit} className="mt-4 space-y-4">

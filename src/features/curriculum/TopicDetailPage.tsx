@@ -1,7 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Loader2, PlayCircle, RotateCw } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  FileText,
+  Layers,
+  ListChecks,
+  Loader2,
+  PlayCircle,
+  RotateCw,
+  TrendingUp,
+} from 'lucide-react'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import { ProgressRing, SectionHeading, StatCard, subjectIconFor } from '../../components/studentViz'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
@@ -96,6 +109,7 @@ export default function TopicDetailPage() {
     ? DEMO_SUBJECT_STATS.find((stat) => stat.subjectName === subject.name)
     : undefined
   const demoPercent = chapterStat?.percent ?? subjectStat?.averagePercent ?? null
+  const SubjectIcon = subject ? subjectIconFor(subject.name, subject.nameBn) : BookOpen
 
   return (
     <div className="space-y-5">
@@ -122,12 +136,12 @@ export default function TopicDetailPage() {
       </nav>
 
       {loading ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-[#DCE3E8] bg-white p-5 text-[13px] text-[#4F5B62]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#DCE3E8] bg-white p-5 text-[13px] text-[#4F5B62]">
           <Loader2 className="h-4 w-4 animate-spin" />
           টপিক লোড হচ্ছে...
         </div>
       ) : error ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
           <p>{error}</p>
           <button
             type="button"
@@ -154,55 +168,90 @@ export default function TopicDetailPage() {
         />
       ) : (
         <>
-          <div>
-            <p className="eyebrow">টপিক</p>
-            <h1 className="mt-2 text-[26px] font-bold leading-9 text-[#181C1F] sm:text-[30px]">
-              {topic.nameBn || topic.name}
-            </h1>
-            <p className="mt-1 text-[13px] text-[#4F5B62]">
-              {topic.name} · {chapter.nameBn || chapter.name} · {subjectLabel}
-              {subject ? ` · ${subject.name}` : ''}
-            </p>
-          </div>
-
-          <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[16px] font-bold text-[#181C1F]">এই টপিকের অগ্রগতি</h2>
-              <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
-                তথ্য
-              </span>
-            </div>
-            {demoPercent !== null ? (
-              <>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <p className="text-[28px] font-bold leading-8 text-[#181C1F]">{demoPercent}%</p>
-                  <p className="text-[12px] text-[#4F5B62]">
-                    {chapterStat ? 'অধ্যায়ভিত্তিক গড়' : 'বিষয়ভিত্তিক গড়'}
+          <section className="rounded-xl border border-[#DCE3E8] bg-white p-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                  <SubjectIcon className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <p className="eyebrow">টপিক</p>
+                  <h1 className="mt-1 text-[24px] font-bold leading-8 text-[#181C1F] sm:text-[28px]">
+                    {topic.nameBn || topic.name}
+                  </h1>
+                  <p className="mt-1 text-[13px] text-[#4F5B62]">{topic.name}</p>
+                  <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] text-[#4F5B62]">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EFF7FC] px-2 py-1 font-semibold text-[#005A7C] ring-1 ring-[#DCE3E8]">
+                      <Layers className="h-3.5 w-3.5 text-[#08749D]" />
+                      {chapter.nameBn || chapter.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EFF7FC] px-2 py-1 font-semibold text-[#005A7C] ring-1 ring-[#DCE3E8]">
+                      <BookOpen className="h-3.5 w-3.5 text-[#08749D]" />
+                      {subjectLabel}
+                      {subject ? ` · ${subject.name}` : ''}
+                    </span>
                   </p>
                 </div>
-                <div
-                  className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF1F4]"
-                  role="progressbar"
-                  aria-valuenow={demoPercent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="অগ্রগতি"
-                >
-                  <div className="h-full rounded-full bg-[#08749D]" style={{ width: `${demoPercent}%` }} />
+              </div>
+              {demoPercent !== null && (
+                <div className="flex shrink-0 flex-col items-center gap-1">
+                  <ProgressRing percent={demoPercent} size={72} label="অগ্রগতি" />
+                  <span className="text-[11px] font-semibold text-[#6B7A85]">
+                    {chapterStat ? 'অধ্যায়ভিত্তিক গড়' : 'বিষয়ভিত্তিক গড়'}
+                  </span>
                 </div>
-              </>
+              )}
+            </div>
+          </section>
+
+          <section className="space-y-4 rounded-xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+            <SectionHeading
+              icon={ListChecks}
+              title="এই টপিকের অগ্রগতি"
+              action={
+                <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C] ring-1 ring-[#DCE3E8]">
+                  তথ্য
+                </span>
+              }
+            />
+            {demoPercent !== null ? (
+              <div className={`grid gap-3 ${chapterStat && subjectStat ? 'sm:grid-cols-2' : 'sm:max-w-[340px]'}`}>
+                <StatCard
+                  icon={TrendingUp}
+                  label={chapterStat ? 'অধ্যায়ভিত্তিক গড়' : 'বিষয়ভিত্তিক গড়'}
+                  value={`${demoPercent}%`}
+                  sublabel="ডেমো তথ্যের ভিত্তিতে"
+                />
+                {chapterStat && subjectStat && (
+                  <StatCard
+                    icon={BookOpen}
+                    label="বিষয়ভিত্তিক গড়"
+                    value={`${subjectStat.averagePercent}%`}
+                    sublabel="ডেমো তথ্যের ভিত্তিতে"
+                  />
+                )}
+              </div>
             ) : (
-              <p className="mt-2 text-[13px] text-[#4F5B62]">
+              <p className="text-[13px] text-[#4F5B62]">
                 এই টপিকের জন্য এখনো কোনো অগ্রগতি নেই।
               </p>
             )}
-            <p className="mt-3 text-[12px] leading-5 text-[#4F5B62]">
-              টপিকের বিস্তারিত পড়ার উপকরণ এখনো যুক্ত হয়নি। অনুশীলন পরীক্ষা দিয়ে
-              এই টপিক থেকে শুরু করতে পারেন।
-            </p>
-            <p className="mt-1 text-[11px] text-[#4F5B62]">
+            <p className="text-[12px] leading-5 text-[#4F5B62]">
               সর্বশেষ আপডেটের ভিত্তি: {formatBanglaDate('2026-12-10')}
             </p>
+          </section>
+
+          <section className="rounded-xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+            <SectionHeading icon={FileText} title="পড়ার উপকরণ" />
+            <div className="mt-3 flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                <BookOpen className="h-4 w-4" />
+              </span>
+              <p className="text-[13px] leading-6 text-[#4F5B62]">
+                টপিকের বিস্তারিত পড়ার উপকরণ এখনো যুক্ত হয়নি। অনুশীলন পরীক্ষা দিয়ে
+                এই টপিক থেকে শুরু করতে পারেন।
+              </p>
+            </div>
           </section>
 
           <div className="flex flex-col gap-3 sm:flex-row">

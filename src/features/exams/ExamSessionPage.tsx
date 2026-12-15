@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Eraser,
   Flag,
   Send,
+  Timer,
   X,
 } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
+import { subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
   DEMO_QUESTION_BANK,
@@ -110,16 +110,47 @@ export default function ExamSessionPage() {
 
   const question = questions[current]
   const selected = answers[current] ?? null
-  const lowTime = timeLeft < 60
+  const SubjectIcon = subjectIconFor(subjectName, subjectBn)
+  const answeredPercent = total > 0 ? Math.round((answeredCount / total) * 100) : 0
+  const timerPillClass =
+    timeLeft < 60
+      ? 'bg-[#FDF2F4] text-[#B83B58] ring-[#F0C7D0]'
+      : timeLeft < 120
+        ? 'bg-[#FBF3DE] text-[#B7791F] ring-[#E8D9AE]'
+        : 'bg-[#EFF7FC] text-[#005A7C] ring-[#DCE3E8]'
 
   function paletteButtonClass(index: number): string {
     const isAnswered = answers[index] !== null
     const isMarked = marked[index]
     const isCurrent = index === current
-    if (isAnswered) {
-      return `bg-[#157363] text-white border-[#157363] ${isCurrent ? 'ring-2 ring-[#08749D] ring-offset-1' : ''} ${isMarked ? 'ring-2 ring-[#E5A100] ring-offset-1' : ''}`
-    }
-    return `bg-white text-[#181C1F] border-[#DCE3E8] ${isCurrent ? 'ring-2 ring-[#08749D]' : ''} ${isMarked ? 'border-[#E5A100] bg-[#FFF8E6]' : ''}`
+    const base = isCurrent
+      ? 'bg-[#005A7C] text-white border-[#005A7C] shadow-sm'
+      : isAnswered
+        ? 'bg-[#EFF7FC] text-[#005A7C] border-[#08749D]'
+        : 'bg-white text-[#181C1F] border-[#DCE3E8] hover:border-[#08749D]'
+    return `${base} ${isMarked ? 'ring-2 ring-[#B7791F] ring-offset-1' : ''}`
+  }
+
+  function renderPaletteLegend() {
+    return (
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] tabular-nums text-[#4F5B62]">
+        <li className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-[4px] bg-[#005A7C]" /> বর্তমান প্রশ্ন
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-[4px] border border-[#08749D] bg-[#EFF7FC]" /> উত্তর দেওয়া হয়েছে ({answeredCount})
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-[4px] border border-[#DCE3E8] bg-white" /> উত্তর বাকি ({total - answeredCount})
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="relative h-3 w-3 rounded-[4px] border border-[#DCE3E8] bg-white">
+            <span className="absolute right-[2px] top-[2px] h-1.5 w-1.5 rounded-full bg-[#B7791F]" />
+          </span>{' '}
+          রিভিউয়ের জন্য চিহ্নিত ({markedCount})
+        </li>
+      </ul>
+    )
   }
 
   function renderPalette(compact: boolean) {
@@ -132,9 +163,12 @@ export default function ExamSessionPage() {
             onClick={() => setCurrent(index)}
             aria-label={`প্রশ্ন ${index + 1}`}
             aria-current={index === current}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold transition-colors ${paletteButtonClass(index)}`}
+            className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[13px] font-semibold tabular-nums transition-colors ${paletteButtonClass(index)}`}
           >
             {index + 1}
+            {marked[index] && (
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#B7791F]" aria-hidden="true" />
+            )}
           </button>
         ))}
       </div>
@@ -151,39 +185,55 @@ export default function ExamSessionPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F9FD]">
-      <header className="sticky top-0 z-40 border-b border-[#DCE3E8] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setModal('exit')}
-            className="flex items-center gap-1.5 rounded-lg border border-[#DCE3E8] px-3 py-2 text-[12px] font-semibold text-[#4F5B62] transition-colors hover:border-[#F0C7D0] hover:text-[#B83B58]"
-          >
-            <X className="h-4 w-4" />
-            বেরিয়ে যান
-          </button>
-          <div className="min-w-0 text-center">
-            <p className="truncate text-[13px] font-bold text-[#181C1F] sm:text-[14px]">
-              {subjectBn} — {chapterBn || 'পরীক্ষা'}
-            </p>
-            <p className="text-[11px] text-[#4F5B62]">
-              প্রশ্ন {current + 1}/{total} · উত্তর দেওয়া হয়েছে {answeredCount}টি
-            </p>
+      <header className="sticky top-0 z-40 border-b border-[#DCE3E8] bg-white">
+        <div className="mx-auto max-w-[1100px] px-4 pb-3 pt-3 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setModal('exit')}
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#DCE3E8] px-3 py-2 text-[12px] font-semibold text-[#4F5B62] transition-colors hover:border-[#F0C7D0] hover:text-[#B83B58]"
+            >
+              <X className="h-4 w-4" />
+              বেরিয়ে যান
+            </button>
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                <SubjectIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 text-left">
+                <p className="truncate text-[13px] font-bold text-[#181C1F] sm:text-[14px]">
+                  {subjectBn} — {chapterBn || 'পরীক্ষা'}
+                </p>
+                <p className="text-[11px] tabular-nums text-[#4F5B62]">
+                  উত্তর দেওয়া হয়েছে {answeredCount}টি
+                </p>
+              </div>
+              <p className="shrink-0 text-[20px] font-bold leading-7 tabular-nums text-[#181C1F] sm:text-[22px]">
+                প্রশ্ন {current + 1}
+                <span className="text-[14px] font-semibold text-[#6B7A85]">/{total}</span>
+              </p>
+            </div>
+            <span
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-[16px] font-bold tabular-nums ring-1 ${timerPillClass}`}
+              aria-label={`অবশিষ্ট সময় ${formatClock(timeLeft)}`}
+            >
+              <Timer className="h-4 w-4" />
+              {formatClock(timeLeft)}
+            </span>
           </div>
-          <span
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-bold tabular-nums ${
-              lowTime ? 'bg-[#FDF2F4] text-[#B83B58]' : 'bg-[#EFF7FC] text-[#005A7C]'
-            }`}
-            aria-label={`অবশিষ্ট সময় ${formatClock(timeLeft)}`}
-          >
-            <Clock className="h-4 w-4" />
-            {formatClock(timeLeft)}
-          </span>
-        </div>
-        <div className="h-1.5 bg-[#EEF1F4]">
           <div
-            className="h-full bg-[#157363] transition-all"
-            style={{ width: `${total > 0 ? Math.round((answeredCount / total) * 100) : 0}%` }}
-          />
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EDF1F5]"
+            role="progressbar"
+            aria-valuenow={answeredPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="উত্তর দেওয়ার অগ্রগতি"
+          >
+            <div
+              className="h-full rounded-full bg-[#08749D] transition-all duration-700"
+              style={{ width: `${answeredPercent}%` }}
+            />
+          </div>
         </div>
       </header>
 
@@ -194,6 +244,7 @@ export default function ExamSessionPage() {
         <div className="lg:hidden">
           <p className="mb-1.5 text-[12px] font-semibold text-[#4F5B62]">প্রশ্ন প্যালেট</p>
           {renderPalette(true)}
+          <div className="mt-2">{renderPaletteLegend()}</div>
         </div>
 
         <div className="grid items-start gap-5 lg:grid-cols-[1fr_300px]">
@@ -203,7 +254,7 @@ export default function ExamSessionPage() {
                 প্রশ্ন {current + 1}: {question.question}
               </h1>
               {marked[current] && (
-                <span className="rounded-md bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold text-[#7A5B00]">
+                <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] font-bold text-[#B7791F] ring-1 ring-[#E8D9AE]">
                   রিভিউয়ের জন্য চিহ্নিত
                 </span>
               )}
@@ -228,16 +279,22 @@ export default function ExamSessionPage() {
                         return next
                       })
                     }
-                    className={`flex w-full items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-[14px] transition-colors ${
+                    className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-[14px] transition-colors ${
                       isSelected
-                        ? 'border-[#08749D] bg-[#EFF7FC] font-semibold text-[#005A7C]'
-                        : 'border-[#DCE3E8] bg-white text-[#181C1F] hover:border-[#A9CADB]'
+                        ? 'border-[#08749D] bg-[#EFF7FC] font-semibold text-[#005A7C] ring-1 ring-[#08749D]'
+                        : 'border-[#DCE3E8] bg-white text-[#181C1F] hover:border-[#08749D]'
                     }`}
                   >
-                    {isSelected && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#08749D]" />}
-                    <span>
-                      {String.fromCharCode(65 + optionIndex)}. {option}
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                        isSelected ? 'border-[#08749D]' : 'border-[#DCE3E8] bg-white'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isSelected && <span className="h-2.5 w-2.5 rounded-full bg-[#08749D]" />}
                     </span>
+                    <span className="font-bold tabular-nums">{String.fromCharCode(65 + optionIndex)}.</span>
+                    <span>{option}</span>
                   </button>
                 )
               })}
@@ -266,11 +323,11 @@ export default function ExamSessionPage() {
                   aria-pressed={marked[current]}
                   className={`flex h-11 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-semibold transition-colors ${
                     marked[current]
-                      ? 'border-[#E5A100] bg-[#FFF8E6] text-[#7A5B00]'
-                      : 'border-[#DCE3E8] text-[#4F5B62] hover:border-[#A9CADB] hover:text-[#08749D]'
+                      ? 'border-[#B7791F] bg-[#FBF3DE] text-[#B7791F]'
+                      : 'border-[#DCE3E8] text-[#4F5B62] hover:border-[#08749D] hover:text-[#08749D]'
                   }`}
                 >
-                  <Flag className={`h-4 w-4 ${marked[current] ? 'fill-[#E5A100] text-[#E5A100]' : ''}`} />
+                  <Flag className={`h-4 w-4 ${marked[current] ? 'fill-[#B7791F] text-[#B7791F]' : ''}`} />
                   রিভিউয়ের জন্য চিহ্নিত করুন
                 </button>
                 <button
@@ -315,17 +372,7 @@ export default function ExamSessionPage() {
           <aside className="hidden rounded-2xl border border-[#DCE3E8] bg-white p-4 lg:block">
             <h2 className="text-[13px] font-bold text-[#181C1F]">প্রশ্ন প্যালেট</h2>
             <div className="mt-3">{renderPalette(false)}</div>
-            <ul className="mt-4 space-y-1.5 text-[12px] text-[#4F5B62]">
-              <li className="flex items-center gap-2">
-                <span className="h-3.5 w-3.5 rounded bg-[#157363]" /> উত্তর দেওয়া হয়েছে ({answeredCount})
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-3.5 w-3.5 rounded border border-[#DCE3E8] bg-white" /> উত্তর বাকি ({total - answeredCount})
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-3.5 w-3.5 rounded border border-[#E5A100] bg-[#FFF8E6]" /> রিভিউয়ের জন্য চিহ্নিত ({markedCount})
-              </li>
-            </ul>
+            <div className="mt-4 border-t border-[#EEF1F4] pt-3">{renderPaletteLegend()}</div>
             <button
               type="button"
               onClick={() => setModal('submit')}
@@ -359,7 +406,7 @@ export default function ExamSessionPage() {
             {modal === 'submit' ? (
               <>
                 <h2 className="text-[17px] font-bold text-[#181C1F]">পরীক্ষা জমা দেবেন?</h2>
-                <ul className="mt-3 space-y-1.5 text-[13px] text-[#4F5B62]">
+                <ul className="mt-3 space-y-1.5 text-[13px] tabular-nums text-[#4F5B62]">
                   <li>উত্তর দেওয়া হয়েছে: {answeredCount}টি</li>
                   <li>উত্তর বাকি: {total - answeredCount}টি</li>
                   <li>রিভিউয়ের জন্য চিহ্নিত: {markedCount}টি</li>

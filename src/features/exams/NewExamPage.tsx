@@ -1,13 +1,35 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  Atom,
+  BookOpen,
+  Calculator,
+  Camera,
+  Check,
   CheckCircle2,
+  Code,
+  Dna,
   FileText,
+  FlaskConical,
+  Globe,
+  Hash,
   Info,
+  Landmark,
+  Languages,
+  LayoutGrid,
+  Leaf,
   ListChecks,
   Loader2,
+  MonitorSmartphone,
+  NotebookPen,
   PlayCircle,
+  ShieldCheck,
+  Sigma,
+  Sparkles,
+  Timer,
+  Zap,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
@@ -33,6 +55,38 @@ interface ChapterOption {
 
 const selectClass =
   'w-full rounded-lg border border-[#DCE3E8] bg-white px-3 py-2.5 text-[14px] text-[#181C1F] outline-none focus:border-[#08749D]'
+
+/** Same subject→icon mapping as the dashboard (shape carries meaning, colour stays on-brand). */
+function subjectIconFor(name: string, nameBn: string): LucideIcon {
+  const key = `${name} ${nameBn}`.toLowerCase()
+  if (key.includes('math') || key.includes('গণিত')) return Sigma
+  if (key.includes('phys') || key.includes('পদার্থ')) return Atom
+  if (key.includes('chem') || key.includes('রসায়ন')) return FlaskConical
+  if (key.includes('bio') || key.includes('জীব')) return Dna
+  if (key.includes('ict') || key.includes('তথ্য') || key.includes('আইসিটি')) return MonitorSmartphone
+  if (key.includes('eng') || key.includes('ইংরেজি')) return Languages
+  if (key.includes('bang') || key.includes('বাংলা')) return BookOpen
+  if (key.includes('geo') || key.includes('ভূগোল')) return Globe
+  if (key.includes('hist') || key.includes('ইতিহাস')) return Landmark
+  if (key.includes('code') || key.includes('প্রোগ্রাম')) return Code
+  if (key.includes('agri') || key.includes('কৃষি')) return Leaf
+  if (key.includes('acc') || key.includes('হিসাব')) return Calculator
+  return BookOpen
+}
+
+function StepRow({ done, label, detail }: { done: boolean; label: string; detail: string }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? 'bg-[#08749D] text-white' : 'border border-[#C9D4DC] bg-white text-[#93A1AC]'}`}>
+        {done ? <Check className="h-3.5 w-3.5" /> : '·'}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate text-[13px] font-semibold ${done ? 'text-[#181C1F]' : 'text-[#6B7A85]'}`}>{label}</span>
+        <span className="block truncate text-[12px] text-[#6B7A85]">{detail}</span>
+      </span>
+    </li>
+  )
+}
 
 export default function NewExamPage() {
   usePageTitle('নতুন পরীক্ষা | প্রস্তুতি')
@@ -251,7 +305,8 @@ export default function NewExamPage() {
         </div>
       ) : (
         <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <div className="space-y-5">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-5">
             <fieldset>
               <legend className="text-[14px] font-semibold text-[#181C1F]">
                 পরীক্ষার ধরন
@@ -275,6 +330,11 @@ export default function NewExamPage() {
                   <span className="mt-1 block text-[12px] leading-5 text-[#4F5B62]">
                     বহুনির্বাচনী প্রশ্ন, টাইমার ও তাৎক্ষণিক স্কোর।
                   </span>
+                  <span className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-semibold tabular-nums text-[#005A7C] ring-1 ring-[#DCE3E8]"><Hash className="h-3 w-3" />৫–২০ প্রশ্ন</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-semibold tabular-nums text-[#005A7C] ring-1 ring-[#DCE3E8]"><Timer className="h-3 w-3" />~১ মিনিট/প্রশ্ন</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-[#005A7C] ring-1 ring-[#DCE3E8]"><Zap className="h-3 w-3" />তাৎক্ষণিক স্কোর</span>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -294,6 +354,13 @@ export default function NewExamPage() {
                   </span>
                   <span className="mt-1 block text-[12px] leading-5 text-[#4F5B62]">
                     খাতায় লিখে ছবি আপলোড করুন; মূল্যায়ন দেখানো হবে।
+                  </span>
+                  <span className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#005A7C]">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 ring-1 ring-[#DCE3E8]"><NotebookPen className="h-3 w-3" />খাতায় উত্তর</span>
+                    →
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 ring-1 ring-[#DCE3E8]"><Camera className="h-3 w-3" />ছবি আপলোড</span>
+                    →
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 ring-1 ring-[#DCE3E8]"><Sparkles className="h-3 w-3" />AI মূল্যায়ন</span>
                   </span>
                 </button>
               </div>
@@ -363,56 +430,107 @@ export default function NewExamPage() {
               </label>
 
               {examType === 'mcq' && (
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-[#181C1F]">
-                    প্রশ্ন সংখ্যা
+                <div>
+                  <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-[#181C1F]">
+                    <Hash className="h-3.5 w-3.5 text-[#08749D]" /> প্রশ্ন সংখ্যা
                   </span>
-                  <select
-                    className={selectClass}
-                    value={count}
-                    onChange={(event) => setCount(Number(event.target.value))}
-                  >
+                  <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="প্রশ্ন সংখ্যা">
                     {[5, 10, 15, 20].map((value) => (
-                      <option key={value} value={value}>
-                        {value}টি প্রশ্ন
-                      </option>
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={count === value}
+                        onClick={() => setCount(value)}
+                        className={`rounded-lg px-2 py-2.5 text-[15px] font-bold tabular-nums transition-colors ${
+                          count === value
+                            ? 'bg-[#08749D] text-white'
+                            : 'border border-[#DCE3E8] bg-white text-[#4F5B62] hover:border-[#A9CADB] hover:text-[#181C1F]'
+                        }`}
+                      >
+                        {value}
+                      </button>
                     ))}
-                  </select>
-                  <span className="mt-1 block text-[11px] text-[#4F5B62]">
-                    ব্যাংকে প্রতি বিষয়ে ৬টি প্রশ্ন আছে; এর বেশি চাইলে যতগুলো
-                    আছে ততগুলোই আসবে।
+                  </div>
+                  <span className="mt-1.5 block text-[11px] leading-5 text-[#4F5B62]">
+                    প্রায় <span className="font-semibold tabular-nums text-[#181C1F]">{count} মিনিট</span> সময় লাগবে। ব্যাংকে প্রতি বিষয়ে ৬টি প্রশ্ন আছে; এর বেশি চাইলে যতগুলো আছে ততগুলোই আসবে।
                   </span>
-                </label>
+                </div>
               )}
             </div>
 
-            <div className="flex items-start gap-2 rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4 text-[13px] leading-6 text-[#4F5B62]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#08749D]" />
-              {examType === 'mcq' ? (
-                <span>
-                  নির্দেশনা: প্রতি প্রশ্নের জন্য প্রায় ১ মিনিট। প্রশ্ন প্যালেট
-                  থেকে যেকোনো প্রশ্নে যেতে পারবেন, "রিভিউয়ের জন্য চিহ্নিত" করে
-                  পরে ফিরে আসতে পারবেন। জমা দেওয়ার আগে নিশ্চিতকরণ দেখানো হবে।
-                  এই স্কোরটি সংরক্ষিত হয় না — প্রকৃত ফলাফল নয়।
-                </span>
-              ) : (
-                <span>
-                  নির্দেশনা: লিখিত প্রশ্ন খাতায় লিখে ছবি তুলুন বা আপলোড করুন,
-                  প্রিভিউ ঘুরিয়ে দেখে জমা দিন। মূল্যায়ন ও AI মতামত এখানে
-                  দেখানো হবে।
-                </span>
-              )}
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(examType === 'mcq'
+                ? [
+                    { icon: Timer, title: 'সময়', text: `প্রতি প্রশ্নে প্রায় ১ মিনিট · মোট ~${count} মিনিট` },
+                    { icon: LayoutGrid, title: 'প্রশ্ন প্যালেট', text: 'যেকোনো প্রশ্নে যান; রিভিউয়ের জন্য চিহ্নিত করুন' },
+                    { icon: ShieldCheck, title: 'নিশ্চিতকরণ', text: 'জমা দেওয়ার আগে যাচাই দেখানো হবে' },
+                  ]
+                : [
+                    { icon: NotebookPen, title: 'খাতায় লিখুন', text: 'প্রশ্ন দেখে খাতায় উত্তর লিখুন' },
+                    { icon: Camera, title: 'ছবি তুলুন', text: 'প্রিভিউ ঘুরিয়ে ঠিক করে জমা দিন' },
+                    { icon: Sparkles, title: 'মূল্যায়ন', text: 'নম্বর ও মতামত এখানে দেখানো হবে' },
+                  ]
+              ).map((item) => (
+                <div key={item.title} className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-3.5">
+                  <item.icon className="h-5 w-5 text-[#08749D]" />
+                  <p className="mt-2 text-[13px] font-bold text-[#181C1F]">{item.title}</p>
+                  <p className="mt-0.5 text-[12px] leading-5 text-[#4F5B62]">{item.text}</p>
+                </div>
+              ))}
             </div>
 
             <button
               type="button"
               onClick={handleStart}
               disabled={!subjectName || !chapterName}
-              className="primary-button h-12 w-full px-6 sm:w-auto"
+              className="primary-button h-12 w-full px-6 lg:hidden"
             >
               <PlayCircle className="h-5 w-5" />
               {examType === 'mcq' ? 'MCQ পরীক্ষা শুরু করুন' : 'লিখিত পরীক্ষা শুরু করুন'}
             </button>
+          </div>
+
+          <aside aria-label="পরীক্ষার সারসংক্ষেপ" className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4 lg:sticky lg:top-24">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#6B7A85]">সারসংক্ষেপ</p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-[#08749D] ring-1 ring-[#DCE3E8]">
+                {selectedSubject ? (() => { const Icon = subjectIconFor(selectedSubject.name, selectedSubject.nameBn); return <Icon className="h-5 w-5" /> })() : <BookOpen className="h-5 w-5" />}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-bold text-[#181C1F]">{subjectBn || 'বিষয় নির্বাচন করুন'}</p>
+                <p className="truncate text-[12px] text-[#4F5B62]">{chapterBn || 'অধ্যায় নির্বাচন করুন'}</p>
+              </div>
+            </div>
+            <ol className="mt-4 space-y-2.5 border-t border-[#DCE3E8] pt-4">
+              <StepRow done label="পরীক্ষার ধরন" detail={examType === 'mcq' ? 'MCQ · বহুনির্বাচনী' : 'লিখিত · ছবি আপলোড'} />
+              <StepRow done={Boolean(subjectName)} label="বিষয়" detail={subjectBn || 'এখনো নির্বাচন হয়নি'} />
+              <StepRow done={Boolean(chapterName)} label="অধ্যায়" detail={chapterBn || 'এখনো নির্বাচন হয়নি'} />
+              <StepRow done={Boolean(topicName)} label="টপিক (ঐচ্ছিক)" detail={topicName || 'সব টপিক'} />
+            </ol>
+            <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-[#DCE3E8] pt-4 text-center">
+              <div className="rounded-lg bg-white px-2 py-2.5 ring-1 ring-[#DCE3E8]">
+                <dt className="text-[11px] font-semibold text-[#6B7A85]">প্রশ্ন</dt>
+                <dd className="mt-0.5 text-[16px] font-bold tabular-nums text-[#181C1F]">{examType === 'mcq' ? `${count}টি` : 'অধ্যায়ভিত্তিক'}</dd>
+              </div>
+              <div className="rounded-lg bg-white px-2 py-2.5 ring-1 ring-[#DCE3E8]">
+                <dt className="text-[11px] font-semibold text-[#6B7A85]">সময়</dt>
+                <dd className="mt-0.5 text-[16px] font-bold tabular-nums text-[#181C1F]">{examType === 'mcq' ? `~${count} মিনিট` : 'ছবি জমা'}</dd>
+              </div>
+            </dl>
+            <p className={`mt-3 flex items-center gap-1.5 text-[12px] font-semibold ${subjectName && chapterName ? 'text-[#157363]' : 'text-[#6B7A85]'}`}>
+              {subjectName && chapterName ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <Info className="h-4 w-4 shrink-0" />}
+              {subjectName && chapterName ? 'শুরু করার জন্য প্রস্তুত' : !subjectName ? 'প্রথমে বিষয় নির্বাচন করুন' : 'এবার অধ্যায় নির্বাচন করুন'}
+            </p>
+            <button
+              type="button"
+              onClick={handleStart}
+              disabled={!subjectName || !chapterName}
+              className="primary-button mt-3 hidden h-12 w-full px-6 lg:inline-flex"
+            >
+              <PlayCircle className="h-5 w-5" />
+              {examType === 'mcq' ? 'MCQ পরীক্ষা শুরু করুন' : 'লিখিত পরীক্ষা শুরু করুন'}
+            </button>
+          </aside>
           </div>
         </section>
       )}

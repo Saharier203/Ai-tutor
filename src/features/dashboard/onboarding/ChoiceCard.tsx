@@ -56,8 +56,8 @@ export default function ChoiceCard({
 
       {Icon && (
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-            selected ? 'bg-white text-[#08749D]' : 'bg-[#F1F4F7] text-[#4F5B62]'
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ${
+            selected ? 'ring-[#08749D]' : 'ring-[#DCE3E8]'
           }`}
         >
           <Icon className="h-4 w-4" />
@@ -74,7 +74,7 @@ export default function ChoiceCard({
           </span>
         )}
         {meta && (
-          <span className="mt-1 inline-block rounded bg-[#F1F4F7] px-2 py-0.5 text-[11px] font-medium text-[#4F5B62]">
+          <span className="mt-1 inline-block rounded bg-[#F7F9FD] px-2 py-0.5 text-[11px] font-medium text-[#4F5B62] ring-1 ring-[#DCE3E8]">
             {meta}
           </span>
         )}

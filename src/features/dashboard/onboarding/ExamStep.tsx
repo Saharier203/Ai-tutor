@@ -35,8 +35,8 @@ export default function ExamStep({
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-3 rounded-xl border border-[#D5E6EF] bg-[#EFF7FC] p-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white">
-          <GraduationCap className="h-5 w-5 text-[#08749D]" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#08749D] ring-1 ring-[#DCE3E8]">
+          <GraduationCap className="h-5 w-5" />
         </span>
         <div>
           <p className="text-[12px] font-semibold text-[#08749D]">আপনার লক্ষ্য পরীক্ষা</p>
@@ -50,7 +50,10 @@ export default function ExamStep({
 
       <fieldset>
         <legend className="text-[15px] font-semibold text-[#181C1F]">
-          কোন বছরে পরীক্ষা দেবেন?
+          <span className="flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-[#08749D]" />
+            কোন বছরে পরীক্ষা দেবেন?
+          </span>
         </legend>
         <div
           role="group"
@@ -90,7 +93,10 @@ export default function ExamStep({
 
       <fieldset>
         <legend className="text-[15px] font-semibold text-[#181C1F]">
-          আপনার লক্ষ্য জিপিএ কত?
+          <span className="flex items-center gap-2">
+            <Target className="h-4 w-4 text-[#08749D]" />
+            আপনার লক্ষ্য জিপিএ কত?
+          </span>
         </legend>
         <div
           role="group"

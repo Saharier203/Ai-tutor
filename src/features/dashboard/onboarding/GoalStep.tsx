@@ -1,6 +1,5 @@
 import {
-  BookOpen,
-  CalendarDays,
+  CalendarCheck,
   ClipboardCheck,
   Pencil,
   Target,
@@ -12,9 +11,11 @@ import { dailyStudyOptions, goalOptions } from '../../../mocks/onboardingOptions
 import type { OnboardingErrors } from '../../../types/onboarding'
 
 const goalIcons: Record<string, LucideIcon> = {
-  'daily-habit': CalendarDays,
+  'daily-habit': CalendarCheck,
   'board-prep': Target,
-  'weak-topics': BookOpen,
+  'weak-topics': TrendingUp,
+  'weak-topic': TrendingUp,
+  skill: TrendingUp,
   'mcq-practice': ClipboardCheck,
   'creative-writing': Pencil,
   revision: TrendingUp,
@@ -54,7 +55,7 @@ export default function GoalStep({
               type="checkbox"
               label={option.label}
               description={option.description}
-              icon={goalIcons[option.id]}
+              icon={goalIcons[option.id] ?? Target}
               selected={goalIds.includes(option.id)}
               onChange={() => onToggleGoal(option.id)}
             />

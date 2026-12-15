@@ -3,12 +3,14 @@ import {
   Bookmark,
   BookOpen,
   Clock,
+  FileText,
   PlayCircle,
   Search,
   X,
 } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import { ScoreBar, StatCard, subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { DEMO_BOOKS, type DemoBook } from '../../mocks/demoLearningData'
 import { readJson, writeJson } from '../../utils/storage'
@@ -60,6 +62,12 @@ export default function LearningPage() {
     readerBook?.chapters[0] ??
     ''
 
+  const inProgressCount = DEMO_BOOKS.filter((book) => {
+    const value = progressFor(book)
+    return value > 0 && value < 100
+  }).length
+  const bookmarkedCount = DEMO_BOOKS.filter((book) => bookmarks.includes(book.id)).length
+
   function toggleBookmark(bookId: string) {
     setBookmarks((previous) => {
       const next = previous.includes(bookId)
@@ -97,6 +105,12 @@ export default function LearningPage() {
       </div>
 
       <DemoPreviewBanner />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard icon={BookOpen} label="মোট বই" value={String(DEMO_BOOKS.length)} />
+        <StatCard icon={Clock} label="পড়া চলছে" value={String(inProgressCount)} />
+        <StatCard icon={Bookmark} label="বুকমার্ক" value={String(bookmarkedCount)} />
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative flex-1">
@@ -145,8 +159,8 @@ export default function LearningPage() {
       </div>
 
       {continueBook && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-[#D5E6EF] bg-[#EFF7FC] p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        <section className="flex flex-col gap-3 rounded-xl border border-[#A9CADB] bg-[#EFF7FC] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#005A7C]">
               <Clock className="h-3.5 w-3.5" />
               পড়া চালিয়ে যান
@@ -154,13 +168,10 @@ export default function LearningPage() {
             <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">
               {continueBook.titleBn}
             </p>
-            <div className="mt-2 h-2 w-48 overflow-hidden rounded-full bg-white">
-              <div
-                className="h-full rounded-full bg-[#08749D]"
-                style={{ width: `${progressFor(continueBook)}%` }}
-              />
+            <div className="mt-2 max-w-[280px]">
+              <ScoreBar percent={progressFor(continueBook)} />
             </div>
-            <p className="mt-1 text-[12px] text-[#4F5B62]">
+            <p className="mt-1 text-[12px] tabular-nums text-[#4F5B62]">
               {progressFor(continueBook)}% শেষ
             </p>
           </div>
@@ -198,35 +209,42 @@ export default function LearningPage() {
           {filtered.map((book) => {
             const value = progressFor(book)
             const isBookmarked = bookmarks.includes(book.id)
+            const BookIcon = subjectIconFor(book.subjectName, book.subjectNameBn)
             return (
               <article
                 key={book.id}
-                className="overflow-hidden rounded-2xl border border-[#DCE3E8] bg-white"
+                className="overflow-hidden rounded-xl border border-[#DCE3E8] bg-white transition-all hover:-translate-y-0.5 hover:border-[#A9CADB] hover:shadow-[0_6px_16px_rgba(24,28,31,0.06)]"
               >
-                <div
-                  className="flex h-32 flex-col justify-between p-4 text-white"
-                  style={{ background: book.color }}
-                >
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span>প্রস্তুতি</span>
-                    <span className="rounded bg-white/20 px-2 py-0.5 font-bold">
-                      {book.levelBn} ·
+                <div className="flex h-32 flex-col justify-between border-b border-[#DCE3E8] bg-[#EFF7FC] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#08749D] ring-1 ring-[#DCE3E8]">
+                      <BookIcon className="h-5 w-5" />
+                    </span>
+                    <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#005A7C] ring-1 ring-[#DCE3E8]">
+                      {book.levelBn}
                     </span>
                   </div>
-                  <p className="text-[19px] font-bold leading-6">{book.titleBn}</p>
+                  <p className="text-[17px] font-bold leading-6 text-[#181C1F]">{book.titleBn}</p>
                 </div>
                 <div className="p-4">
                   <p className="text-[13px] font-medium text-[#181C1F]">{book.titleEn}</p>
-                  <p className="mt-0.5 text-[12px] text-[#4F5B62]">
+                  <p className="mt-0.5 text-[12px] tabular-nums text-[#4F5B62]">
                     {book.subjectNameBn} · {book.chapters.length}টি অধ্যায় · {book.pages} পৃষ্ঠা
                   </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EEF1F4]">
-                    <div
-                      className="h-full rounded-full bg-[#08749D]"
-                      style={{ width: `${value}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#4F5B62]">{value}% পড়া হয়েছে</p>
+                  {value > 0 ? (
+                    <>
+                      <div className="mt-3">
+                        <ScoreBar percent={value} />
+                      </div>
+                      <p className="mt-1.5 text-[11px] tabular-nums text-[#4F5B62]">
+                        {value}% পড়া হয়েছে
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-[11px] tabular-nums text-[#4F5B62]">
+                      {value}% পড়া হয়েছে
+                    </p>
+                  )}
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
@@ -243,11 +261,11 @@ export default function LearningPage() {
                       aria-label={isBookmarked ? 'বুকমার্ক সরান' : 'বুকমার্ক করুন'}
                       className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
                         isBookmarked
-                          ? 'border-[#E5A100] bg-[#FFF8E6] text-[#7A5B00]'
+                          ? 'border-[#A9CADB] bg-[#EFF7FC] text-[#08749D]'
                           : 'border-[#DCE3E8] text-[#4F5B62] hover:text-[#08749D]'
                       }`}
                     >
-                      <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-[#E5A100] text-[#E5A100]' : ''}`} />
+                      <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-[#08749D]' : ''}`} />
                     </button>
                   </div>
                 </div>
@@ -260,7 +278,7 @@ export default function LearningPage() {
       {readerBook && (
         <section
           aria-labelledby="reader-heading"
-          className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6"
+          className="rounded-xl border border-[#DCE3E8] bg-white p-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -268,7 +286,7 @@ export default function LearningPage() {
               <h2 id="reader-heading" className="mt-1 text-[20px] font-bold text-[#181C1F]">
                 {readerBook.titleBn}
               </h2>
-              <p className="text-[12px] text-[#4F5B62]">
+              <p className="text-[12px] tabular-nums text-[#4F5B62]">
                 {readerBook.subjectNameBn} · {readerBook.pages} পৃষ্ঠা
               </p>
             </div>
@@ -280,6 +298,19 @@ export default function LearningPage() {
             >
               <X className="h-4 w-4" />
             </button>
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#181C1F]">
+              <span className="inline-flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5 text-[#08749D]" />
+                পড়ার অগ্রগতি
+              </span>
+              <span className="tabular-nums text-[#08749D]">{progressFor(readerBook)}%</span>
+            </div>
+            <div className="mt-1.5">
+              <ScoreBar percent={progressFor(readerBook)} />
+            </div>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="অধ্যায়সমূহ">
@@ -317,7 +348,7 @@ export default function LearningPage() {
           <label className="mt-5 block">
             <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-[#181C1F]">
               পড়ার অগ্রগতি
-              <span className="text-[#08749D]">{progressFor(readerBook)}%</span>
+              <span className="tabular-nums text-[#08749D]">{progressFor(readerBook)}%</span>
             </span>
             <input
               type="range"

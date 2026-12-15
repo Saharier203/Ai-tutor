@@ -1,18 +1,10 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, RotateCw } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ClipboardList, RotateCw, Target, Trophy } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
+import { ProgressRing, ScoreBar, StatCard, subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { DEMO_EXAMS, demoExamPercent } from '../../mocks/demoHistoryData'
 import { formatBanglaDate } from '../../utils/date'
-
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-[#DCE3E8] bg-white p-4">
-      <p className="text-[12px] font-medium text-[#4F5B62]">{label}</p>
-      <p className="mt-1 text-[20px] font-bold leading-7 text-[#181C1F]">{value}</p>
-    </div>
-  )
-}
 
 export default function ResultsPage() {
   usePageTitle('ফলাফল | প্রস্তুতি')
@@ -43,58 +35,64 @@ export default function ResultsPage() {
       <DemoPreviewBanner />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="মোট পরীক্ষা" value={`${completed.length}টি`} />
-        <StatTile label="গড় স্কোর" value={`${average}%`} />
-        <StatTile label="সেরা স্কোর" value={`${best}%`} />
-        <StatTile
+        <StatCard icon={ClipboardList} label="মোট পরীক্ষা" value={`${completed.length}টি`} />
+        <StatCard icon={Target} label="গড় স্কোর" value={`${average}%`} />
+        <StatCard icon={Trophy} label="সেরা স্কোর" value={`${best}%`} />
+        <StatCard
+          icon={CheckCircle2}
           label="সঠিক উত্তর"
           value={`${correctTotal}/${questionTotal}`}
         />
       </div>
 
+      <div className="flex items-center gap-4 rounded-xl border border-[#DCE3E8] bg-white p-4">
+        <ProgressRing percent={average} size={72} label={`গড় স্কোর ${average}%`} />
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">গড় স্কোর</p>
+          <p className="mt-1 text-[14px] leading-6 text-[#4F5B62]">
+            সম্পন্ন {completed.length}টি পরীক্ষার সামগ্রিক গড় — সেরা স্কোর{' '}
+            <span className="font-bold tabular-nums text-[#181C1F]">{best}%</span>
+          </p>
+        </div>
+      </div>
+
       <div className="space-y-3">
         {completed.map((exam) => {
           const percent = demoExamPercent(exam) ?? 0
+          const SubjectIcon = subjectIconFor(exam.subjectName, exam.subjectNameBn)
           return (
             <article
               key={exam.id}
-              className="rounded-2xl border border-[#DCE3E8] bg-white p-4 sm:p-5"
+              className="rounded-xl border border-[#DCE3E8] bg-white p-4 transition-colors hover:border-[#B9CFDE] sm:p-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                  <SubjectIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
                   <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
                     {exam.title}
-                    
+
                     <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
                       {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
                     </span>
                   </h2>
-                  <p className="mt-0.5 text-[12px] text-[#4F5B62]">
+                  <p className="mt-0.5 text-[12px] tabular-nums text-[#4F5B62]">
                     {formatBanglaDate(exam.date)} · {exam.subjectNameBn}
                   </p>
                 </div>
-                <p className="text-[18px] font-bold text-[#181C1F]">
+                <p className="shrink-0 text-right text-[20px] font-bold leading-7 tabular-nums text-[#181C1F]">
                   {exam.obtainedMarks}/{exam.totalMarks}
-                  <span className="ml-1 text-[13px] font-semibold text-[#08749D]">
+                  <span className="ml-1 block text-[13px] font-semibold tabular-nums text-[#08749D] sm:ml-2 sm:inline">
                     {percent}%
                   </span>
                 </p>
               </div>
-              <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-[#EEF1F4]"
-                role="progressbar"
-                aria-valuenow={percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`${exam.title} স্কোর`}
-              >
-                <div
-                  className="h-full rounded-full bg-[#08749D]"
-                  style={{ width: `${percent}%` }}
-                />
+              <div className="mt-3">
+                <ScoreBar percent={percent} />
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="text-[12px] text-[#4F5B62]">
+                <p className="text-[12px] tabular-nums text-[#4F5B62]">
                   সঠিক {exam.correctCount}/{exam.totalQuestions}টি প্রশ্ন
                 </p>
                 <span className="flex flex-wrap items-center gap-3">

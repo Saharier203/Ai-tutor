@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CheckCircle2, ChevronDown, Image as ImageIcon, Info, XCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
+import { ProgressRing, subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import {
   DEMO_EXAMS,
@@ -37,28 +38,40 @@ export default function AnswerSheetsPage() {
           const isOpen = openExamId === exam.id
           const questions = DEMO_QUESTIONS_BY_SUBJECT[exam.subjectName] ?? []
           const percent = demoExamPercent(exam)
+          const SubjectIcon = subjectIconFor(exam.subjectName, exam.subjectNameBn)
           return (
             <section
               key={exam.id}
-              className="rounded-2xl border border-[#DCE3E8] bg-white"
+              className="rounded-xl border border-[#DCE3E8] bg-white"
             >
               <button
                 type="button"
                 onClick={() => setOpenExamId(isOpen ? null : exam.id)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-3 p-4 text-left sm:p-5"
+                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-[#F7F9FD] sm:p-5"
               >
-                <span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                  <SubjectIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
                     {exam.title}
-                    
+
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-[#4F5B62]">
+                  <span className="mt-0.5 block text-[12px] tabular-nums text-[#4F5B62]">
                     {formatBanglaDate(exam.date)} · স্কোর {exam.obtainedMarks}/
                     {exam.totalMarks}
-                    {percent !== null ? ` (${percent}%)` : ''}
+                    {percent !== null ? (
+                      <>
+                        {' '}(
+                        <span className="font-bold text-[#181C1F]">{percent}%</span>)
+                      </>
+                    ) : null}
                   </span>
                 </span>
+                {percent !== null && (
+                  <ProgressRing percent={percent} size={48} label={`${exam.title} স্কোর ${percent}%`} />
+                )}
                 <ChevronDown
                   className={`h-5 w-5 shrink-0 text-[#4F5B62] transition-transform ${isOpen ? 'rotate-180' : ''}`}
                 />
@@ -114,10 +127,14 @@ export default function AnswerSheetsPage() {
                               }`}
                             >
                               {isCorrect && (
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#157363]" />
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#DFF3E8] ring-1 ring-[#BFE3D2]">
+                                  <CheckCircle2 className="h-4 w-4 text-[#157363]" />
+                                </span>
                               )}
                               {isYours && !isCorrect && (
-                                <XCircle className="h-4 w-4 shrink-0 text-[#B83B58]" />
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDE3EA] ring-1 ring-[#F0C7D0]">
+                                  <XCircle className="h-4 w-4 text-[#B83B58]" />
+                                </span>
                               )}
                               <span>{option}</span>
                               {isCorrect && (
@@ -151,21 +168,29 @@ export default function AnswerSheetsPage() {
           )
         })}
 
-        {incomplete.map((exam) => (
-          <article
-            key={exam.id}
-            className="rounded-2xl border border-dashed border-[#DCE3E8] bg-white p-4 sm:p-5"
-          >
-            <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
-              {exam.title}
-              
-            </h2>
-            <p className="mt-1 text-[13px] text-[#4F5B62]">
-              {formatBanglaDate(exam.date)} · এই পরীক্ষাটি জমা দেওয়া হয়নি,
-              তাই এর কোনো উত্তরপত্র নেই।
-            </p>
-          </article>
-        ))}
+        {incomplete.map((exam) => {
+          const SubjectIcon = subjectIconFor(exam.subjectName, exam.subjectNameBn)
+          return (
+            <article
+              key={exam.id}
+              className="flex items-start gap-3 rounded-xl border border-dashed border-[#DCE3E8] bg-white p-4 sm:p-5"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                <SubjectIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#181C1F]">
+                  {exam.title}
+
+                </h2>
+                <p className="mt-1 text-[13px] tabular-nums text-[#4F5B62]">
+                  {formatBanglaDate(exam.date)} · এই পরীক্ষাটি জমা দেওয়া হয়নি,
+                  তাই এর কোনো উত্তরপত্র নেই।
+                </p>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </div>
   )

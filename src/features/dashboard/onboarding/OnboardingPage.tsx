@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
+  Award,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -10,7 +12,9 @@ import {
   Loader2,
   SkipForward,
   Target,
+  Timer,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import BrandMark from '../../../components/BrandMark'
 import FormAlert from '../../../components/FormAlert'
 import { useAuth } from '../../../app/AuthProvider'
@@ -77,11 +81,16 @@ function recommendedExamName(classRecord: ClassRecord | undefined): string {
   return 'বার্ষিক পরীক্ষা'
 }
 
-function SummaryTile({ label, value }: { label: string; value: string }) {
+function SummaryTile({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4">
-      <p className="text-[12px] font-medium text-[#4F5B62]">{label}</p>
-      <p className="mt-1 text-[15px] font-semibold leading-6 text-[#181C1F]">{value}</p>
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+          <Icon className="h-4 w-4" />
+        </span>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">{label}</p>
+      </div>
+      <p className="mt-2 text-[15px] font-semibold leading-6 text-[#181C1F]">{value}</p>
     </div>
   )
 }
@@ -299,8 +308,8 @@ export default function OnboardingPage() {
   )
 
   return (
-    <div className="hero-gradient min-h-screen">
-      <header className="border-b border-[#DCE3E8] bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[#F7F9FD]">
+      <header className="border-b border-[#DCE3E8] bg-white">
         <div className="mx-auto flex max-w-[1152px] items-center justify-between px-5 py-4 lg:px-6">
           <Link to="/" aria-label="প্রস্তুতি হোম">
             <BrandMark size="sm" />
@@ -310,7 +319,7 @@ export default function OnboardingPage() {
               <p className="text-[11px] text-[#4F5B62]">লগ ইন করেছেন</p>
               <p className="text-[13px] font-semibold text-[#181C1F]">{studentName}</p>
             </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFEEDF] text-[13px] font-semibold text-[#663E00]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#005A7C] text-[13px] font-bold text-white">
               {initial}
             </span>
           </div>
@@ -321,7 +330,7 @@ export default function OnboardingPage() {
         <main className="mx-auto max-w-[760px] px-5 py-10 sm:py-14">
           <div className="rounded-2xl border border-[#DCE3E8] bg-white p-6 sm:p-8">
             <div className="text-center">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EFFAF6]">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EFFAF6] ring-1 ring-[#DCE3E8]">
                 <CheckCircle2 className="h-8 w-8 text-[#157363]" />
               </span>
               <h1 className="mt-4 text-[26px] font-bold leading-9 text-[#181C1F] sm:text-[30px]">
@@ -335,18 +344,21 @@ export default function OnboardingPage() {
 
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
               <SummaryTile
+                icon={BookOpen}
                 label="শ্রেণি ও শিক্ষাক্রম"
                 value={`${completedClass ? completedClass.nameBn || completedClass.name : '—'} · ${
                   completedVersion ? completedVersion.nameBn || completedVersion.name : '—'
                 }`}
               />
               <SummaryTile
+                icon={Target}
                 label="লক্ষ্য পরীক্ষা"
                 value={`${completed.onboarding.examName ?? '—'} ${
                   completed.onboarding.examYear ? toBanglaNumber(completed.onboarding.examYear) : ''
                 }`}
               />
               <SummaryTile
+                icon={Timer}
                 label="দৈনিক পড়ার সময়"
                 value={
                   completed.onboarding.dailyMinutes
@@ -355,6 +367,7 @@ export default function OnboardingPage() {
                 }
               />
               <SummaryTile
+                icon={Award}
                 label="লক্ষ্য জিপিএ"
                 value={
                   completed.onboarding.targetGpa

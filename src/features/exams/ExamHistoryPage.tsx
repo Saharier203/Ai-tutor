@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Clock, RotateCw } from 'lucide-react'
+import { ArrowRight, CalendarDays, CheckCircle2, ClipboardList, Clock, RotateCw, Target, Trophy } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import { ProgressRing, StatCard, subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { DEMO_EXAMS, demoExamPercent } from '../../mocks/demoHistoryData'
 import { formatBanglaDate } from '../../utils/date'
@@ -35,6 +36,14 @@ export default function ExamHistoryPage() {
   )
 
   const visible = filtered.slice(0, visibleCount)
+  const filteredPercents = filtered
+    .map((exam) => demoExamPercent(exam))
+    .filter((value): value is number => value !== null)
+  const filteredAverage = filteredPercents.length
+    ? Math.round(filteredPercents.reduce((sum, value) => sum + value, 0) / filteredPercents.length)
+    : 0
+  const filteredBest = filteredPercents.length ? Math.max(...filteredPercents) : 0
+  const filteredCompletedCount = filtered.filter((exam) => exam.status === 'completed').length
   const hasActiveFilters =
     subjectFilter !== 'all' || typeFilter !== 'all' || statusFilter !== 'all' || monthFilter !== ''
 
@@ -60,9 +69,25 @@ export default function ExamHistoryPage() {
 
       <DemoPreviewBanner />
 
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard icon={ClipboardList} label="মোট পরীক্ষা" value={`${filtered.length}টি`} />
+        <StatCard
+          icon={Target}
+          label="গড় স্কোর"
+          value={filteredPercents.length ? `${filteredAverage}%` : '—'}
+          sublabel={filteredPercents.length ? `${filteredPercents.length}টি সম্পন্ন পরীক্ষার উপর` : undefined}
+        />
+        <StatCard
+          icon={Trophy}
+          label="সেরা স্কোর"
+          value={filteredPercents.length ? `${filteredBest}%` : '—'}
+        />
+        <StatCard icon={CheckCircle2} label="সম্পন্ন সংখ্যা" value={`${filteredCompletedCount}টি`} />
+      </div>
+
       <section
         aria-label="পরীক্ষা ফিল্টার"
-        className="grid gap-3 rounded-2xl border border-[#DCE3E8] bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+        className="grid gap-3 rounded-xl border border-[#DCE3E8] bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
       >
         <label className="block">
           <span className="mb-1.5 block text-[12px] font-semibold text-[#181C1F]">বিষয়</span>
@@ -148,49 +173,60 @@ export default function ExamHistoryPage() {
           <div className="space-y-3">
             {visible.map((exam) => {
               const percent = demoExamPercent(exam)
+              const SubjectIcon = subjectIconFor(exam.subjectName, exam.subjectNameBn)
               return (
                 <article
                   key={exam.id}
-                  className="rounded-2xl border border-[#DCE3E8] bg-white p-4 sm:p-5"
+                  className="rounded-xl border border-[#DCE3E8] bg-white p-4 transition-colors hover:border-[#B9CFDE] sm:p-5"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[15px] font-semibold text-[#181C1F] sm:text-[16px]">
-                      {exam.title}
-                    </h2>
-                    
-                    <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
-                      {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                      <SubjectIcon className="h-5 w-5" />
                     </span>
-                    {exam.status === 'completed' ? (
-                      <span className="rounded-md bg-[#EFFAF6] px-2 py-0.5 text-[11px] font-bold text-[#157363]">
-                        সম্পন্ন
-                      </span>
-                    ) : (
-                      <span className="rounded-md bg-[#FDF2F4] px-2 py-0.5 text-[11px] font-bold text-[#B83B58]">
-                        অসম্পন্ন
-                      </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-[15px] font-semibold text-[#181C1F] sm:text-[16px]">
+                          {exam.title}
+                        </h2>
+
+                        <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
+                          {exam.type === 'written' ? 'লিখিত' : 'MCQ'}
+                        </span>
+                        {exam.status === 'completed' ? (
+                          <span className="rounded-md bg-[#EFFAF6] px-2 py-0.5 text-[11px] font-bold text-[#157363]">
+                            সম্পন্ন
+                          </span>
+                        ) : (
+                          <span className="rounded-md bg-[#FDF2F4] px-2 py-0.5 text-[11px] font-bold text-[#B83B58]">
+                            অসম্পন্ন
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] tabular-nums text-[#4F5B62]">
+                        <span className="inline-flex items-center gap-1">
+                          <CalendarDays className="h-3.5 w-3.5" />
+                          {formatBanglaDate(exam.date)}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5" />
+                          {exam.durationMinutes} মিনিট
+                        </span>
+                        <span>
+                          {exam.subjectNameBn} · {exam.subjectName}
+                        </span>
+                      </p>
+                    </div>
+                    {exam.status === 'completed' && percent !== null && (
+                      <ProgressRing percent={percent} size={56} label={`${exam.title} স্কোর ${percent}%`} />
                     )}
                   </div>
 
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#4F5B62]">
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {formatBanglaDate(exam.date)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {exam.durationMinutes} মিনিট
-                    </span>
-                    <span>
-                      {exam.subjectNameBn} · {exam.subjectName}
-                    </span>
-                  </p>
-
                   {exam.status === 'completed' && percent !== null ? (
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF1F4] pt-3">
-                      <p className="text-[13px] text-[#4F5B62]">
+                      <p className="text-[13px] tabular-nums text-[#4F5B62]">
                         স্কোর{' '}
-                        <span className="font-bold text-[#181C1F]">
+                        <span className="font-bold tabular-nums text-[#181C1F]">
                           {exam.obtainedMarks}/{exam.totalMarks}
                         </span>{' '}
                         ({percent}%)

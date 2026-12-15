@@ -1,16 +1,23 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardList,
   Clock,
   LayoutDashboard,
+  Lightbulb,
+  Minus,
+  MinusCircle,
   PlayCircle,
   RotateCw,
+  Target,
+  X,
   XCircle,
 } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import { ProgressRing, StatCard, SectionHeading, subjectIconFor } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { loadDemoExamResult } from '../../mocks/demoQuestionBank'
 import { formatBanglaDate } from '../../utils/date'
@@ -19,15 +26,6 @@ function formatClock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-}
-
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-[#DCE3E8] bg-white p-4">
-      <p className="text-[12px] font-medium text-[#4F5B62]">{label}</p>
-      <p className="mt-1 text-[20px] font-bold leading-7 text-[#181C1F]">{value}</p>
-    </div>
-  )
 }
 
 export default function DemoExamResultPage() {
@@ -54,31 +52,49 @@ export default function DemoExamResultPage() {
     )
   }
 
+  const SubjectIcon = subjectIconFor(result.subjectName, result.subjectNameBn)
+  const sharePercent = (count: number) =>
+    result.totalQuestions > 0 ? `${Math.round((count / result.totalQuestions) * 100)}%` : undefined
+
   return (
     <div className="mx-auto max-w-[900px] space-y-5 px-4 py-6 sm:px-6 sm:py-8">
       <DemoPreviewBanner />
 
-      <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 text-center sm:p-6">
-        <p className="eyebrow">ফলাফল</p>
-        <p className="mt-2 text-[42px] font-bold leading-tight text-[#181C1F]">
-          {result.percent}%
-        </p>
-        <p className="mt-1 text-[13px] text-[#4F5B62]">
-          {result.subjectNameBn} · {result.chapterName}
-          {result.topicName ? ` · ${result.topicName}` : ''}
-        </p>
-        <p className="mt-1 text-[12px] text-[#4F5B62]">
-          জমা দেওয়া হয়েছে: {formatBanglaDate(result.submittedAt.slice(0, 10))} ·
-          এটি স্কোর, সংরক্ষিত বা অফিসিয়াল নয়।
-        </p>
+      <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+          <div className="flex flex-col items-center gap-1.5">
+            <ProgressRing percent={result.percent} size={128} strokeWidth={10} label={`স্কোর ${result.percent}%`} />
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">স্কোর</p>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                <SubjectIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow">ফলাফল</p>
+                <h1 className="truncate text-[18px] font-bold text-[#181C1F]">
+                  {result.subjectNameBn} · {result.chapterName || 'পরীক্ষা'}
+                  {result.topicName ? ` · ${result.topicName}` : ''}
+                </h1>
+              </div>
+            </div>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tabular-nums text-[#4F5B62]">
+              <span>জমা দেওয়া হয়েছে: {formatBanglaDate(result.submittedAt.slice(0, 10))}</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 text-[#08749D]" /> সময় লাগা: {formatClock(result.timeTakenSec)}
+              </span>
+            </p>
+            <p className="mt-1 text-[12px] text-[#4F5B62]">এটি স্কোর, সংরক্ষিত বা অফিসিয়াল নয়।</p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <StatCard icon={Check} label="সঠিক উত্তর" value={`${result.correct}টি`} sublabel={sharePercent(result.correct)} />
+              <StatCard icon={X} label="ভুল উত্তর" value={`${result.incorrect}টি`} sublabel={sharePercent(result.incorrect)} />
+              <StatCard icon={Minus} label="বাদ পড়া" value={`${result.skipped}টি`} sublabel={sharePercent(result.skipped)} />
+              <StatCard icon={Target} label="মোট নম্বর" value={`${result.totalQuestions}`} sublabel={`মোট ${result.totalQuestions}টি প্রশ্ন`} />
+            </div>
+          </div>
+        </div>
       </section>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="সঠিক উত্তর" value={`${result.correct}টি`} />
-        <StatTile label="ভুল উত্তর" value={`${result.incorrect}টি`} />
-        <StatTile label="বাদ পড়া" value={`${result.skipped}টি`} />
-        <StatTile label="সময় লাগা" value={formatClock(result.timeTakenSec)} />
-      </div>
 
       <div className="flex flex-wrap gap-3">
         <Link
@@ -101,18 +117,35 @@ export default function DemoExamResultPage() {
         </Link>
       </div>
 
-      <section aria-labelledby="review-heading" className="space-y-3">
-        <h2 id="review-heading" className="text-[18px] font-bold text-[#181C1F]">
-          প্রশ্নভিত্তিক রিভিউ
-        </h2>
-        {result.review.map((item, questionIndex) => (
+      <section aria-label="প্রশ্নভিত্তিক রিভিউ" className="space-y-3">
+        <SectionHeading icon={ClipboardList} title="প্রশ্নভিত্তিক রিভিউ" />
+        {result.review.map((item, questionIndex) => {
+          const isItemCorrect = item.yourIndex !== null && item.yourIndex === item.correctIndex
+          const isItemSkipped = item.yourIndex === null
+          const itemStatusLabel = isItemCorrect ? 'সঠিক' : isItemSkipped ? 'বাদ পড়া' : 'ভুল'
+          return (
           <article
             key={`${item.question}-${questionIndex}`}
             className="rounded-2xl border border-[#DCE3E8] bg-white p-4 sm:p-5"
           >
-            <p className="text-[14px] font-semibold text-[#181C1F]">
-              {questionIndex + 1}. {item.question}
-            </p>
+            <div className="flex items-start gap-2.5">
+              {isItemCorrect ? (
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#157363]" />
+              ) : isItemSkipped ? (
+                <MinusCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#6B7A85]" />
+              ) : (
+                <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#B83B58]" />
+              )}
+              <p className="min-w-0 flex-1 text-[14px] font-semibold text-[#181C1F]">
+                <span className="tabular-nums">প্রশ্ন {questionIndex + 1}:</span> {item.question}
+              </p>
+              <div className="flex shrink-0 flex-col items-end gap-0.5">
+                <span className={`text-[18px] font-bold leading-6 tabular-nums ${isItemCorrect ? 'text-[#157363]' : isItemSkipped ? 'text-[#6B7A85]' : 'text-[#B83B58]'}`}>
+                  {isItemCorrect ? '+1' : '0'}
+                </span>
+                <span className="text-[11px] tabular-nums text-[#6B7A85]">{itemStatusLabel} · নম্বর</span>
+              </div>
+            </div>
             <ul className="mt-2 space-y-1.5">
               {item.options.map((option, optionIndex) => {
                 const isCorrect = optionIndex === item.correctIndex
@@ -148,11 +181,12 @@ export default function DemoExamResultPage() {
               })}
             </ul>
             <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-5 text-[#4F5B62]">
-              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#08749D]" />
+              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#08749D]" />
               ব্যাখ্যা: {item.explanation}
             </p>
           </article>
-        ))}
+          )
+        })}
       </section>
     </div>
   )

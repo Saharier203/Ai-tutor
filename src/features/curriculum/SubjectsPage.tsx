@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, GraduationCap, Loader2, RotateCw } from 'lucide-react'
+import { ArrowRight, BookOpen, GraduationCap, Loader2, RotateCw, TrendingUp } from 'lucide-react'
 import EmptyStateCard from '../../components/EmptyStateCard'
+import { ScoreBar, StatCard, subjectIconFor, scoreColor } from '../../components/studentViz'
+import { DEMO_SUBJECT_STATS } from '../../mocks/demoHistoryData'
 import { useAuth } from '../../app/AuthProvider'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { listSubjects } from '../../services/curriculumService'
@@ -48,6 +50,17 @@ export default function SubjectsPage() {
     }
   }, [classId, curriculumVersionId, reloadKey])
 
+  const matchedStats = subjects.flatMap((subject) => {
+    const stat = DEMO_SUBJECT_STATS.find(
+      (item) => item.subjectNameBn === subject.nameBn || item.subjectName === subject.name,
+    )
+    return stat ? [stat] : []
+  })
+  const averagePercent =
+    matchedStats.length > 0
+      ? Math.round(matchedStats.reduce((sum, stat) => sum + stat.averagePercent, 0) / matchedStats.length)
+      : null
+
   return (
     <div className="space-y-5">
       <div>
@@ -74,12 +87,12 @@ export default function SubjectsPage() {
           }
         />
       ) : loading ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-[#DCE3E8] bg-white p-5 text-[13px] text-[#4F5B62]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#DCE3E8] bg-white p-5 text-[13px] text-[#4F5B62]">
           <Loader2 className="h-4 w-4 animate-spin" />
           বিষয়ের তালিকা লোড হচ্ছে...
         </div>
       ) : error ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-[#F0C7D0] bg-[#FFF7F8] p-5 text-[13px] text-[#8D2F46] sm:flex-row sm:items-center sm:justify-between">
           <p>{error}</p>
           <button
             type="button"
@@ -91,24 +104,66 @@ export default function SubjectsPage() {
           </button>
         </div>
       ) : subjects.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects.map((subject) => (
-            <Link
-              key={subject.id}
-              to={`/subjects/${subject.id}`}
-              className="group rounded-xl border border-[#DCE3E8] bg-white p-4 transition-colors hover:border-[#A9CADB]"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC]">
-                <BookOpen className="h-4 w-4 text-[#08749D]" />
-              </span>
-              <p className="mt-3 flex items-center justify-between gap-2 text-[15px] font-semibold text-[#181C1F]">
-                {subject.nameBn || subject.name}
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#08749D] transition-transform group-hover:translate-x-0.5" />
-              </p>
-              <p className="mt-0.5 text-[12px] text-[#4F5B62]">{subject.name}</p>
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className={`grid gap-3 ${averagePercent !== null ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
+            <StatCard
+              icon={BookOpen}
+              label="মোট বিষয়"
+              value={String(subjects.length)}
+              sublabel="নির্বাচিত শ্রেণি অনুযায়ী"
+            />
+            {averagePercent !== null && (
+              <StatCard
+                icon={TrendingUp}
+                label="গড় স্কোর"
+                value={`${averagePercent}%`}
+                sublabel="মিলে যাওয়া বিষয়ের ডেমো গড়"
+              />
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {subjects.map((subject) => {
+              const Icon = subjectIconFor(subject.name, subject.nameBn)
+              const stat = DEMO_SUBJECT_STATS.find(
+                (item) => item.subjectNameBn === subject.nameBn || item.subjectName === subject.name,
+              )
+              return (
+                <Link
+                  key={subject.id}
+                  to={`/subjects/${subject.id}`}
+                  className="group rounded-xl border border-[#DCE3E8] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-[#A9CADB] hover:shadow-[0_6px_16px_rgba(24,28,31,0.06)]"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#93A1AC] transition-all group-hover:translate-x-0.5 group-hover:text-[#08749D]" />
+                  </div>
+                  <p className="mt-3 text-[15px] font-bold leading-6 text-[#181C1F]">
+                    {subject.nameBn || subject.name}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EDF1F5] pt-3 text-[12px] text-[#4F5B62]">
+                    <span className="truncate">{subject.name || '—'}</span>
+                    {stat && (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1.5 font-semibold tabular-nums"
+                        style={{ color: scoreColor(stat.averagePercent) }}
+                      >
+                        গড় {stat.averagePercent}%
+                      </span>
+                    )}
+                  </div>
+                  {stat && (
+                    <div className="mt-2">
+                      <ScoreBar percent={stat.averagePercent} />
+                    </div>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        </>
       ) : (
         <EmptyStateCard
           icon={BookOpen}

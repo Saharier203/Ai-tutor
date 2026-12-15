@@ -1,14 +1,21 @@
 import { useRef, useState } from 'react'
 import {
+  CalendarDays,
   Check,
+  ClipboardList,
   CreditCard,
   Crown,
+  FileText,
+  Layers,
   Loader2,
+  Receipt,
   Smartphone,
+  Wallet,
   X,
   XCircle,
 } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
+import { ProgressRing, ScoreBar } from '../../components/studentViz'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { formatBanglaDate } from '../../utils/date'
 
@@ -134,51 +141,94 @@ export default function SubscriptionPage() {
       <DemoPreviewBanner />
 
       <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#181C1F]">
-          বর্তমান প্ল্যান: ফ্রি
-          
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Crown className="h-4.5 w-4.5" />
+          </span>
+          <h2 className="text-[16px] font-bold text-[#181C1F]">
+            বর্তমান প্ল্যান: ফ্রি
+          </h2>
+        </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
-            <p className="text-[12px] font-medium text-[#4F5B62]">মেয়াদ শেষ</p>
-            <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">প্রযোজ্য নয় (ফ্রি)</p>
+          <div className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                <CalendarDays className="h-4 w-4" />
+              </span>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">মেয়াদ শেষ</p>
+            </div>
+            <p className="mt-2 text-[15px] font-semibold text-[#181C1F]">প্রযোজ্য নয় (ফ্রি)</p>
           </div>
-          <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
-            <p className="text-[12px] font-medium text-[#4F5B62]">MCQ ব্যবহার (এই সপ্তাহ,)</p>
-            <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">৪ / ১০টি</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
-              <div className="h-full rounded-full bg-[#08749D]" style={{ width: '40%' }} />
+          <div className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4">
+            <div className="flex items-center gap-3">
+              <ProgressRing percent={40} size={56} label="MCQ ব্যবহার ৪০%" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                    <ClipboardList className="h-4 w-4" />
+                  </span>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">MCQ ব্যবহার (এই সপ্তাহ)</p>
+                </div>
+                <p className="mt-1.5 text-[18px] font-bold tabular-nums leading-6 text-[#181C1F]">৪ / ১০টি</p>
+              </div>
+            </div>
+            <div className="mt-3">
+              <ScoreBar percent={40} />
             </div>
           </div>
-          <div className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-4">
-            <p className="text-[12px] font-medium text-[#4F5B62]">লিখিত গ্রেডিং ক্রেডিট</p>
-            <p className="mt-1 text-[15px] font-semibold text-[#181C1F]">০টি বাকি</p>
+          <div className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-4">
+            <div className="flex items-center gap-3">
+              <ProgressRing percent={0} size={56} label="লিখিত গ্রেডিং ক্রেডিট ০%" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7A85]">লিখিত গ্রেডিং ক্রেডিট</p>
+                </div>
+                <p className="mt-1.5 text-[18px] font-bold tabular-nums leading-6 text-[#181C1F]">০টি বাকি</p>
+              </div>
+            </div>
+            <div className="mt-3">
+              <ScoreBar percent={0} />
+            </div>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="plans-heading">
-        <h2 id="plans-heading" className="text-[20px] font-bold text-[#181C1F]">
-          প্ল্যান বেছে নিন
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Layers className="h-4.5 w-4.5" />
+          </span>
+          <h2 id="plans-heading" className="text-[20px] font-bold text-[#181C1F]">
+            প্ল্যান বেছে নিন
+          </h2>
+        </div>
         <div className="mt-3 grid gap-4 md:grid-cols-3">
           {PLANS.map((plan) => (
             <article
               key={plan.id}
               className={`rounded-2xl border bg-white p-5 ${
-                plan.id === 'basic' ? 'border-[#08749D]' : 'border-[#DCE3E8]'
+                plan.id === 'basic'
+                  ? 'border-[#08749D] ring-1 ring-[#08749D]'
+                  : 'border-[#DCE3E8]'
               }`}
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-[16px] font-bold text-[#181C1F]">{plan.nameBn}</h3>
-                {plan.id === 'premium' && <Crown className="h-5 w-5 text-[#B8860B]" />}
+                {plan.id === 'premium' && (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                    <Crown className="h-4 w-4" />
+                  </span>
+                )}
                 {plan.id === 'basic' && (
-                  <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C]">
+                  <span className="rounded-md bg-[#EFF7FC] px-2 py-0.5 text-[11px] font-bold text-[#005A7C] ring-1 ring-[#DCE3E8]">
                     জনপ্রিয়
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-[24px] font-bold text-[#181C1F]">{plan.priceLabel}</p>
+              <p className="mt-3 text-[26px] font-bold leading-8 tabular-nums text-[#181C1F]">{plan.priceLabel}</p>
               <p className="text-[12px] text-[#4F5B62]">{plan.tagline}</p>
               <ul className="mt-3 space-y-1.5">
                 {plan.features.map((feature) => (
@@ -214,9 +264,14 @@ export default function SubscriptionPage() {
         aria-labelledby="compare-heading"
         className="overflow-x-auto rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6"
       >
-        <h2 id="compare-heading" className="text-[16px] font-bold text-[#181C1F]">
-          প্ল্যান তুলনা
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Layers className="h-4.5 w-4.5" />
+          </span>
+          <h2 id="compare-heading" className="text-[16px] font-bold text-[#181C1F]">
+            প্ল্যান তুলনা
+          </h2>
+        </div>
         <table className="mt-3 w-full min-w-[520px] text-left text-[13px]">
           <thead>
             <tr className="border-b border-[#EEF1F4] text-[#4F5B62]">
@@ -240,9 +295,14 @@ export default function SubscriptionPage() {
       </section>
 
       <section aria-labelledby="payment-history-heading">
-        <h2 id="payment-history-heading" className="text-[20px] font-bold text-[#181C1F]">
-          পেমেন্ট ইতিহাস
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Receipt className="h-4.5 w-4.5" />
+          </span>
+          <h2 id="payment-history-heading" className="text-[20px] font-bold text-[#181C1F]">
+            পেমেন্ট ইতিহাস
+          </h2>
+        </div>
         <div className="mt-3 space-y-2">
           {history.map((payment) => (
             <div
@@ -259,8 +319,11 @@ export default function SubscriptionPage() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[13px] font-bold text-[#181C1F]">{payment.amountLabel}</p>
-                <p className="text-[11px] text-[#157363]">{payment.status}</p>
+                <p className="text-[15px] font-bold tabular-nums text-[#181C1F]">{payment.amountLabel}</p>
+                <p className="flex items-center justify-end gap-1 text-[11px] font-semibold text-[#157363]">
+                  <Check className="h-3 w-3" />
+                  {payment.status}
+                </p>
               </div>
             </div>
           ))}
@@ -276,13 +339,18 @@ export default function SubscriptionPage() {
         >
           <div className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-[17px] font-bold text-[#181C1F]">
-                  {selectedPlan.nameBn} প্ল্যান — {selectedPlan.priceLabel}
-                </h2>
-                <p className="mt-0.5 text-[12px] font-semibold text-[#7A5B00]">
-                  পেমেন্ট — কোনো প্রকৃত লেনদেন হবে না
-                </p>
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+                  <Wallet className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-[17px] font-bold text-[#181C1F]">
+                    {selectedPlan.nameBn} প্ল্যান — {selectedPlan.priceLabel}
+                  </h2>
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#B7791F]">
+                    পেমেন্ট — কোনো প্রকৃত লেনদেন হবে না
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -297,7 +365,9 @@ export default function SubscriptionPage() {
 
             {phase === 'success' ? (
               <div className="mt-5 text-center">
-                <Check className="mx-auto h-10 w-10 text-[#157363]" />
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EFFAF6] ring-1 ring-[#DCE3E8]">
+                  <Check className="h-7 w-7 text-[#157363]" strokeWidth={3} />
+                </span>
                 <p className="mt-2 text-[15px] font-bold text-[#181C1F]">
                   পেমেন্ট সম্পন্ন
                 </p>
@@ -324,12 +394,13 @@ export default function SubscriptionPage() {
                       aria-pressed={method === 'bkash'}
                       className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                         method === 'bkash'
-                          ? 'border-[#08749D] bg-[#EFF7FC] text-[#005A7C]'
-                          : 'border-[#DCE3E8] text-[#4F5B62]'
+                          ? 'border-[#08749D] bg-[#EFF7FC] text-[#005A7C] ring-1 ring-[#08749D]'
+                          : 'border-[#DCE3E8] bg-white text-[#4F5B62] hover:border-[#A9CADB]'
                       }`}
                     >
-                      <Smartphone className="h-4 w-4" />
+                      <Smartphone className="h-4 w-4 shrink-0" />
                       বিকাশ
+                      {method === 'bkash' && <Check className="ml-auto h-4 w-4 shrink-0" strokeWidth={3} />}
                     </button>
                     <button
                       type="button"
@@ -337,12 +408,13 @@ export default function SubscriptionPage() {
                       aria-pressed={method === 'card'}
                       className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                         method === 'card'
-                          ? 'border-[#08749D] bg-[#EFF7FC] text-[#005A7C]'
-                          : 'border-[#DCE3E8] text-[#4F5B62]'
+                          ? 'border-[#08749D] bg-[#EFF7FC] text-[#005A7C] ring-1 ring-[#08749D]'
+                          : 'border-[#DCE3E8] bg-white text-[#4F5B62] hover:border-[#A9CADB]'
                       }`}
                     >
-                      <CreditCard className="h-4 w-4" />
+                      <CreditCard className="h-4 w-4 shrink-0" />
                       কার্ড
+                      {method === 'card' && <Check className="ml-auto h-4 w-4 shrink-0" strokeWidth={3} />}
                     </button>
                   </div>
                 </fieldset>

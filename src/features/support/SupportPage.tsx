@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CheckCircle2, LifeBuoy, Mail, MessageSquareWarning, Send } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Clock, Mail, MessageCircle, MessageSquareWarning, Send } from 'lucide-react'
 import DemoPreviewBanner from '../../components/DemoPreviewBanner'
 import FormAlert from '../../components/FormAlert'
 import { usePageTitle } from '../../hooks/usePageTitle'
@@ -75,10 +75,49 @@ export default function SupportPage() {
 
       <DemoPreviewBanner />
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <a
+          href="#support-complaint"
+          className="flex items-start gap-3 rounded-2xl border border-[#DCE3E8] bg-white p-5 transition-colors hover:border-[#08749D]"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <MessageSquareWarning className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-[15px] font-bold text-[#181C1F]">
+              অভিযোগ ফর্ম
+              <ArrowRight className="h-4 w-4 text-[#08749D]" />
+            </span>
+            <span className="mt-1 block text-[13px] leading-5 text-[#4F5B62]">
+              সমস্যার বিবরণ লিখে জমা দিন — তালিকায় দেখতে পাবেন।
+            </span>
+          </span>
+        </a>
+        <a
+          href="mailto:hello@prostuti.app"
+          className="flex items-start gap-3 rounded-2xl border border-[#DCE3E8] bg-white p-5 transition-colors hover:border-[#08749D]"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+            <Mail className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-[15px] font-bold text-[#181C1F]">
+              ইমেইল করুন
+              <ArrowRight className="h-4 w-4 text-[#08749D]" />
+            </span>
+            <span className="mt-1 block text-[13px] leading-5 text-[#4F5B62]">
+              জরুরি প্রয়োজনে hello@prostuti.app ঠিকানায় সরাসরি লিখুন।
+            </span>
+          </span>
+        </a>
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <MessageSquareWarning className="h-5 w-5 text-[#08749D]" />
+        <section id="support-complaint" className="scroll-mt-6 rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+              <MessageSquareWarning className="h-4.5 w-4.5" />
+            </span>
             <h2 className="text-[16px] font-bold text-[#181C1F]">অভিযোগ জমা দিন</h2>
           </div>
           <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
@@ -145,9 +184,11 @@ export default function SupportPage() {
           </form>
         </section>
 
-        <section className="rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <LifeBuoy className="h-5 w-5 text-[#08749D]" />
+        <section id="support-email" className="scroll-mt-6 rounded-2xl border border-[#DCE3E8] bg-white p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF7FC] text-[#08749D] ring-1 ring-[#DCE3E8]">
+              <Mail className="h-4.5 w-4.5" />
+            </span>
             <h2 className="text-[16px] font-bold text-[#181C1F]">ইমেইলে যোগাযোগ করুন</h2>
           </div>
           <p className="mt-2 text-[13px] leading-6 text-[#4F5B62]">
@@ -158,31 +199,50 @@ export default function SupportPage() {
             hello@prostuti.app
           </a>
 
-          <h3 className="mt-6 text-[14px] font-bold text-[#181C1F]">আগের অভিযোগসমূহ</h3>
+          <h3 className="mt-6 flex items-center gap-2 text-[14px] font-bold text-[#181C1F]">
+            <MessageCircle className="h-4 w-4 text-[#08749D]" />
+            আগের অভিযোগসমূহ
+            <span className="rounded-md bg-[#EFF7FC] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#005A7C] ring-1 ring-[#DCE3E8]">
+              {complaints.length}
+            </span>
+          </h3>
           {complaints.length === 0 ? (
             <p className="mt-2 text-[13px] text-[#4F5B62]">
               এখনো কোনো অভিযোগ জমা দেওয়া হয়নি। ফর্ম পূরণ করলে এখানে দেখা যাবে।
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
-              {complaints.map((complaint) => (
+              {complaints.map((complaint) => {
+                const isResolved =
+                  complaint.status.includes('সম্পন্ন') || complaint.status.toLowerCase().includes('resolved')
+                return (
                 <li
                   key={complaint.id}
-                  className="rounded-xl border border-[#EEF1F4] bg-[#F7F9FD] p-3"
+                  className="rounded-xl border border-[#DCE3E8] bg-[#F7F9FD] p-3"
                 >
                   <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#181C1F]">
                     {complaint.subject}
-                    <span className="rounded bg-[#EFF7FC] px-1.5 py-0.5 text-[10px] font-bold text-[#005A7C]">
+                    <span className="rounded bg-[#EFF7FC] px-1.5 py-0.5 text-[10px] font-bold text-[#005A7C] ring-1 ring-[#DCE3E8]">
                       {complaint.category}
                     </span>
-                    <span className="rounded bg-[#EFFAF6] px-1.5 py-0.5 text-[10px] font-bold text-[#157363]">
+                    <span
+                      className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold ring-1 ring-[#DCE3E8] ${
+                        isResolved ? 'bg-[#EFFAF6] text-[#157363]' : 'bg-[#FDF6E3] text-[#B7791F]'
+                      }`}
+                    >
+                      {isResolved ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <Clock className="h-3 w-3" />
+                      )}
                       {complaint.status}
                     </span>
                   </p>
                   <p className="mt-1 text-[12px] leading-5 text-[#4F5B62]">{complaint.message}</p>
                   <p className="mt-1 text-[11px] text-[#4F5B62]">{formatBanglaDate(complaint.date)}</p>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
         </section>
